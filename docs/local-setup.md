@@ -6,6 +6,17 @@
 이 환경에 들어가는 파일은 compose, 스크립트, 마이그레이션, 문서뿐이고 `src/`의 앱 로직은 바꾸지 않습니다.
 그래야 `baseline` 브랜치에서 잰 값이 원본 코드의 값이 됩니다.
 
+## 빠른 시작
+
+```bash
+npm ci
+cp .env.example .env
+npm run local:setup   # 인프라 → 마이그레이션 → 시드 → 인덱스 → 초기 색인 → DB·ES 문서 수 비교 (처음 약 1분)
+npx tsx src/app.ts    # http://localhost:3001/docs
+```
+
+`local:setup`은 Redis·DB·검색 인덱스를 비우고 시드 데이터로 다시 채웁니다. 측정 전에 매번 돌리면 항상 같은 상태에서 시작합니다.
+
 ## 1. 인프라
 
 ```bash
@@ -128,3 +139,39 @@ curl -H "Authorization: Bearer <token>" http://localhost:3001/myform_reform/api/
 | `PATCH /users/reformer/me/profile` (승인 리폼러 전용) | reformer23 (대기) | 403  |
 
 인증 미들웨어는 요청마다 Redis에서 로그아웃 토큰을 조회합니다. 그래서 Redis가 멈추면 토큰이 있어도 인증이 필요한 API가 모두 실패합니다 (M4 방법 B).
+
+## 5. 검색 인덱스와 초기 색인
+
+```bash
+npm run es:create-index -- --recreate   # db/es/search_integration.baseline.json으로 인덱스 생성
+npm run es:sync                          # DB의 상품·제안서·요청서를 색인
+curl "http://localhost:3001/myform_reform/api/v1/search?type=ITEM&query=%EC%9C%A0%EB%8B%88%ED%8F%BC"
+```
+
+### 인덱스를 먼저 만들어야 하는 이유
+
+저장소에는 인덱스를 만드는 코드가 없습니다. 워커와 `migration.service.ts`는 `search_integration`에 바로 씁니다. 인덱스가 없는 채로 `es:sync`를 돌리면 ES가 동적 매핑으로 만들고, 이때 `id`·`type`이 text 필드가 됩니다. 검색 API의 쿼리를 동적 매핑 인덱스에 그대로 보내 보면 다음과 같습니다.
+
+- `sort: [{ id: 'asc' }]` → 400 오류 (`Fielddata is disabled on [id]`)
+- `filter: [{ term: { type: 'ITEM' } }]` → 0건 (text 필드라 `item`으로 소문자화되어 저장됨)
+
+그러니 원래 서버의 인덱스에는 명시적 매핑이 있었을 것입니다. 그 매핑은 확인할 수 없어서 아래처럼 재구성했습니다.
+
+### 변경 전 기준 매핑 (`db/es/search_integration.baseline.json`)
+
+| 필드               | 타입    | 근거                                                                     |
+| ------------------ | ------- | ------------------------------------------------------------------------ |
+| `id`, `type`       | keyword | 검색 API의 `term` 필터와 `id` 정렬이 동작하려면 keyword여야 함           |
+| `createdAt`        | date    | 정렬 기준                                                                |
+| `title`, `content` | text, 내장 `nori` 분석기 | 포트폴리오의 'Nori 형태소 분석기를 적용했습니다'         |
+| 나머지             | 동적 매핑 | 검색·정렬에 쓰지 않고 `_source`로만 돌려줌                             |
+
+- 샤드 1개, 레플리카 0개(단일 노드라 green). 점수(BM25)가 샤드별로 계산되므로 샤드 수도 고정합니다.
+- **내장 `nori` 분석기**는 `nori_tokenizer`(`decompound_mode: discard`) + `nori_part_of_speech`(조사·어미 제거) + `nori_readingform` + `lowercase`입니다. 그래서 변경 전 기준에서도 조사는 이미 빠집니다. 4단계 개선은 사용자 사전, 복합어 분해 모드, 동의어가 중심이 됩니다.
+- 3-6(매핑 코드화)에서 커스텀 분석기를 만들 때 이 필터 구성을 그대로 따르면 M1 '3단계 후' 값이 변경 전과 같아야 합니다.
+- **한계**: 원래 인덱스가 정말 내장 `nori`를 썼는지, 커스텀 분석기였는지는 알 수 없습니다. 포트폴리오에는 '로컬에서 재구성한 기준 인덱스'라고 밝히세요. 분석기에 따른 차이를 보고 싶으면 `npm run es:create-index -- --recreate --analyzer standard`로 바꿔 같은 평가셋을 돌릴 수 있습니다.
+
+### 확인한 결과
+
+- 시드 직후: DB 800건 = ES 800건 (상품 300, 제안서 200, 요청서 300)
+- `GET /search?type=ITEM&query=유니폼` → 55건, 첫 페이지 15건, `nextCursor`로 받은 둘째 페이지 15건과 겹침 없음

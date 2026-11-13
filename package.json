@@ -18,7 +18,9 @@
     "db:migrate": "bash scripts/db-migrate.sh",
     "db:reset": "bash scripts/db-migrate.sh --reset",
     "db:seed": "tsx scripts/seed.ts",
-    "token": "tsx scripts/issue-token.ts"
+    "token": "tsx scripts/issue-token.ts",
+    "es:create-index": "tsx scripts/es-create-index.ts",
+    "local:setup": "bash scripts/local-setup.sh"
   },
   "keywords": [],
   "author": "",
