@@ -105,3 +105,26 @@ npm run db:seed   # public 스키마를 비우고 다시 채움. DATABASE_URL이
 - 조사·어미: 본문은 `유니폼을 크롭 기장으로 잘라 리폼했어요`, `레플이 있는데 원피스로 만들고 싶어요`처럼 조사를 받침에 맞춰 붙입니다.
 - 선수 이름 마킹(`손흥민`, `김도영` 등)과 스포츠와 무관한 일반 리폼 글(약 12%)도 섞어, 정밀도가 떨어지는지 볼 수 있게 했습니다.
 - 사람 정보는 가명입니다 (`user01@seed.local`, `010-8000-0001` 등).
+
+## 4. 테스트 토큰
+
+```bash
+npm run token                                   # user01(사용자)·reformer01(승인 리폼러) 토큰을 JSON으로 출력
+npm run token -- --role reformer --email reformer23@seed.local   # 승인 대기 리폼러
+npm run token -- --expires 2h --out .tokens.json                 # 파일로 저장 (.gitignore에 포함)
+
+curl -H "Authorization: Bearer <token>" http://localhost:3001/myform_reform/api/v1/cart
+```
+
+`scripts/issue-token.ts`가 로컬 `JWT_SECRET`으로 서명합니다. 페이로드는 로그인(`auth.service.ts`)과 같은 `{ id, role, auth_status }`이고, `auth_status`는 DB의 `owner.status`를 그대로 넣습니다. 측정 스크립트에서는 `issueAccountToken()`을 가져다 씁니다.
+
+확인한 결과:
+
+| 요청                                               | 토큰                 | 응답 |
+| -------------------------------------------------- | -------------------- | ---- |
+| `GET /cart`                                        | 없음                 | 401  |
+| `GET /cart`                                        | user01               | 200  |
+| `POST /profile/add/item`                           | reformer01 (승인)    | 200  |
+| `PATCH /users/reformer/me/profile` (승인 리폼러 전용) | reformer23 (대기) | 403  |
+
+인증 미들웨어는 요청마다 Redis에서 로그아웃 토큰을 조회합니다. 그래서 Redis가 멈추면 토큰이 있어도 인증이 필요한 API가 모두 실패합니다 (M4 방법 B).

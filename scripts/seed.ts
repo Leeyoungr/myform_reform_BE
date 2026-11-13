@@ -13,7 +13,7 @@ import { createHash } from 'crypto';
 import dotenv from 'dotenv';
 import { PrismaClient, Prisma } from '@prisma/client';
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const SEED = 20261113;
 const COUNTS = { reformers: 24, users: 60, items: 300, proposals: 200, requests: 300 };
