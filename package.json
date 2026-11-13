@@ -12,7 +12,9 @@
     "dev:prisma": "npx prisma db pull && npx prisma generate",
     "dev": "npm run eslint && npm run build && npm run dev:start",
     "docker:build": "docker buildx build   --platform linux/amd64   -t seoki/myform_reform:develop   --push   .",
-    "es:sync": "tsx ./scripts/es-sync.ts"
+    "es:sync": "tsx ./scripts/es-sync.ts",
+    "local:up": "docker compose -f docker-compose.local.yml up -d --build --wait",
+    "local:down": "docker compose -f docker-compose.local.yml down"
   },
   "keywords": [],
   "author": "",
