@@ -2,6 +2,7 @@
  * 측정용 시드 데이터 (로컬 전용)
  *
  *   npm run db:seed
+ *   npm run db:seed -- --labels eval/seed-labels.json   # 문서별 생성 속성도 저장 (평가셋 정답의 근거)
  *
  * - public 스키마의 모든 테이블을 비운 뒤 다시 채웁니다. DATABASE_URL이 localhost가 아니면 실행하지 않습니다.
  * - 같은 SEED로 돌리면 ID·제목·본문·작성일까지 항상 같은 데이터가 나옵니다.
@@ -10,6 +11,8 @@
  * - 마지막에 출력하는 fingerprint가 같으면 같은 데이터입니다.
  */
 import { createHash } from 'crypto';
+import { writeFileSync } from 'fs';
+import { parseArgs } from 'util';
 import dotenv from 'dotenv';
 import { PrismaClient, Prisma } from '@prisma/client';
 
@@ -204,6 +207,7 @@ interface Ctx {
   team?: Team;
   teamName: string; // 정식 이름 또는 약칭·별칭
   product: string;
+  productKey: string; // PRODUCTS의 key, 일반 글은 'generic'
   method: Method;
   methodWord: string;
   player?: string;
@@ -221,6 +225,7 @@ function makeCtx(rng: Rng): Ctx {
       generic: true,
       teamName: '',
       product: gp.name,
+      productKey: 'generic',
       method,
       methodWord: pick(rng, method.variants),
       sub: method.sub ?? gp.sub,
@@ -239,6 +244,7 @@ function makeCtx(rng: Rng): Ctx {
     team,
     teamName,
     product: pick(rng, product.variants),
+    productKey: product.key,
     method,
     methodWord: pick(rng, method.variants),
     player: product.apparel && team.players.length && (method.key === 'marking' || chance(rng, 0.25)) ? pick(rng, team.players) : undefined,
@@ -356,6 +362,36 @@ function photos(prefix: string, i: number, n: number) {
   }));
 }
 
+// ─── 생성 속성 (평가셋 정답의 근거) ──────────────────────────────
+
+export interface DocLabel {
+  type: 'ITEM' | 'PROPOSAL' | 'REQUEST';
+  id: string;
+  title: string;
+  generic: boolean; // 스포츠와 무관한 일반 리폼 글
+  team: string | null; // 정식 팀 이름
+  league: string | null;
+  product: string; // PRODUCTS의 key 또는 'generic'
+  productWord: string; // 글에 쓴 표현 (예: 레플)
+  method: string; // METHODS의 key
+  player: string | null;
+}
+
+function labelOf(type: DocLabel['type'], id: string, title: string, c: Ctx): DocLabel {
+  return {
+    type,
+    id,
+    title,
+    generic: c.generic,
+    team: c.team?.name ?? null,
+    league: c.league ?? null,
+    product: c.productKey,
+    productWord: c.product,
+    method: c.method.key,
+    player: c.player ?? null
+  };
+}
+
 // ─── 실행 ──────────────────────────────────────────────────────
 
 function assertLocalDatabase() {
@@ -368,7 +404,9 @@ function assertLocalDatabase() {
 }
 
 async function main() {
+  const { values: args } = parseArgs({ options: { labels: { type: 'string' } } });
   assertLocalDatabase();
+  const labels: DocLabel[] = [];
   const prisma = new PrismaClient();
 
   // 카테고리
@@ -458,6 +496,7 @@ async function main() {
       created_at: created,
       updated_at: created
     });
+    labels.push(labelOf('ITEM', id, items[items.length - 1].title!, c));
     for (const p of photos('item', i, int(rng, 1, 3))) {
       itemPhotos.push({ item_photo_id: p.id, item_id: id, content: p.content, photo_order: p.photo_order, created_at: created, updated_at: created });
     }
@@ -501,6 +540,7 @@ async function main() {
       created_at: created,
       updated_at: created
     });
+    labels.push(labelOf('PROPOSAL', id, proposals[proposals.length - 1].title!, c));
     for (const p of photos('proposal', i, int(rng, 1, 3))) {
       proposalPhotos.push({ reform_proposal_photo_id: p.id, reform_proposal_id: id, content: p.content, photo_order: p.photo_order, created_at: created, updated_at: created });
     }
@@ -528,6 +568,7 @@ async function main() {
       created_at: created,
       updated_at: created
     });
+    labels.push(labelOf('REQUEST', id, requests[requests.length - 1].title!, c));
     for (const p of photos('request', i, int(rng, 1, 3))) {
       requestPhotos.push({ reform_request_photo_id: p.id, reform_request_id: id, content: p.content, photo_order: p.photo_order, created_at: created, updated_at: created });
     }
@@ -583,6 +624,10 @@ async function main() {
       2
     )
   );
+  if (args.labels) {
+    writeFileSync(args.labels, JSON.stringify({ seed: SEED, fingerprint, docs: labels }, null, 1) + '\n');
+    console.error(`생성 속성 ${labels.length}건을 ${args.labels}에 저장했습니다.`);
+  }
   await prisma.$disconnect();
 }
 

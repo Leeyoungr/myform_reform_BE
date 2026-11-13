@@ -1,0 +1,996 @@
+{
+  "description": "내폼리폼 검색 평가셋. 정답은 개선 작업 전에 확정했고 이후 바꾸지 않습니다.",
+  "createdAt": "2026-11-14",
+  "seed": {
+    "seed": 20261113,
+    "fingerprint": "f32981909fbf0f71"
+  },
+  "queries": [
+    {
+      "id": "q01",
+      "query": "토트넘",
+      "type": "REQUEST",
+      "category": "고유명사",
+      "criterion": "토트넘 물건을 리폼하려는 요청서",
+      "match": {
+        "team": [
+          "토트넘"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "350c59ff-09b0-406e-a1c1-b45c76f558b6",
+        "8ba3ed66-afe3-4f69-8f3e-7eae9a731bfe",
+        "900073b3-10f3-4111-8b78-613c58d3fe5f",
+        "df577fdd-fc61-44b7-8789-23c38286c14e",
+        "e1b34f5c-98da-453e-99c5-dd19eae48903"
+      ]
+    },
+    {
+      "id": "q02",
+      "query": "LG 트윈스",
+      "type": "ITEM",
+      "category": "고유명사",
+      "criterion": "LG 트윈스 물건을 리폼한 상품",
+      "match": {
+        "team": [
+          "LG 트윈스"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "08ea8115-c932-40bf-8a3b-928cea95d103",
+        "225e6bc3-518b-44a3-b159-c35a795a4d6e",
+        "4dac1b46-5328-436d-a1f1-42507a95151a",
+        "567813ce-bfc7-420b-a709-4b92cf683809",
+        "59388364-94e7-459c-a9ff-96e2b7002e35",
+        "7c9817a8-a023-4dcc-b477-f60b6f398ddd",
+        "7d62acc9-6060-440e-98d4-ee39ea7c0a87",
+        "d0bf9607-5dcf-4fe8-bf01-e2f2f5ba8c4a",
+        "d42e15c4-0e65-4c07-9809-6c947b6afbaa",
+        "f7334340-3598-40dd-9007-b944857d2451",
+        "f8ceee59-2751-45a2-84ed-a38bcf91cb57"
+      ]
+    },
+    {
+      "id": "q03",
+      "query": "KIA 타이거즈",
+      "type": "REQUEST",
+      "category": "고유명사",
+      "criterion": "KIA 타이거즈 물건을 리폼하려는 요청서",
+      "match": {
+        "team": [
+          "KIA 타이거즈"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "3dd3cb6e-7c3c-4915-b256-6e0b37ea454d",
+        "45bbc853-e7c7-4165-87db-2f6f6aafc409",
+        "47af3a5b-5b08-4048-8c53-8bb9ddac1530",
+        "561b9dc9-4fa4-4964-b4c1-cc947f463ba9",
+        "8cab4693-2466-479e-95c5-c77c59683833",
+        "a5c61637-4373-4bb0-ab99-ae3bad50e5f3",
+        "d88a5bea-d99c-4b4e-8dea-bebd5e1720b6",
+        "de628a0f-bdf1-42a9-a8fb-e5eae70af6d7",
+        "eb437fe2-d1ee-4c47-8bcd-5adf53a010ef",
+        "f595fb41-ac26-42c8-9f70-8820d5b7d138"
+      ]
+    },
+    {
+      "id": "q04",
+      "query": "맨체스터 유나이티드",
+      "type": "ITEM",
+      "category": "고유명사",
+      "criterion": "맨체스터 유나이티드 물건을 리폼한 상품",
+      "match": {
+        "team": [
+          "맨체스터 유나이티드"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "046445bd-44e1-4e5b-853f-53bffaada568",
+        "04f08c3d-25ce-44d4-8be8-e99e8f7ec766",
+        "1042ba22-e83d-4e93-8ae7-c302d0c6d444",
+        "14e222df-7346-4380-a555-08d8fa292d11",
+        "1a43f8fc-9c26-4767-8216-54f76678dceb",
+        "1dbaab67-22ae-4f0b-8af6-1885e36d68d6",
+        "351bce77-03bb-4fe8-beda-c785887261c5",
+        "44a727b9-89fb-436c-b16f-f6d7aba9e609",
+        "54ef04ba-40a5-44c9-97ee-92ef3626c156",
+        "584a69f4-40ff-4c35-8a70-09df61f98d10",
+        "6bb518c6-fa3d-4fbc-a582-d4269a38fcde",
+        "8763d26c-4266-4f6c-8e0f-c56c9a7750f0",
+        "8e37deb9-9977-42a6-9fce-015d5faf0d84",
+        "9e98e1d6-2b6b-44dc-9fd1-09b9e02820db",
+        "a0d46476-62d6-4e1d-a1d5-ab9e8a179b71",
+        "acf40974-302a-4644-9806-0e03ad2ba802",
+        "b105186d-8e20-4316-83d3-efed67d5c3cc",
+        "d99e7e71-64ee-4a52-9d9c-bd3aa8c74715",
+        "dc8e29eb-f9a8-46c3-ab5e-c9888f3a85c0"
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "바이에른 뮌헨",
+      "type": "PROPOSAL",
+      "category": "고유명사",
+      "criterion": "바이에른 뮌헨 물건 리폼 제안서",
+      "match": {
+        "team": [
+          "바이에른 뮌헨"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "2d8e1236-957f-41fc-a326-97765387b40f",
+        "49bebf81-a5ec-4a41-8e00-04733c1cbdfc",
+        "590c588d-ccd1-48a1-ba97-ce6da12f6839",
+        "8a0c8b3a-2d93-44bc-a685-847cb1590a1a",
+        "98fe9cbf-6808-491a-a96b-3236ce56cdc1",
+        "9b4a7115-e8ee-4a92-923e-60e98c72e80d",
+        "af4179c6-f738-4871-8608-ea8e9486c484",
+        "eaa3beb8-f980-4f72-82ae-4bf669fc72bc",
+        "edd95fd9-5dba-4759-a738-b9de92ee7cc4"
+      ]
+    },
+    {
+      "id": "q06",
+      "query": "강백호",
+      "type": "ITEM",
+      "category": "고유명사",
+      "criterion": "강백호 선수 마킹이 있는 상품",
+      "match": {
+        "player": [
+          "강백호"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "1871a80b-3943-4d62-a2cd-dc623dfb6573",
+        "431fecd3-8140-4fea-9689-11a07a363f64",
+        "4360471c-6939-4efe-944f-1ec5f16b5237",
+        "94e21b5c-7af7-43e5-967e-a2910ebbddba",
+        "bd9d6b98-9cb7-44bb-b42b-6e983d6ce933"
+      ]
+    },
+    {
+      "id": "q07",
+      "query": "메시",
+      "type": "REQUEST",
+      "category": "고유명사",
+      "criterion": "메시 선수 마킹이 있거나 마킹하려는 요청서",
+      "match": {
+        "player": [
+          "메시"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "0f3953e7-7aeb-4abb-a160-a2faa40db379",
+        "582e8e55-f46e-49af-bf6d-a87e3a87f9ba",
+        "f2308d58-dc4f-4d47-b29f-4a4c85c1c941"
+      ]
+    },
+    {
+      "id": "q08",
+      "query": "두산 베어스 유니폼",
+      "type": "ITEM",
+      "category": "고유명사",
+      "criterion": "두산 베어스의 '유니폼'이라고 쓴 품목을 리폼한 상품",
+      "match": {
+        "team": [
+          "두산 베어스"
+        ],
+        "productWord": [
+          "유니폼"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "17e69296-c2a6-449c-953a-6945281dd87a",
+        "995a1191-97e0-45eb-b748-29259a270b7a",
+        "fdcf5172-abb3-457f-b70f-bf24f3bc43eb"
+      ]
+    },
+    {
+      "id": "q09",
+      "query": "레알 마드리드",
+      "type": "REQUEST",
+      "category": "고유명사",
+      "criterion": "레알 마드리드 물건을 리폼하려는 요청서",
+      "match": {
+        "team": [
+          "레알 마드리드"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "21c77645-62de-4a02-80b3-fb7fec9b4c2e",
+        "3d7f4067-6e3f-406b-92dd-1781372da655",
+        "7f5746ef-aa88-4cdf-a52e-b85007d1af5f",
+        "a4365939-0592-4591-84a9-4fd49840ef38",
+        "a63a2d11-2f6b-4bc4-a1ba-9dcc2b73ed79",
+        "cd137b0d-c575-4227-9d00-6687b73bf449",
+        "d856c6d7-b3f4-4875-aa45-411661a962d0",
+        "e0794981-e599-45ba-818f-b2355f2ebb72",
+        "ebbd2fd9-92a2-44e4-ba23-3d3e35055c2e"
+      ]
+    },
+    {
+      "id": "q10",
+      "query": "한화 이글스",
+      "type": "PROPOSAL",
+      "category": "고유명사",
+      "criterion": "한화 이글스 물건 리폼 제안서",
+      "match": {
+        "team": [
+          "한화 이글스"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "082a02cd-a8f4-47f8-8cba-fc16a1cbb9e0",
+        "1cc47220-10ed-4195-ab8e-8844e4d47c10",
+        "437a5558-4aba-495a-8512-5bc1019843ec",
+        "44df8e6f-2fbf-40e3-a748-ed9a1f6a2d3f",
+        "5da815c4-8877-4a89-87f2-e2399b895739",
+        "84284c18-6337-4196-a2e6-48124ff6643f",
+        "c414dcef-47a5-4425-930e-0baf0b878fb9",
+        "f52b2844-9541-4be3-a93f-7f48ae33c3ec"
+      ]
+    },
+    {
+      "id": "q11",
+      "query": "유니폼을 크롭으로",
+      "type": "REQUEST",
+      "category": "조사·어미",
+      "criterion": "'유니폼'을 크롭하려는 요청서",
+      "match": {
+        "productWord": [
+          "유니폼"
+        ],
+        "method": [
+          "crop"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "3e521115-4190-4f6a-9976-3cf79ce6b2a4",
+        "8cf395e1-e054-4c6f-a30d-4c27a84dc726",
+        "d7084f15-0668-4f7b-bb25-284f5cdbf62c",
+        "e0794981-e599-45ba-818f-b2355f2ebb72",
+        "ea2d3f9d-8119-4552-b982-82ddda72b97d",
+        "eb437fe2-d1ee-4c47-8bcd-5adf53a010ef",
+        "f3a93784-3d4e-462c-847e-ed7d25f2018a"
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "레플리카를 원피스로",
+      "type": "REQUEST",
+      "category": "조사·어미",
+      "criterion": "'레플리카'를 원피스로 리폼하려는 요청서",
+      "match": {
+        "productWord": [
+          "레플리카"
+        ],
+        "method": [
+          "dress"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "47af3a5b-5b08-4048-8c53-8bb9ddac1530",
+        "75551595-24a6-47cb-8b1e-4dde2e02c829",
+        "864c2676-a190-4cb0-8e4a-62b62ec450ba",
+        "8f57694d-1e28-428e-a1a5-946e5ad79ee1",
+        "9b60dbb2-d1d1-4663-9c0b-e38c30aee2b6",
+        "d6a10ba9-9665-4587-83e2-a7eaa28eea9a",
+        "f595fb41-ac26-42c8-9f70-8820d5b7d138"
+      ]
+    },
+    {
+      "id": "q13",
+      "query": "유니폼을 에코백으로 만들고 싶어요",
+      "type": "REQUEST",
+      "category": "조사·어미",
+      "criterion": "'유니폼'을 에코백으로 리폼하려는 요청서",
+      "match": {
+        "productWord": [
+          "유니폼"
+        ],
+        "method": [
+          "ecobag"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "0d787c02-398b-43a5-bf7d-28ac1e7fd7f9",
+        "212bf750-1376-4049-be8b-7b70175e717f",
+        "68e7e19b-a583-43ca-914f-af99511d58e1",
+        "918a355f-399b-4044-aa9c-fe373ef9e8b6"
+      ]
+    },
+    {
+      "id": "q14",
+      "query": "모자를 와펜으로 꾸미고 싶어요",
+      "type": "REQUEST",
+      "category": "조사·어미",
+      "criterion": "'모자'(야구모자 포함)에 와펜·패치를 달려는 요청서",
+      "match": {
+        "productWord": [
+          "모자"
+        ],
+        "method": [
+          "patch"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "319d0b3f-a23a-4b23-a3c2-057aad575fbd",
+        "31f0849e-3775-4ebf-abf9-9c481c23315f",
+        "92399609-7c97-4815-8143-76b9363894ee",
+        "a7513f11-e84e-4245-a6b6-b5bf6eac3475",
+        "cf4ecb28-fa5b-44b0-bfae-5b8e4264a228",
+        "e36acbac-b211-4552-99d4-43f18ce05d5b"
+      ]
+    },
+    {
+      "id": "q15",
+      "query": "토트넘 유니폼을",
+      "type": "ITEM",
+      "category": "조사·어미",
+      "criterion": "토트넘의 '유니폼'이라고 쓴 품목을 리폼한 상품",
+      "match": {
+        "team": [
+          "토트넘"
+        ],
+        "productWord": [
+          "유니폼"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "663085fa-8294-47b0-b327-40daab990fa1",
+        "b93edff5-72d1-4378-896f-7ec5512b7ad9",
+        "cb68d2c2-dd70-4355-b217-6d6a3506a9e7"
+      ]
+    },
+    {
+      "id": "q16",
+      "query": "바람막이를 크롭으로",
+      "type": "ITEM",
+      "category": "조사·어미",
+      "criterion": "'바람막이'를 크롭한 상품",
+      "match": {
+        "productWord": [
+          "바람막이"
+        ],
+        "method": [
+          "crop"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "19dbb2b9-e93d-47f3-a63e-4839b3c4c9b9",
+        "54ef04ba-40a5-44c9-97ee-92ef3626c156",
+        "9e6319f5-a355-4aba-a03f-c9a4dee40ed3"
+      ]
+    },
+    {
+      "id": "q17",
+      "query": "머플러를 쿠션 커버로",
+      "type": "ITEM",
+      "category": "조사·어미",
+      "criterion": "'머플러'로 만든 쿠션 커버 상품",
+      "match": {
+        "productWord": [
+          "머플러"
+        ],
+        "method": [
+          "cushion"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "046445bd-44e1-4e5b-853f-53bffaada568",
+        "68c610c7-33b9-42cd-89e4-14b79d412222",
+        "7cbea943-dcc1-4152-bcdc-74d173a32b7e",
+        "8763d26c-4266-4f6c-8e0f-c56c9a7750f0",
+        "acf40974-302a-4644-9806-0e03ad2ba802",
+        "e4ac4ca2-9a2a-4760-a6c9-c5e746226656",
+        "fc2fd669-974a-48f6-b07e-25d5ef467e80"
+      ]
+    },
+    {
+      "id": "q18",
+      "query": "응원 머플러가 있는데",
+      "type": "REQUEST",
+      "category": "조사·어미",
+      "criterion": "'응원 머플러'를 리폼하려는 요청서",
+      "match": {
+        "productWord": [
+          "응원 머플러"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "076b7089-bca3-4d20-872b-b347265ff9dc",
+        "2165e586-cd54-4f96-9c1f-38028fa696ac",
+        "28db0694-3d22-4b4e-a3f5-b4dbe6c8e0b3",
+        "2986f5f0-2b33-4fa9-a94d-3a02fce7253f",
+        "5ea37a06-2b12-4a2a-93df-bab238e86e15",
+        "60df7689-7e36-4e62-ac0d-537ab4447bf5",
+        "6b5861b9-b782-4f21-8bc2-ec919578564f",
+        "90721366-488b-434d-af76-7c68de82399f",
+        "97b78544-fc2b-481e-8e51-6ae09c8be064",
+        "9a351876-362e-4568-9dde-081fe92fa5f0",
+        "9acc2a03-3d9f-4d6c-a7a0-13d6601c06e5",
+        "a9d643de-10b7-4309-b3b5-248e2dc1ec44",
+        "baf0b997-3edb-4bb0-8d41-43e6f2fc39b0"
+      ]
+    },
+    {
+      "id": "q19",
+      "query": "크롭유니폼",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "criterion": "'유니폼'을 크롭한 상품",
+      "match": {
+        "productWord": [
+          "유니폼"
+        ],
+        "method": [
+          "crop"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "163402cf-3bd0-46d2-9306-a2975041dde8",
+        "50faace9-71ef-4924-888c-22fa51629c46",
+        "584a69f4-40ff-4c35-8a70-09df61f98d10",
+        "5beeb0ce-a5f9-4a4c-98ff-ca7f943453d4",
+        "5dd9f1f0-481f-4365-a153-f84cd75e18d9",
+        "663085fa-8294-47b0-b327-40daab990fa1",
+        "6b1889a9-330e-48ec-a84a-f1dfbb86a7e4",
+        "8b3e458d-ae74-4af6-b2a6-c2b2a7c224fb",
+        "90766fc4-bb84-455a-8a93-0739bed4f565",
+        "f7334340-3598-40dd-9007-b944857d2451"
+      ]
+    },
+    {
+      "id": "q20",
+      "query": "크롭 유니폼",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "criterion": "'유니폼'을 크롭한 상품",
+      "match": {
+        "productWord": [
+          "유니폼"
+        ],
+        "method": [
+          "crop"
+        ]
+      },
+      "holdout": true,
+      "answers": [
+        "163402cf-3bd0-46d2-9306-a2975041dde8",
+        "50faace9-71ef-4924-888c-22fa51629c46",
+        "584a69f4-40ff-4c35-8a70-09df61f98d10",
+        "5beeb0ce-a5f9-4a4c-98ff-ca7f943453d4",
+        "5dd9f1f0-481f-4365-a153-f84cd75e18d9",
+        "663085fa-8294-47b0-b327-40daab990fa1",
+        "6b1889a9-330e-48ec-a84a-f1dfbb86a7e4",
+        "8b3e458d-ae74-4af6-b2a6-c2b2a7c224fb",
+        "90766fc4-bb84-455a-8a93-0739bed4f565",
+        "f7334340-3598-40dd-9007-b944857d2451"
+      ]
+    },
+    {
+      "id": "q21",
+      "query": "유니폼 사이즈수선",
+      "type": "REQUEST",
+      "category": "복합어·띄어쓰기",
+      "criterion": "'유니폼' 사이즈 수선 요청서",
+      "match": {
+        "productWord": [
+          "유니폼"
+        ],
+        "method": [
+          "resize"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "47e0e8d3-ef25-4e58-83d6-a314a3e4c660",
+        "9400d666-6840-4924-ad2b-6ee529b6a055",
+        "cd8af675-f47d-477d-be60-c79e86427942",
+        "d60ecf12-f4b8-4d73-9554-fc981b430045",
+        "ee4be37c-1a6c-43d8-bd4e-735eb3dfb9e1"
+      ]
+    },
+    {
+      "id": "q22",
+      "query": "유니폼마킹",
+      "type": "PROPOSAL",
+      "category": "복합어·띄어쓰기",
+      "criterion": "'유니폼' 마킹 제안서",
+      "match": {
+        "productWord": [
+          "유니폼"
+        ],
+        "method": [
+          "marking"
+        ]
+      },
+      "holdout": true,
+      "answers": [
+        "734730fb-96a9-4116-89fd-869d32b42a57",
+        "7d48ab36-c05b-4017-a044-0ea2c10627e4",
+        "bdbffd67-bdc0-4645-8710-7d35d50cd531"
+      ]
+    },
+    {
+      "id": "q23",
+      "query": "레플원피스",
+      "type": "REQUEST",
+      "category": "복합어·띄어쓰기",
+      "criterion": "'레플'(레플리카 포함)을 원피스로 리폼하려는 요청서",
+      "match": {
+        "productWord": [
+          "레플"
+        ],
+        "method": [
+          "dress"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "3a05b49d-79d2-4bc0-ba91-421fdec95fad",
+        "44a8d26e-e283-463f-8e97-26ab340e8bec",
+        "47af3a5b-5b08-4048-8c53-8bb9ddac1530",
+        "75551595-24a6-47cb-8b1e-4dde2e02c829",
+        "864c2676-a190-4cb0-8e4a-62b62ec450ba",
+        "8e02680c-d0f2-4511-a544-2be3c77f1e1b",
+        "8f57694d-1e28-428e-a1a5-946e5ad79ee1",
+        "9b60dbb2-d1d1-4663-9c0b-e38c30aee2b6",
+        "a63a2d11-2f6b-4bc4-a1ba-9dcc2b73ed79",
+        "d6a10ba9-9665-4587-83e2-a7eaa28eea9a",
+        "e4dea296-46e6-48e5-a8ec-170329e3a997",
+        "f595fb41-ac26-42c8-9f70-8820d5b7d138"
+      ]
+    },
+    {
+      "id": "q24",
+      "query": "유니폼에코백",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "criterion": "'유니폼'으로 만든 에코백 상품",
+      "match": {
+        "productWord": [
+          "유니폼"
+        ],
+        "method": [
+          "ecobag"
+        ]
+      },
+      "holdout": true,
+      "answers": [
+        "1871a80b-3943-4d62-a2cd-dc623dfb6573",
+        "3fba7b1b-c548-485d-a8d7-51dde3540fab",
+        "44e32ad0-409c-4168-812d-524d30d0ea36",
+        "47991071-1c80-4d3e-9b3b-2a0f02c83509",
+        "6de8bcab-b225-462b-bdbd-f6bfc3195c6d",
+        "dbaccc6e-0d57-46c2-80af-fdee1f69907c",
+        "fc0e6b23-2a53-4dc6-a4f1-36a6251753af"
+      ]
+    },
+    {
+      "id": "q25",
+      "query": "기장수선",
+      "type": "PROPOSAL",
+      "category": "복합어·띄어쓰기",
+      "criterion": "기장 수선 제안서",
+      "match": {
+        "method": [
+          "length"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "0c16296e-818e-49d9-af27-9e51e5bfbb64",
+        "0e27fd6f-323e-4876-b95f-29aad06b2ed4",
+        "0e64cf9a-d8cc-49e0-8bc2-faa40b13c26b",
+        "443b8ce4-30c6-45f8-a2ae-506ea1c20655",
+        "5c165618-aaa4-4315-af30-58953fd9d6dd",
+        "662e2344-93df-4a24-bee6-bb3247b27cae",
+        "85a7aaa9-5473-4adc-90ad-0c57453ef77c",
+        "8fb48ad4-cf28-4119-b9a6-c3a6f3ea4674",
+        "960daf4c-8308-47a6-9a43-dd9144b9b01b",
+        "960dc941-72f4-4f14-ae7d-5c61383cc275",
+        "be8363ab-12dc-48e1-8162-1a674be8e0ae",
+        "f3214686-cf94-4cbb-8c85-7eae68f5ba49",
+        "f52b2844-9541-4be3-a93f-7f48ae33c3ec",
+        "fcc8ecd2-2fa1-40b2-94a6-85f6dabffb2c"
+      ]
+    },
+    {
+      "id": "q26",
+      "query": "토트넘유니폼",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "criterion": "토트넘의 '유니폼'이라고 쓴 품목을 리폼한 상품",
+      "match": {
+        "team": [
+          "토트넘"
+        ],
+        "productWord": [
+          "유니폼"
+        ]
+      },
+      "holdout": true,
+      "answers": [
+        "663085fa-8294-47b0-b327-40daab990fa1",
+        "b93edff5-72d1-4378-896f-7ec5512b7ad9",
+        "cb68d2c2-dd70-4355-b217-6d6a3506a9e7"
+      ]
+    },
+    {
+      "id": "q27",
+      "query": "저지 크롭",
+      "type": "ITEM",
+      "category": "동의어·은어",
+      "criterion": "유니폼(유니폼·저지·져지)을 크롭한 상품",
+      "match": {
+        "product": [
+          "uniform"
+        ],
+        "method": [
+          "crop"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "584a69f4-40ff-4c35-8a70-09df61f98d10",
+        "5dd9f1f0-481f-4365-a153-f84cd75e18d9",
+        "663085fa-8294-47b0-b327-40daab990fa1",
+        "6b1889a9-330e-48ec-a84a-f1dfbb86a7e4",
+        "8b3e458d-ae74-4af6-b2a6-c2b2a7c224fb",
+        "8e9b6eb5-ae65-4cdd-9290-36620f6f21c0",
+        "90766fc4-bb84-455a-8a93-0739bed4f565",
+        "f7334340-3598-40dd-9007-b944857d2451"
+      ]
+    },
+    {
+      "id": "q28",
+      "query": "레플 마킹",
+      "type": "REQUEST",
+      "category": "동의어·은어",
+      "criterion": "레플리카(레플·레플리카) 마킹 요청서",
+      "match": {
+        "product": [
+          "replica"
+        ],
+        "method": [
+          "marking"
+        ]
+      },
+      "holdout": true,
+      "answers": [
+        "5279dc20-0afd-4722-a609-31fb1b73db8d",
+        "95234486-27e5-4d14-bdea-d35cb578b6d4",
+        "9ad1b5f4-966c-48bc-83b4-e42a6191a565",
+        "dedecb7c-75f0-4c6c-9f6d-16843696aea3"
+      ]
+    },
+    {
+      "id": "q29",
+      "query": "레플리카 에코백",
+      "type": "ITEM",
+      "category": "동의어·은어",
+      "criterion": "레플리카(레플·레플리카)로 만든 에코백 상품",
+      "match": {
+        "product": [
+          "replica"
+        ],
+        "method": [
+          "ecobag"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "5268fa2b-096f-4a61-9a18-28dd071f9c8e",
+        "557f3a52-1b7f-404a-ad9b-663066ae3d8e",
+        "6241faf2-7f9b-43f2-afd2-601368e9a855",
+        "67961b3e-b158-4cad-be48-8a470b9e5c68",
+        "7d694b9f-5666-4cae-82b3-13d1c12ed354",
+        "90671edf-52e6-44b6-ab0a-0f1612bdc61e",
+        "dba77c45-6d3c-4737-8acc-e9612c170e26",
+        "dbaccc6e-0d57-46c2-80af-fdee1f69907c"
+      ]
+    },
+    {
+      "id": "q30",
+      "query": "스퍼스",
+      "type": "ITEM",
+      "category": "동의어·은어",
+      "criterion": "토트넘(스퍼스) 물건을 리폼한 상품",
+      "match": {
+        "team": [
+          "토트넘"
+        ]
+      },
+      "holdout": true,
+      "answers": [
+        "1aa01eaf-0e19-4924-84b0-301f9971ac22",
+        "27bd661a-a883-402b-b046-d8e2756964db",
+        "44f0f677-d447-4dcd-b550-9ad827092571",
+        "575657ed-1a25-452d-ad7d-044debb000dc",
+        "663085fa-8294-47b0-b327-40daab990fa1",
+        "6f52ace5-8f4a-4df8-889d-6be4a8154abe",
+        "6fc30fdd-0552-49c3-9814-fb2754e4a8e6",
+        "7cbea943-dcc1-4152-bcdc-74d173a32b7e",
+        "b93edff5-72d1-4378-896f-7ec5512b7ad9",
+        "cb68d2c2-dd70-4355-b217-6d6a3506a9e7",
+        "e6338d50-df58-4067-a8ae-08c7b6a5aabe",
+        "f959abcb-5e66-45a7-b611-1995ecdfba4a"
+      ]
+    },
+    {
+      "id": "q31",
+      "query": "엘지",
+      "type": "REQUEST",
+      "category": "동의어·은어",
+      "criterion": "LG 트윈스(엘지) 물건을 리폼하려는 요청서",
+      "match": {
+        "team": [
+          "LG 트윈스"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "1ab04cd5-5d37-4003-b430-c10738720e16",
+        "2322a752-c20a-4d91-b5f8-f30bda217bd1",
+        "3bf69729-269f-4aa1-a7f1-104f5fb71ca5",
+        "3e44a570-4d0c-473e-93e0-e722de2c2479",
+        "4d664245-98bd-47cd-8024-4dd4da9dda34",
+        "5a8fba11-d9d7-4112-b7e6-aa541d17e75e",
+        "75b7c7ca-5804-4f91-97d3-7d8e31fda0d4",
+        "b8736d37-5e07-40ee-a349-9a8edacc957c",
+        "d5c5d060-ec18-409e-afc6-a39b132b9060",
+        "f3a93784-3d4e-462c-847e-ed7d25f2018a",
+        "f53e936b-268b-4fd4-9c9e-5cdc7e5fd8e9"
+      ]
+    },
+    {
+      "id": "q32",
+      "query": "오센틱 크롭",
+      "type": "REQUEST",
+      "category": "동의어·은어",
+      "criterion": "어센틱(오센틱) 유니폼을 크롭하려는 요청서",
+      "match": {
+        "product": [
+          "authentic"
+        ],
+        "method": [
+          "crop"
+        ]
+      },
+      "holdout": true,
+      "answers": [
+        "13f67966-0555-409f-94fb-e747d02b5cab",
+        "28dc77c1-db71-4f8f-82af-90fea919ed8f",
+        "3e521115-4190-4f6a-9976-3cf79ce6b2a4",
+        "8ab16ab8-408b-4714-84e5-0d1a89eeb7c9",
+        "8cf395e1-e054-4c6f-a30d-4c27a84dc726",
+        "8ffd3e44-1350-457a-b740-c2110b9e68fb",
+        "c4fb0137-b4a7-49f0-9c53-9e51bdfe09ef",
+        "f3a93784-3d4e-462c-847e-ed7d25f2018a"
+      ]
+    },
+    {
+      "id": "q33",
+      "query": "츄리닝 크롭",
+      "type": "ITEM",
+      "category": "동의어·은어",
+      "criterion": "트레이닝 자켓(트레이닝복·츄리닝)을 크롭한 상품",
+      "match": {
+        "product": [
+          "training"
+        ],
+        "method": [
+          "crop"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "546ba63b-0395-4852-b92d-07a0f581c9d7",
+        "a8a60c80-8006-419a-8f40-e4a20d00d228",
+        "b65ce27d-bfb6-4463-997c-6130df30fa7e",
+        "bf512c34-19d0-46d9-b208-8ba1c05e0e75",
+        "c27f9bcd-24c3-4199-97bc-69a07f8b5547",
+        "e172b28d-cbf3-4484-b183-ba4fa199ac2d",
+        "f8bb87b4-e3d1-4331-a0ae-1ad372c2176a"
+      ]
+    },
+    {
+      "id": "q34",
+      "query": "윈드브레이커 크롭",
+      "type": "PROPOSAL",
+      "category": "동의어·은어",
+      "criterion": "바람막이(윈드브레이커) 크롭 제안서",
+      "match": {
+        "product": [
+          "windbreaker"
+        ],
+        "method": [
+          "crop"
+        ]
+      },
+      "holdout": true,
+      "answers": [
+        "272e74b5-e4bf-42a5-b23f-0b4ba5577a21",
+        "56d262de-b781-4fa8-b13a-e3b690bc2160",
+        "89c59f17-3eed-4356-8de3-153e4b3046f1",
+        "9bfbcb6f-8d76-4da3-a5f5-5bfe0e2c1c05",
+        "ca10b49d-f3c3-4988-9ab6-4b081e950d51",
+        "f3d8bc2e-9457-4512-aa7d-cc4c1c76d9ae"
+      ]
+    },
+    {
+      "id": "q35",
+      "query": "유니퐁 크롭",
+      "type": "ITEM",
+      "category": "오타",
+      "criterion": "'유니폼'을 크롭한 상품 (유니폼의 오타)",
+      "match": {
+        "productWord": [
+          "유니폼"
+        ],
+        "method": [
+          "crop"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "163402cf-3bd0-46d2-9306-a2975041dde8",
+        "50faace9-71ef-4924-888c-22fa51629c46",
+        "584a69f4-40ff-4c35-8a70-09df61f98d10",
+        "5beeb0ce-a5f9-4a4c-98ff-ca7f943453d4",
+        "5dd9f1f0-481f-4365-a153-f84cd75e18d9",
+        "663085fa-8294-47b0-b327-40daab990fa1",
+        "6b1889a9-330e-48ec-a84a-f1dfbb86a7e4",
+        "8b3e458d-ae74-4af6-b2a6-c2b2a7c224fb",
+        "90766fc4-bb84-455a-8a93-0739bed4f565",
+        "f7334340-3598-40dd-9007-b944857d2451"
+      ]
+    },
+    {
+      "id": "q36",
+      "query": "레플리커 마킹",
+      "type": "REQUEST",
+      "category": "오타",
+      "criterion": "'레플리카' 마킹 요청서 (레플리카의 오타)",
+      "match": {
+        "productWord": [
+          "레플리카"
+        ],
+        "method": [
+          "marking"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "5279dc20-0afd-4722-a609-31fb1b73db8d",
+        "95234486-27e5-4d14-bdea-d35cb578b6d4",
+        "9ad1b5f4-966c-48bc-83b4-e42a6191a565",
+        "dedecb7c-75f0-4c6c-9f6d-16843696aea3"
+      ]
+    },
+    {
+      "id": "q37",
+      "query": "바람막기",
+      "type": "ITEM",
+      "category": "오타",
+      "criterion": "'바람막이' 리폼 상품 (바람막이의 오타)",
+      "match": {
+        "productWord": [
+          "바람막이"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "02208562-1be6-479e-857d-b37414b7b9ea",
+        "19dbb2b9-e93d-47f3-a63e-4839b3c4c9b9",
+        "1a43f8fc-9c26-4767-8216-54f76678dceb",
+        "1e094cc7-f767-45f2-acb9-6721b13cdd11",
+        "3080a043-a401-4705-8d0a-5095a5547e53",
+        "406c3fa5-7595-41e8-b262-7e7f794ab184",
+        "4360471c-6939-4efe-944f-1ec5f16b5237",
+        "46e1ded9-5c3f-4c2a-8c44-0cdafa9eda44",
+        "4a9d0094-af20-4008-9d46-28cbed1df43d",
+        "4b1444e4-383b-4d58-a9d8-9824b186dd37",
+        "54ef04ba-40a5-44c9-97ee-92ef3626c156",
+        "71af8dc2-e53f-4daf-a55e-5fec4b141bb7",
+        "75b90575-c5a6-4781-b8c1-42b2dffd41b8",
+        "9e6319f5-a355-4aba-a03f-c9a4dee40ed3",
+        "9efbc6a2-0a7d-4323-85b2-2f1e7c81d56d",
+        "ce857dd9-1fca-403e-8b1d-7b3cb008d10b",
+        "df199f4d-d505-49b9-92d9-dc2fafe6a4fb",
+        "e71a96ba-dd1e-4778-bf5b-516520822f0c",
+        "ea1a3ca8-aa73-4936-919d-0d682b6f2fcc"
+      ]
+    },
+    {
+      "id": "q38",
+      "query": "맨체스타 유나이티드",
+      "type": "PROPOSAL",
+      "category": "오타",
+      "criterion": "맨체스터 유나이티드 물건 리폼 제안서 (맨체스터의 오타)",
+      "match": {
+        "team": [
+          "맨체스터 유나이티드"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "7db91a14-88a9-4952-9de3-bf7c1eab68fb",
+        "960dc941-72f4-4f14-ae7d-5c61383cc275",
+        "bd064959-e92d-4545-8d31-8e097e808e0c",
+        "c72334f6-2abe-42e5-a0eb-2d71dd78e5f2",
+        "d1aaccd8-f5f0-4310-aecc-7d0586e1d524",
+        "d474a75c-94c9-4d40-96bb-04cc5f823883",
+        "e2f7292e-2883-4029-b0b1-032d3780050a"
+      ]
+    },
+    {
+      "id": "q39",
+      "query": "유니폼 에코벡",
+      "type": "ITEM",
+      "category": "오타",
+      "criterion": "'유니폼'으로 만든 에코백 상품 (에코백의 오타)",
+      "match": {
+        "productWord": [
+          "유니폼"
+        ],
+        "method": [
+          "ecobag"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "1871a80b-3943-4d62-a2cd-dc623dfb6573",
+        "3fba7b1b-c548-485d-a8d7-51dde3540fab",
+        "44e32ad0-409c-4168-812d-524d30d0ea36",
+        "47991071-1c80-4d3e-9b3b-2a0f02c83509",
+        "6de8bcab-b225-462b-bdbd-f6bfc3195c6d",
+        "dbaccc6e-0d57-46c2-80af-fdee1f69907c",
+        "fc0e6b23-2a53-4dc6-a4f1-36a6251753af"
+      ]
+    },
+    {
+      "id": "q40",
+      "query": "아스널 유니펌",
+      "type": "REQUEST",
+      "category": "오타",
+      "criterion": "아스널의 '유니폼'을 리폼하려는 요청서 (유니폼의 오타)",
+      "match": {
+        "team": [
+          "아스널"
+        ],
+        "productWord": [
+          "유니폼"
+        ]
+      },
+      "holdout": false,
+      "answers": [
+        "212bf750-1376-4049-be8b-7b70175e717f",
+        "7fb29d96-0c93-4fd4-b25d-10dd5d48d5f4",
+        "95234486-27e5-4d14-bdea-d35cb578b6d4",
+        "cf9f1949-f010-470c-a8b2-13a22b757fe2"
+      ]
+    }
+  ]
+}
