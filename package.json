@@ -24,7 +24,9 @@
     "bench:m1": "tsx bench/search-eval.ts && tsx bench/like-eval.ts",
     "bench:sync": "tsx bench/sync-scenarios.ts",
     "bench:fault-es": "tsx bench/fault-es.ts",
-    "bench:fault-redis": "tsx bench/fault-redis.ts"
+    "bench:fault-redis": "tsx bench/fault-redis.ts",
+    "bench:latency": "tsx bench/search-latency.ts",
+    "bench:cart": "tsx bench/cart-eval.ts"
   },
   "keywords": [],
   "author": "",
