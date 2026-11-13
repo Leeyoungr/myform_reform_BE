@@ -303,7 +303,7 @@ function proposalTitle(rng: Rng, c: Ctx): string {
     () => `${c.team!.short} ${c.product} ${c.methodWord} 해드려요`,
     () => `${sport} ${c.product} ${c.methodWord} 전문 리폼`,
     () => `${compoundOrSpaced(rng, c)} 작업 제안`,
-    () => `${c.teamName} 유니폼 ${c.methodWord} 맞춤 제작`
+    () => `${c.teamName} ${c.product} ${c.methodWord} 맞춤 제작`
   ])();
 }
 
@@ -312,7 +312,7 @@ function proposalContent(rng: Rng, c: Ctx, days: number): string {
   s.push(`${c.product} ${c.method.noun} 작업을 전문으로 하는 공방입니다.`);
   if (!c.generic) {
     const who = chance(rng, 0.5) ? c.team!.name : pick(rng, SPORT_WORD[c.league!]);
-    s.push(`${who} ${josa('유니폼', '을/를')} 원하시는 스타일로 리폼해 드려요.`);
+    s.push(`${who} ${josa(c.product, '을/를')} 원하시는 스타일로 리폼해 드려요.`);
   }
   s.push(`작업 기간은 ${days}일 정도 걸리고, 사진으로 진행 상황을 공유해 드립니다.`);
   s.push(`원단이 상하지 않게 ${pick(rng, ['손바느질로', '공업용 미싱으로', '열처리 없이'])} 작업합니다.`);
