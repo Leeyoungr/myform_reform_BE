@@ -20,7 +20,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "token": "tsx scripts/issue-token.ts",
     "es:create-index": "tsx scripts/es-create-index.ts",
-    "local:setup": "bash scripts/local-setup.sh"
+    "local:setup": "bash scripts/local-setup.sh",
+    "bench:m1": "tsx bench/search-eval.ts && tsx bench/like-eval.ts"
   },
   "keywords": [],
   "author": "",
