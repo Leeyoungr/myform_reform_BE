@@ -10,3 +10,4 @@ src/config/swagger.json
 .vscode/
 certs/
 .tokens.json
+bench/results/*.log

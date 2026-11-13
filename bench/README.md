@@ -2,7 +2,18 @@
 
 개선 전·후를 같은 데이터·같은 환경에서 재는 스크립트입니다. 지표 정의는 개선 작업 가이드의 '측정 항목 상세'(M1~M9)를 따릅니다.
 
-## 공통 준비
+## 한 번에 모두 재기
+
+```bash
+npm run bench:all                # M1~M7(+M9), 약 1시간 30분. 서버는 스크립트가 직접 띄웁니다.
+npm run bench:all -- --skip-m3   # M3 제외, 약 20분
+```
+
+순서: 환경 기록 → M1 → M6·M9 → M2·M5 → M7 → M4 A → M4 B → M3 4가지 → 기록표(`bench/RESULTS.md`).
+쓰기가 있는 측정 사이마다 `local:setup`으로 상태를 되돌리고 서버를 다시 띄웁니다.
+변경 전 기준값은 `baseline` 브랜치(`v0-original` + 이 측정 도구)에서 잽니다.
+
+## 공통 준비 (스크립트를 하나씩 돌릴 때)
 
 ```bash
 npm run local:setup      # DB·Redis·검색 인덱스를 시드 상태로 되돌림 (측정 전마다)
@@ -88,3 +99,13 @@ npm run bench:cart
 - **동시성**: 같은 사용자·상품·옵션을 k6 가상 사용자 50명이 동시에 한 번씩 담습니다(`bench/k6/cart-concurrency.js`). 에러 응답 수, 장바구니 행 수(1이어야 함), 최종 수량(50이어야 함)을 DB에서 확인합니다.
 - **옵션 검증**: 정상(대조군), 다른 상품 옵션 섞기, 그룹 누락, 그룹 중복 선택, 옵션 그룹이 없는 상품에 옵션 보내기를 차례로 보내, 거절(4xx)되는지와 장바구니에 들어갔는지를 봅니다.
 - 시드의 `user01` 장바구니를 비우고 시작하고, 끝나면 다시 비웁니다.
+
+## 환경 기록과 기록표
+
+```bash
+npm run bench:env                     # CPU·메모리·OS, Docker 한도, 버전, ES 힙, 데이터 건수 → 결과 파일의 env
+npm run bench:report                  # 최근 *-baseline.json으로 bench/RESULTS.md 생성
+npm run bench:report -- --after bench/results/<날짜>-<브랜치>.json [--mid <3단계 후 파일>]
+```
+
+측정과 무관한 컨테이너가 떠 있으면 `env.docker.otherRunningContainers`에 개수가 남습니다. 응답 시간(M5·M6)은 그런 부하에 민감하므로, 변경 전·후를 같은 조건에서 재세요.

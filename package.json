@@ -26,7 +26,10 @@
     "bench:fault-es": "tsx bench/fault-es.ts",
     "bench:fault-redis": "tsx bench/fault-redis.ts",
     "bench:latency": "tsx bench/search-latency.ts",
-    "bench:cart": "tsx bench/cart-eval.ts"
+    "bench:cart": "tsx bench/cart-eval.ts",
+    "bench:env": "tsx bench/env-info.ts",
+    "bench:report": "tsx bench/report.ts",
+    "bench:all": "bash bench/run-all.sh"
   },
   "keywords": [],
   "author": "",
