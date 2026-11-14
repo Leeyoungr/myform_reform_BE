@@ -4,13 +4,24 @@
 #
 #   bash bench/run-all.sh             # 전부
 #   bash bench/run-all.sh --skip-m3   # M3 제외 (약 20분)
+#   bash bench/run-all.sh --only-m3   # M3만
+#   M3_VARIANTS="pause 300;stop 300 sparse" bash bench/run-all.sh --only-m3   # 고른 M3 변형만
+#
+# macOS에서는 caffeinate로 실행 중 잠자기를 막습니다. 잠자기에 들어가면 M3 관찰 시간이 늘어나 결과가 틀어집니다.
 #
 # 결과: bench/results/<날짜>-<브랜치>.json, 서버 로그: bench/results/server-<브랜치>.log (커밋하지 않음)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SKIP_M3=false
+ONLY_M3=false
 [ "${1:-}" = "--skip-m3" ] && SKIP_M3=true
+[ "${1:-}" = "--only-m3" ] && ONLY_M3=true
+M3_VARIANTS="${M3_VARIANTS:-stop 60;stop 300;pause 60;pause 300;stop 300 sparse}"
+
+if command -v caffeinate > /dev/null; then
+  caffeinate -dims -w $$ &
+fi
 
 LABEL="${BENCH_LABEL:-$(git rev-parse --abbrev-ref HEAD | tr '/' '-')}"
 SERVER_LOG="bench/results/server-${LABEL}.log"
@@ -49,29 +60,32 @@ if pgrep -f "tsx src/app.ts" > /dev/null; then
   exit 1
 fi
 
-fresh "환경 기록 · M1 · M6/M9 (읽기 전용)"
-npx tsx bench/env-info.ts
-npx tsx bench/search-eval.ts
-npx tsx bench/like-eval.ts
-npx tsx bench/search-latency.ts
+if [ "$ONLY_M3" = false ]; then
+  fresh "환경 기록 · M1 · M6/M9 (읽기 전용)"
+  npx tsx bench/env-info.ts
+  npx tsx bench/search-eval.ts
+  npx tsx bench/like-eval.ts
+  npx tsx bench/search-latency.ts
 
-fresh "M2 · M5"
-npx tsx bench/sync-scenarios.ts
+  fresh "M2 · M5"
+  npx tsx bench/sync-scenarios.ts
 
-fresh "M7"
-npx tsx bench/cart-eval.ts
+  fresh "M7"
+  npx tsx bench/cart-eval.ts
 
-fresh "M4 방법 A"
-npx tsx bench/fault-redis.ts --method a --after 360
+  fresh "M4 방법 A"
+  npx tsx bench/fault-redis.ts --method a --after 360
 
-fresh "M4 방법 B"
-npx tsx bench/fault-redis.ts --method b
+  fresh "M4 방법 B"
+  npx tsx bench/fault-redis.ts --method b
+fi
 
 if [ "$SKIP_M3" = false ]; then
-  for variant in "stop 60" "stop 300" "pause 60" "pause 300"; do
-    set -- $variant
-    fresh "M3 $1 $2초"
-    npx tsx bench/fault-es.ts --mode "$1" --down "$2"
+  IFS=';' read -ra variants <<< "$M3_VARIANTS"
+  for variant in "${variants[@]}"; do
+    read -r mode down pattern <<< "$variant"
+    fresh "M3 $mode ${down}초 ${pattern:-burst}"
+    npx tsx bench/fault-es.ts --mode "$mode" --down "$down" --pattern "${pattern:-burst}"
   done
 fi
 

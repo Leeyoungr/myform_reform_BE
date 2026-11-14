@@ -3,13 +3,19 @@
  *
  *   npm run bench:fault-es -- --mode stop --down 60     # 연결 거부 (docker stop)
  *   npm run bench:fault-es -- --mode pause --down 300   # 응답 없음 (docker pause)
- *   옵션: --watch 900 (복구 후 관찰 시간, 초)  --interval 30 (확인 간격, 초)
+ *   npm run bench:fault-es -- --mode stop --down 300 --pattern sparse   # 장애 중 30초마다 요청서 1건
+ *   옵션: --watch 900 (복구 후 관찰 시간, 초)  --interval 30 (확인 간격, 초)  --every 30 (sparse 간격, 초)
  *
  * 1. ES가 정상일 때 삭제 대상 요청서 10건을 미리 등록해 색인되게 둡니다.
  * 2. ES를 멈추고, 요청서 등록 30 · 상품 수정 10 · 요청서 삭제 10을 보냅니다.
  * 3. --down초가 지나면 ES를 되살리고, --watch초 동안 --interval초마다 50건의 반영 여부를 확인합니다.
  *    50건이 모두 반영되면 일찍 끝냅니다.
  * 4. 마지막으로 DB와 ES 전체를 비교합니다.
+ *
+ * --pattern sparse: 쓰기를 한꺼번에 보내지 않고 장애 동안 --every초마다 요청서를 1건씩 등록합니다.
+ *   변경 전 워커는 동시성 1이고 작업 하나의 시도마다 ES 클라이언트 내부 재시도(약 5~10초)가 걸려서,
+ *   한꺼번에 쌓인 작업은 장애가 끝날 때까지 재시도 횟수를 다 쓰지 못하고 버팁니다. 실제 트래픽처럼
+ *   띄엄띄엄 들어오는 쓰기는 대기열이 없어 BullMQ 재시도 창(3회)만큼만 버티므로, 재시도 창 자체를 이 방식으로 잽니다.
  *
  * 측정 전에 npm run local:setup으로 상태를 맞추고, 측정마다 다시 돌리세요.
  */
@@ -54,9 +60,14 @@ async function main() {
       mode: { type: 'string', default: 'stop' },
       down: { type: 'string', default: '60' },
       watch: { type: 'string', default: '900' },
-      interval: { type: 'string', default: '30' }
+      interval: { type: 'string', default: '30' },
+      pattern: { type: 'string', default: 'burst' },
+      every: { type: 'string', default: '30' }
     }
   });
+  const pattern = values.pattern as 'burst' | 'sparse';
+  if (pattern !== 'burst' && pattern !== 'sparse') throw new Error('--pattern은 burst 또는 sparse입니다.');
+  const everyMs = Number(values.every) * 1000;
   const mode = values.mode as 'stop' | 'pause';
   if (mode !== 'stop' && mode !== 'pause') throw new Error('--mode는 stop 또는 pause입니다.');
   const downMs = Number(values.down) * 1000;
@@ -95,26 +106,38 @@ async function main() {
   }, 15_000, 200);
 
   // 장애 시작
-  console.log(`\nES ${mode} (${values.down}초)`);
+  console.log(`\nES ${mode} (${values.down}초, ${pattern === 'sparse' ? `${values.every}초마다 1건` : '쓰기 50건 한꺼번에'})`);
   const t0 = now();
   docker(mode, CONTAINER);
   const writes: Write[] = [];
   const record = (w: Write) => writes.push(w);
 
-  for (let k = 1; k <= 30; k++) {
-    const title = `M3 등록 ${tag}-${k}`;
-    const res = await api('POST', '/reform/request', { token: user.token, body: bodies.request(title), timeoutMs: 15_000 });
-    record({ kind: '요청서 등록', type: 'REQUEST', id: res.ok ? res.json.success : null, title, status: res.status, ms: res.ms, error: res.error });
-  }
-  for (let k = 0; k < items.length; k++) {
-    const title = `M3 수정 ${tag}-${k + 1}`;
-    const token = ownerTokens.get(items[k].owner.email!)!;
-    const res = await api('PATCH', `/profile/item/${items[k].item_id}`, { token, body: { title }, timeoutMs: 15_000 });
-    record({ kind: '상품 수정', type: 'ITEM', id: items[k].item_id, title, status: res.status, ms: res.ms, error: res.error });
-  }
-  for (const id of toDelete) {
-    const res = await api('DELETE', `/reform/request/${id}`, { token: user.token, timeoutMs: 15_000 });
-    record({ kind: '요청서 삭제', type: 'REQUEST', id, title: null, status: res.status, ms: res.ms, error: res.error });
+  if (pattern === 'sparse') {
+    // 장애 시간 동안 --every초마다 요청서 1건 (마지막 쓰기는 복구 --every초 전)
+    const count = Math.max(1, Math.floor(downMs / everyMs));
+    for (let k = 1; k <= count; k++) {
+      const title = `M3 띄엄 ${tag}-${k}`;
+      const res = await api('POST', '/reform/request', { token: user.token, body: bodies.request(title), timeoutMs: 15_000 });
+      record({ kind: '요청서 등록', type: 'REQUEST', id: res.ok ? res.json.success : null, title, status: res.status, ms: res.ms, error: res.error });
+      const next = t0 + k * everyMs;
+      if (k < count && next > now()) await sleep(next - now());
+    }
+  } else {
+    for (let k = 1; k <= 30; k++) {
+      const title = `M3 등록 ${tag}-${k}`;
+      const res = await api('POST', '/reform/request', { token: user.token, body: bodies.request(title), timeoutMs: 15_000 });
+      record({ kind: '요청서 등록', type: 'REQUEST', id: res.ok ? res.json.success : null, title, status: res.status, ms: res.ms, error: res.error });
+    }
+    for (let k = 0; k < items.length; k++) {
+      const title = `M3 수정 ${tag}-${k + 1}`;
+      const token = ownerTokens.get(items[k].owner.email!)!;
+      const res = await api('PATCH', `/profile/item/${items[k].item_id}`, { token, body: { title }, timeoutMs: 15_000 });
+      record({ kind: '상품 수정', type: 'ITEM', id: items[k].item_id, title, status: res.status, ms: res.ms, error: res.error });
+    }
+    for (const id of toDelete) {
+      const res = await api('DELETE', `/reform/request/${id}`, { token: user.token, timeoutMs: 15_000 });
+      record({ kind: '요청서 삭제', type: 'REQUEST', id, title: null, status: res.status, ms: res.ms, error: res.error });
+    }
   }
   const writesDoneSec = round((now() - t0) / 1000, 1);
   console.log(`쓰기 ${writes.length}건 완료 (${writesDoneSec}초), 성공 ${writes.filter((w) => w.status >= 200 && w.status < 300).length}건`);
@@ -188,6 +211,8 @@ async function main() {
   const ok = writes.filter((w) => w.status >= 200 && w.status < 300).length;
   const result = {
     mode,
+    pattern,
+    ...(pattern === 'sparse' ? { everySec: Number(values.every) } : {}),
     downSec: Number(values.down),
     watchSec: Number(values.watch),
     intervalSec: Number(values.interval),
@@ -199,7 +224,7 @@ async function main() {
       successRate: round(ok / writes.length),
       doneWithinSec: writesDoneSec,
       byKind: Object.fromEntries(
-        (['요청서 등록', '상품 수정', '요청서 삭제'] as const).map((k) => {
+        (['요청서 등록', '상품 수정', '요청서 삭제'] as const).filter((k) => writes.some((w) => w.kind === k)).map((k) => {
           const ws = writes.filter((w) => w.kind === k);
           return [k, { total: ws.length, ok: ws.filter((w) => w.status >= 200 && w.status < 300).length }];
         })
@@ -215,11 +240,12 @@ async function main() {
     timeline,
     finalDbEsMismatch: finalCompare
   };
+  const suffix = pattern === 'sparse' ? '_sparse' : '';
   console.log(
-    `\nM3 (${mode} ${values.down}초): 쓰기 성공률 ${result.writes.successRate}, 자동 반영 ${last.n}/${expectations.length}` +
+    `\nM3 (${mode} ${values.down}초${pattern === 'sparse' ? ' 띄엄띄엄' : ''}): 쓰기 성공률 ${result.writes.successRate}, 자동 반영 ${last.n}/${expectations.length}` +
       `, 전부 반영 ${allReflectedSec === null ? '안 됨' : `${allReflectedSec}초`}, 최종 불일치 ${finalCompare.total}건`
   );
-  saveResult(`M3_${mode}_${values.down}s`, result);
+  saveResult(`M3_${mode}_${values.down}s${suffix}`, result);
   await closeAll();
 }
 

@@ -48,6 +48,9 @@ function rows(r: R) {
     'M3 복구 후 자동 반영률 (5분 중단)': s300 ? `${pct(s300.autoReflectRate)} (${s300.autoReflected}/${s300.appliedInDb})` : '',
     'M3 전부 반영되기까지 걸린 시간': [s60 && `1분: ${allSec(s60)}`, s300 && `5분: ${allSec(s300)}`].filter(Boolean).join(' / '),
     'M3 최종 DB·ES 불일치 건수': [s60 && `1분: ${s60.finalDbEsMismatch.total}`, s300 && `5분: ${s300.finalDbEsMismatch.total}`].filter(Boolean).join(' / '),
+    'M3 띄엄띄엄 쓰기 자동 반영률 (5분 중단, 30초마다 1건)': r.M3_stop_300s_sparse
+      ? `${pct(r.M3_stop_300s_sparse.autoReflectRate)} (${r.M3_stop_300s_sparse.autoReflected}/${r.M3_stop_300s_sparse.appliedInDb})`
+      : '',
     'M4 에러 응답인데 DB에 저장된 건수 (/20)': r.M4_A ? `${r.M4_A.errorButSavedInDb} / ${r.M4_A.requests}` : '',
     'M4 대사 후 ES 미반영 건수': r.M4_A ? `${r.M4_A.esNotReflectedAfterWait} (${r.M4_A.waitAfterRestoreSec}초 후)` : '',
     'M5 저장→검색 반영 p50 / p95': r.M5 ? `${ms(r.M5.afterResponse.p50)} / ${ms(r.M5.afterResponse.p95)}` : '',
@@ -118,14 +121,21 @@ function main() {
   }
 
   // 세부: M3
-  const m3keys = Object.keys(before).filter((k) => k.startsWith('M3_')).sort();
+  const m3order = (k: string) => {
+    const x = before[k];
+    return `${x.pattern === 'sparse' ? 1 : 0}${x.mode === 'stop' ? 0 : 1}${String(x.downSec).padStart(4, '0')}`;
+  };
+  const m3keys = Object.keys(before).filter((k) => k.startsWith('M3_')).sort((a, b) => m3order(a).localeCompare(m3order(b)));
   if (m3keys.length) {
-    out.push('## M3 장애 방식별 (변경 전)', '', '| 방식 | 중단 | 쓰기 성공률 | 자동 반영 (등록 / 수정 / 삭제) | 전부 반영 | 최종 불일치 (ES 누락 / 제목 다름 / DB에 없음) |', '| --- | --- | --- | --- | --- | --- |');
+    out.push('## M3 장애 방식별 (변경 전)', '', '| 방식 | 중단 | 쓰기 | 쓰기 성공률 | 자동 반영 (등록 / 수정 / 삭제) | 전부 반영 | 최종 불일치 (ES 누락 / 제목 다름 / DB에 없음) |', '| --- | --- | --- | --- | --- | --- | --- |');
     for (const k of m3keys) {
       const x = before[k];
-      const kinds = ['요청서 등록', '상품 수정', '요청서 삭제'].map((kind) => `${x.reflectedByKind[kind] ?? 0}/${x.writes.byKind[kind].total}`).join(' / ');
+      const kinds = ['요청서 등록', '상품 수정', '요청서 삭제']
+        .map((kind) => (x.writes.byKind[kind] ? `${x.reflectedByKind[kind] ?? 0}/${x.writes.byKind[kind].total}` : '-'))
+        .join(' / ');
+      const writesDesc = x.pattern === 'sparse' ? `${x.everySec}초마다 1건 (${x.writes.total}건)` : `${x.writes.total}건 한꺼번에`;
       const f = x.finalDbEsMismatch;
-      out.push(`| ${x.mode === 'stop' ? 'docker stop (연결 거부)' : 'docker pause (응답 없음)'} | ${x.downSec / 60}분 | ${pct(x.writes.successRate)} | ${pct(x.autoReflectRate)} (${kinds}) | ${x.allReflectedAfterSec === null ? '안 됨' : sec(x.allReflectedAfterSec)} | ${f.total} (${f.missingInEs} / ${f.titleMismatch} / ${f.orphanInEs}) |`);
+      out.push(`| ${x.mode === 'stop' ? 'docker stop (연결 거부)' : 'docker pause (응답 없음)'} | ${x.downSec / 60}분 | ${writesDesc} | ${pct(x.writes.successRate)} | ${pct(x.autoReflectRate)} (${kinds}) | ${x.allReflectedAfterSec === null ? '안 됨' : sec(x.allReflectedAfterSec)} | ${f.total} (${f.missingInEs} / ${f.titleMismatch} / ${f.orphanInEs}) |`);
     }
     out.push('');
   }

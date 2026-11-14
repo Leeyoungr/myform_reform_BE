@@ -7,9 +7,10 @@
 ```bash
 npm run bench:all                # M1~M7(+M9), 약 1시간 30분. 서버는 스크립트가 직접 띄웁니다.
 npm run bench:all -- --skip-m3   # M3 제외, 약 20분
+M3_VARIANTS="pause 300;stop 300 sparse" npm run bench:all -- --only-m3   # 고른 M3 변형만
 ```
 
-순서: 환경 기록 → M1 → M6·M9 → M2·M5 → M7 → M4 A → M4 B → M3 4가지 → 기록표(`bench/RESULTS.md`).
+순서: 환경 기록 → M1 → M6·M9 → M2·M5 → M7 → M4 A → M4 B → M3(stop·pause × 1분·5분, 5분 sparse) → 기록표(`bench/RESULTS.md`).
 쓰기가 있는 측정 사이마다 `local:setup`으로 상태를 되돌리고 서버를 다시 띄웁니다.
 변경 전 기준값은 `baseline` 브랜치(`v0-original` + 이 측정 도구)에서 잽니다.
 
@@ -62,6 +63,21 @@ npm run bench:fault-es -- --mode pause --down 300
 4. 마지막에 DB와 ES 전체를 비교합니다 (ES에 없는 행, 제목이 다른 문서, DB에 없는 ES 문서).
 
 지표: 장애 중 쓰기 API 성공률, 복구 후 자동 반영률, 전부 반영되기까지 걸린 시간, 최종 불일치 건수. 결과 키는 `M3_<mode>_<down>s`입니다. 변형마다 `npm run local:setup`을 다시 돌리세요.
+
+**띄엄띄엄 쓰기 (`--pattern sparse`)**
+
+```bash
+npm run bench:fault-es -- --mode stop --down 300 --pattern sparse   # 장애 중 30초마다 요청서 1건 (--every로 간격 조절)
+```
+
+변경 전 측정에서 50건을 한꺼번에 보내면, 요청서 등록 30건이 1분·5분 장애 모두에서 복구 후 반영됐습니다. 재시도 설계 덕분이 아닙니다.
+
+- 워커 동시성이 1이고, 작업 시도 한 번마다 ES 클라이언트(`@elastic/transport` 9.3)가 연결 실패를 내부에서 3번 더 재시도합니다. 대기 시간은 지수 백오프로 1~2초, 2~4초, 2~4초입니다.
+- 그래서 시도 한 번이 실패하는 데 5~10초가 걸리고, 작업 30개의 첫 시도만 도는 데 4분쯤 걸립니다. 5분 장애로는 어느 작업도 BullMQ 재시도 3회를 다 쓰지 못합니다.
+- 실제 트래픽처럼 쓰기가 띄엄띄엄 들어오면 대기열이 없어, 작업 하나가 30초 안팎이면 재시도를 다 쓰고 실패로 끝납니다. sparse 방식은 이 재시도 창을 따로 잽니다. 결과 키는 `M3_<mode>_<down>s_sparse`입니다.
+- `docker pause`에서는 워커의 ES 요청이 실패하지 않고 멈춰 있다가 복구되면 이어서 처리됐습니다(재시도 0회). 앱의 ES 클라이언트에 요청 타임아웃이 없어서, 응답 없는 ES 앞에서 색인이 통째로 멈춥니다.
+
+`npm run bench:all`은 macOS에서 `caffeinate`로 잠자기를 막습니다. 잠자기에 들어가면 관찰 시간이 늘어나 M3 결과가 틀어집니다.
 
 ## M4 큐 등록 실패 (이중 쓰기)
 
