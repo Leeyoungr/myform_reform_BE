@@ -12,7 +12,6 @@
  *     BullMQ 작업의 등록(timestamp)→완료(finishedOn) 시간도 함께 냅니다.
  */
 import { parseArgs } from 'util';
-import { Queue } from 'bullmq';
 import {
   api,
   ApiResult,
@@ -23,6 +22,7 @@ import {
   esDocs,
   esId,
   now,
+  openSearchQueue,
   percentile,
   prisma,
   round,
@@ -168,13 +168,7 @@ async function m5(count: number) {
   }
 
   // BullMQ 작업 시각: 등록(timestamp) → 처리 시작(processedOn) → 완료(finishedOn)
-  const queue = new Queue('search-sync-queue', {
-    connection: {
-      host: process.env.REDIS_HOST ?? 'localhost',
-      port: Number(process.env.REDIS_PORT ?? 6379),
-      password: process.env.REDIS_PASSWORD
-    }
-  });
+  const queue = openSearchQueue();
   const ids = new Set(samples.map((s) => s.id).filter(Boolean));
   // ES에 보인 직후에는 마지막 작업이 아직 completed로 옮겨지기 전일 수 있어 잠깐 기다립니다.
   const completedJobs = async () => (await queue.getJobs(['completed'], 0, -1)).filter((j) => ids.has(j.data?.id));

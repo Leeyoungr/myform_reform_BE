@@ -8,7 +8,7 @@ import { loadQueries, printReport, report, scoreQuery } from './m1-common.js';
 
 async function main() {
   await assertServerUp();
-  const { fingerprint, queries } = loadQueries();
+  const { version, fingerprint, queries } = loadQueries();
   const rows = [];
   for (const q of queries) {
     const res = await api('GET', `/search?type=${q.type}&query=${encodeURIComponent(q.query)}`);
@@ -25,7 +25,7 @@ async function main() {
   }
   const rep = report(rows);
   printReport('M1 ES 검색 (GET /search)', rep);
-  saveResult('M1', { engine: 'elasticsearch', seedFingerprint: fingerprint, ...rep });
+  saveResult('M1', { engine: 'elasticsearch', evalVersion: version, seedFingerprint: fingerprint, ...rep });
   await closeAll();
 }
 

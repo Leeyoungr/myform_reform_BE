@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { randomBytes } from 'crypto';
 import dotenv from 'dotenv';
 import { Client } from '@elastic/elasticsearch';
+import { Queue } from 'bullmq';
 import { PrismaClient } from '@prisma/client';
 import { issueAccountToken, TokenRole } from '../scripts/issue-token.js';
 
@@ -222,6 +223,30 @@ export async function compareDbEs() {
   let orphanInEs = 0;
   for (const id of idx.keys()) if (!db.has(id)) orphanInEs++;
   return { db: db.size, es: idx.size, missingInEs, titleMismatch, orphanInEs, total: missingInEs + titleMismatch + orphanInEs };
+}
+
+// ─── BullMQ ───────────────────────────────────────────────────
+
+/** 색인 작업 큐를 읽기 전용으로 엽니다 (작업 시각·상태 확인용). 다 쓰면 close() 하세요. */
+export function openSearchQueue() {
+  return new Queue('search-sync-queue', {
+    connection: {
+      host: process.env.REDIS_HOST ?? 'localhost',
+      port: Number(process.env.REDIS_PORT ?? 6379),
+      password: process.env.REDIS_PASSWORD
+    }
+  });
+}
+
+/** since(ms, epoch) 이후에 등록된 색인 작업의 대상 문서 ID 집합 */
+export async function enqueuedDocIdsSince(since: number): Promise<Set<string>> {
+  const queue = openSearchQueue();
+  try {
+    const jobs = await queue.getJobs(['waiting', 'active', 'delayed', 'completed', 'failed', 'prioritized'], 0, -1);
+    return new Set(jobs.filter((j) => j && j.timestamp >= since && j.data?.id).map((j) => `${j.data.type}_${j.data.id}`));
+  } finally {
+    await queue.close();
+  }
 }
 
 // ─── Docker ───────────────────────────────────────────────────

@@ -5,7 +5,10 @@
 #   bash bench/run-all.sh             # 전부
 #   bash bench/run-all.sh --skip-m3   # M3 제외 (약 20분)
 #   bash bench/run-all.sh --only-m3   # M3만
-#   M3_VARIANTS="pause 300;stop 300 sparse" bash bench/run-all.sh --only-m3   # 고른 M3 변형만
+#   M3_VARIANTS="pause 300;stop sparse" bash bench/run-all.sh --only-m3   # 고른 M3 변형만
+#   STAGES="read sync m3" M3_VARIANTS="stop sparse" bash bench/run-all.sh  # 고른 단계만
+#     단계: read(환경·M1·M6·M9) sync(M2·M5) cart(M7) m4a m4b m3
+#   BENCH_LABEL=baseline ...   # 결과 파일 이름을 브랜치 대신 지정
 #
 # macOS에서는 caffeinate로 실행 중 잠자기를 막습니다. 잠자기에 들어가면 M3 관찰 시간이 늘어나 결과가 틀어집니다.
 #
@@ -17,7 +20,11 @@ SKIP_M3=false
 ONLY_M3=false
 [ "${1:-}" = "--skip-m3" ] && SKIP_M3=true
 [ "${1:-}" = "--only-m3" ] && ONLY_M3=true
-M3_VARIANTS="${M3_VARIANTS:-stop 60;stop 300;pause 60;pause 300;stop 300 sparse}"
+M3_VARIANTS="${M3_VARIANTS:-stop 60;stop 300;pause 60;pause 300;stop sparse}"
+STAGES="${STAGES:-read sync cart m4a m4b m3}"
+[ "$SKIP_M3" = true ] && STAGES="${STAGES//m3/}"
+[ "$ONLY_M3" = true ] && STAGES="m3"
+has_stage() { case " $STAGES " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 
 if command -v caffeinate > /dev/null; then
   caffeinate -dims -w $$ &
@@ -53,6 +60,8 @@ fresh() {
   stop_server
   bash scripts/local-setup.sh > /dev/null
   start_server
+  # 초기 색인·서버 기동의 부하가 가라앉은 뒤 재도록 잠깐 기다립니다 (매번 같은 시간).
+  sleep "${SETTLE_SEC:-30}"
 }
 
 if pgrep -f "tsx src/app.ts" > /dev/null; then
@@ -60,39 +69,53 @@ if pgrep -f "tsx src/app.ts" > /dev/null; then
   exit 1
 fi
 
-if [ "$ONLY_M3" = false ]; then
+if has_stage read; then
   fresh "환경 기록 · M1 · M6/M9 (읽기 전용)"
   npx tsx bench/env-info.ts
+  npx tsx eval/validate-queries.ts > /dev/null || { echo "평가셋 검사 실패: npm run eval:validate" >&2; exit 1; }
   npx tsx bench/search-eval.ts
   npx tsx bench/like-eval.ts
   npx tsx bench/search-latency.ts
+fi
 
+if has_stage sync; then
   fresh "M2 · M5"
   npx tsx bench/sync-scenarios.ts
+fi
 
+if has_stage cart; then
   fresh "M7"
   npx tsx bench/cart-eval.ts
+fi
 
+if has_stage m4a; then
   fresh "M4 방법 A"
   npx tsx bench/fault-redis.ts --method a --after 360
+fi
 
+if has_stage m4b; then
   fresh "M4 방법 B"
   npx tsx bench/fault-redis.ts --method b
 fi
 
-if [ "$SKIP_M3" = false ]; then
+if has_stage m3; then
   IFS=';' read -ra variants <<< "$M3_VARIANTS"
   for variant in "${variants[@]}"; do
-    read -r mode down pattern <<< "$variant"
-    fresh "M3 $mode ${down}초 ${pattern:-burst}"
-    npx tsx bench/fault-es.ts --mode "$mode" --down "$down" --pattern "${pattern:-burst}"
+    read -r mode second <<< "$variant"
+    if [ "$second" = "sparse" ]; then
+      fresh "M3 $mode 30초 간격"
+      npx tsx bench/fault-es.ts --mode "$mode" --pattern sparse
+    else
+      fresh "M3 $mode ${second}초 몰림"
+      npx tsx bench/fault-es.ts --mode "$mode" --down "$second"
+    fi
   done
 fi
 
 stop_server
 RESULT="bench/results/$(TZ=Asia/Seoul date +%F)-${LABEL}.json"
 if [ "$LABEL" = "baseline" ]; then
-  npx tsx bench/report.ts --before "$RESULT"
+  npx tsx bench/report.ts
 elif ls bench/results/*-baseline.json > /dev/null 2>&1; then
   npx tsx bench/report.ts --after "$RESULT"
 fi

@@ -35,12 +35,12 @@ async function likeSearch(type: DocType, query: string) {
 }
 
 async function main() {
-  const { fingerprint, queries } = loadQueries();
+  const { version, fingerprint, queries } = loadQueries();
   const rows = [];
   for (const q of queries) rows.push(scoreQuery(q, await likeSearch(q.type, q.query)));
   const rep = report(rows);
   printReport('M1 비교군: PostgreSQL ILIKE', rep);
-  saveResult('M1_LIKE', { engine: 'postgres-ilike', seedFingerprint: fingerprint, ...rep });
+  saveResult('M1_LIKE', { engine: 'postgres-ilike', evalVersion: version, seedFingerprint: fingerprint, ...rep });
   await closeAll();
 }
 

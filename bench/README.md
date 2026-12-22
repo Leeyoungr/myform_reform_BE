@@ -7,12 +7,16 @@
 ```bash
 npm run bench:all                # M1~M7(+M9), 약 1시간 30분. 서버는 스크립트가 직접 띄웁니다.
 npm run bench:all -- --skip-m3   # M3 제외, 약 20분
-M3_VARIANTS="pause 300;stop 300 sparse" npm run bench:all -- --only-m3   # 고른 M3 변형만
+M3_VARIANTS="pause 300;stop sparse" npm run bench:all -- --only-m3   # 고른 M3 변형만
+STAGES="read sync m3" M3_VARIANTS="stop sparse" npm run bench:all      # 고른 단계만
 ```
 
-순서: 환경 기록 → M1 → M6·M9 → M2·M5 → M7 → M4 A → M4 B → M3(stop·pause × 1분·5분, 5분 sparse) → 기록표(`bench/RESULTS.md`).
-쓰기가 있는 측정 사이마다 `local:setup`으로 상태를 되돌리고 서버를 다시 띄웁니다.
-변경 전 기준값은 `baseline` 브랜치(`v0-original` + 이 측정 도구)에서 잽니다.
+순서: 환경 기록 → M1 → M6·M9 → M2·M5 → M7 → M4 A → M4 B → M3(몰림: stop·pause × 1분·5분, 30초 간격: stop) → 기록표(`bench/RESULTS.md`).
+
+- 단계 이름: `read`(환경 기록·M1·M6·M9), `sync`(M2·M5), `cart`(M7), `m4a`, `m4b`, `m3`.
+- 쓰기가 있는 측정 사이마다 `local:setup`으로 상태를 되돌리고 서버를 다시 띄운 뒤, 30초(`SETTLE_SEC`) 기다렸다가 잽니다.
+- 변경 전 기준값은 `v0-original`의 `src/`에 이 측정 도구만 더한 상태에서 잽니다. `baseline` 브랜치에서 돌리거나, `src/`·`prisma/`가 `v0-original`과 같은 작업 트리에서 `BENCH_LABEL=baseline`으로 돌립니다(`git diff --quiet v0-original -- src prisma`로 확인).
+- 응답 시간은 다른 부하에 민감합니다. 다른 프로젝트의 컨테이너를 끄고 재고, 변경 후에도 같은 조건으로 잽니다. 측정 시작 시점의 load average와 `docker ps`가 결과 파일의 `env.conditions`와 `RESULTS.md`의 '측정 조건'에 남습니다.
 
 ## 공통 준비 (스크립트를 하나씩 돌릴 때)
 
@@ -31,8 +35,11 @@ npx tsx src/app.ts       # API 서버. 측정하는 동안 계속 띄워 둡니�
 npm run bench:m1         # search-eval.ts(검색 API) → like-eval.ts(ILIKE 비교군)
 ```
 
-- `eval/queries.json`의 검색어 40개를 검색 API로 보내고 상위 10개를 정답과 비교합니다.
-- 지표: Recall@10, MRR@10, Precision@10, 0건 비율. 전체, 유형별, 검증용·사전작업용(복합어·동의어 유형)으로 나눠 냅니다.
+- `eval/queries.json`(v2)의 검색어 40개를 검색 API로 보내고 상위 10개를 정답과 비교합니다. 정답 원칙과 규칙은 [`eval/README.md`](../eval/README.md)에 있습니다.
+- 지표: Recall@10, MRR@10, Precision@10, 0건 비율. **Recall@10 = 상위 10개 안의 정답 수 ÷ min(정답 수, 10)**
+- 정답은 사용자 의도 기준이라 다른 표기로 쓴 글도 들어 있습니다. 그래서 검색어 표기를 그대로 쓴 정답(literal)과 나머지(표기 차이)의 Recall@10을 따로도 냅니다.
+- 유형별 점수(`score`): 비동의어 유형은 literal 정답 기준, 동의어·은어 유형은 전체 정답 기준. 전체 점수·MRR·Precision@10은 전체 정답 기준입니다.
+- 출력은 전체, 유형별, 검증용·비검증용(복합어·동의어 유형), literal·표기 차이별로 나뉩니다.
 - 비교군은 같은 검색어를 `title ILIKE '%검색어%' OR content ILIKE '%검색어%'`로 찾아 최신순으로 자른 결과입니다.
 - 검색어별 상위 10개 문서와 정답 여부까지 결과 파일에 남기므로, 4-1 실패 분석에 그대로 씁니다.
 
@@ -54,27 +61,34 @@ npm run bench:fault-es -- --mode stop  --down 60    # docker stop: 연결 거부
 npm run bench:fault-es -- --mode stop  --down 300
 npm run bench:fault-es -- --mode pause --down 60    # docker pause: 응답 없음(타임아웃)
 npm run bench:fault-es -- --mode pause --down 300
+npm run bench:fault-es -- --mode stop --pattern sparse   # 30초 간격 (아래)
 # 옵션: --watch 900 (복구 후 관찰, 초), --interval 30 (확인 간격, 초)
 ```
+
+부하 패턴은 두 가지입니다. 위 네 줄은 **몰림**(쓰기 50건을 한꺼번에), 마지막 줄은 **30초 간격**입니다.
 
 1. ES가 정상일 때 삭제 대상 요청서 10건을 등록해 색인되게 둡니다.
 2. ES를 멈추고 쓰기 50건(요청서 등록 30, 상품 수정 10, 요청서 삭제 10)을 보냅니다.
 3. `--down`초 뒤 ES를 되살리고, `--watch`초 동안 `--interval`초마다 50건의 반영 여부를 확인합니다. 전부 반영되면 일찍 끝냅니다.
 4. 마지막에 DB와 ES 전체를 비교합니다 (ES에 없는 행, 제목이 다른 문서, DB에 없는 ES 문서).
 
-지표: 장애 중 쓰기 API 성공률, 복구 후 자동 반영률, 전부 반영되기까지 걸린 시간, 최종 불일치 건수. 결과 키는 `M3_<mode>_<down>s`입니다. 변형마다 `npm run local:setup`을 다시 돌리세요.
+지표: 장애 중 쓰기 API 성공률, 색인 작업이 등록되지 않은 쓰기 수, 등록된 작업의 복구 후 반영률, 전부 반영되기까지 걸린 시간, 최종 불일치 건수. 결과 키는 `M3_<mode>_<down>s`입니다. 변형마다 `npm run local:setup`을 다시 돌리세요.
 
-**띄엄띄엄 쓰기 (`--pattern sparse`)**
+쓰기를 다 보낸 직후에 큐를 읽어, 쓰기마다 색인 작업이 등록됐는지 확인합니다(`enqueue`). 등록되지 않은 쓰기는 연결되지 않은 경로(M2의 문제)라 재시도·복구와 무관하게 반영될 수 없으므로, 반영률은 등록된 작업 기준으로 따로 냅니다.
+
+**30초 간격 (`--pattern sparse`)**
 
 ```bash
-npm run bench:fault-es -- --mode stop --down 300 --pattern sparse   # 장애 중 30초마다 요청서 1건 (--every로 간격 조절)
+npm run bench:fault-es -- --mode stop --pattern sparse
+# 요청서 10건을 30초마다 1건씩 등록하고, 마지막 쓰기 뒤 1분 더 멈춰 둡니다 (중단 330초).
+# 옵션: --count 10, --every 30, --tail 60
 ```
 
 변경 전 측정에서 50건을 한꺼번에 보내면, 요청서 등록 30건이 1분·5분 장애 모두에서 복구 후 반영됐습니다. 재시도 설계 덕분이 아닙니다.
 
 - 워커 동시성이 1이고, 작업 시도 한 번마다 ES 클라이언트(`@elastic/transport` 9.3)가 연결 실패를 내부에서 3번 더 재시도합니다. 대기 시간은 지수 백오프로 1~2초, 2~4초, 2~4초입니다.
 - 그래서 시도 한 번이 실패하는 데 5~10초가 걸리고, 작업 30개의 첫 시도만 도는 데 4분쯤 걸립니다. 5분 장애로는 어느 작업도 BullMQ 재시도 3회를 다 쓰지 못합니다.
-- 실제 트래픽처럼 쓰기가 띄엄띄엄 들어오면 대기열이 없어, 작업 하나가 30초 안팎이면 재시도를 다 쓰고 실패로 끝납니다. sparse 방식은 이 재시도 창을 따로 잽니다. 결과 키는 `M3_<mode>_<down>s_sparse`입니다.
+- 실제 트래픽처럼 쓰기가 띄엄띄엄 들어오면 대기열이 없어, 작업 하나가 30초 안팎이면 재시도를 다 쓰고 실패로 끝납니다. 30초 간격 방식은 이 재시도 창을 따로 잽니다. 결과 키는 `M3_<mode>_sparse`입니다.
 - `docker pause`에서는 워커의 ES 요청이 실패하지 않고 멈춰 있다가 복구되면 이어서 처리됐습니다(재시도 0회). 앱의 ES 클라이언트에 요청 타임아웃이 없어서, 응답 없는 ES 앞에서 색인이 통째로 멈춥니다.
 
 `npm run bench:all`은 macOS에서 `caffeinate`로 잠자기를 막습니다. 잠자기에 들어가면 관찰 시간이 늘어나 M3 결과가 틀어집니다.
@@ -119,9 +133,11 @@ npm run bench:cart
 ## 환경 기록과 기록표
 
 ```bash
-npm run bench:env                     # CPU·메모리·OS, Docker 한도, 버전, ES 힙, 데이터 건수 → 결과 파일의 env
-npm run bench:report                  # 최근 *-baseline.json으로 bench/RESULTS.md 생성
+npm run bench:env                     # CPU·메모리·OS, Docker 한도, 버전, ES 힙, 데이터 건수, 측정 조건 → 결과 파일의 env
+npm run bench:report                  # bench/results/*-baseline.json 전부로 bench/RESULTS.md 생성
 npm run bench:report -- --after bench/results/<날짜>-<브랜치>.json [--mid <3단계 후 파일>]
 ```
+
+결과 파일이 여러 개면 지표별로 가장 나중 파일의 값을 씁니다. 일부 지표만 다시 잰 경우(예: 평가셋을 바꿔 M1만 재측정) 예전 파일을 고치지 않고 새 파일을 더하면 됩니다. 기록표의 측정일은 지표마다 실제로 잰 날짜입니다.
 
 측정과 무관한 컨테이너가 떠 있으면 `env.docker.otherRunningContainers`에 개수가 남습니다. 응답 시간(M5·M6)은 그런 부하에 민감하므로, 변경 전·후를 같은 조건에서 재세요.
