@@ -1,52 +1,101 @@
-import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
-import { search } from '../api/requests.ts';
-import type { SearchPage as SearchPageData } from '../api/types.ts';
+import { Link, useSearchParams } from 'react-router';
+import type { SearchType } from '../api/types.ts';
+import ResultItem from '../components/ResultItem.tsx';
+import { useSearch } from '../hooks/useSearch.ts';
+import { parseSearchParams, SEARCH_TABS, searchPath } from '../searchParams.ts';
 
-// 요청서 검색
 export default function SearchPage() {
-  const [query, setQuery] = useState('');
-  const [data, setData] = useState<SearchPageData | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const { query, type } = parseSearchParams(params);
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!query.trim()) return;
-    setError(null);
-    try {
-      setData(await search('REQUEST', query.trim()));
-    } catch (err) {
-      setData(null);
-      setError(err instanceof Error ? err.message : String(err));
-    }
+  if (!query) {
+    return <p className='notice'>찾고 싶은 리폼을 검색해 보세요.</p>;
   }
+  return <SearchResults type={type} query={query} />;
+}
+
+function SearchResults({ type, query }: { type: SearchType; query: string }) {
+  const { loading, page, more, loadMore, retry } = useSearch(type, query);
 
   return (
     <>
-      <h1>요청서 검색</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          type='search'
-          aria-label='검색어'
-          placeholder='예: 유니폼'
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <button type='submit'>검색</button>
-      </form>
-      {error && <p role='alert'>{error}</p>}
-      {data && (
+      <h1 className='search-heading'>
+        <em>‘{query}’</em> 검색 결과
+      </h1>
+
+      <nav className='tabs' aria-label='검색 종류'>
+        {SEARCH_TABS.map((tab) => (
+          <Link
+            key={tab.type}
+            to={searchPath(tab.type, query)}
+            aria-current={tab.type === type ? 'page' : undefined}>
+            {tab.label}
+            {tab.type === type && page && (
+              <span className='count'>{page.totalCount}</span>
+            )}
+          </Link>
+        ))}
+      </nav>
+
+      {loading && <Skeleton />}
+
+      {!loading && !page && (
+        <div className='notice' role='alert'>
+          <p>검색 결과를 불러오지 못했습니다.</p>
+          <button type='button' className='button' onClick={retry}>
+            다시 시도
+          </button>
+        </div>
+      )}
+
+      {page?.results.length === 0 && (
+        <div className='notice'>
+          <p>검색 결과가 없습니다.</p>
+          <p className='notice-sub'>다른 검색어를 입력해 보세요.</p>
+        </div>
+      )}
+
+      {page && page.results.length > 0 && (
         <>
-          <p>총 {data.totalCount}건</p>
-          <ul>
-            {data.results.map((r) => (
-              <li key={r.id}>
-                <Link to={`/requests/${r.id}`}>{r.title}</Link> · {r.authorName}
-              </li>
+          <ul className='results'>
+            {page.results.map((result) => (
+              <ResultItem key={result.id} result={result} query={query} />
             ))}
           </ul>
+          {page.hasNextPage && (
+            <div className='more'>
+              {more === 'error' && (
+                <p role='alert'>다음 결과를 불러오지 못했습니다.</p>
+              )}
+              <button
+                type='button'
+                className='button'
+                disabled={more === 'loading'}
+                onClick={loadMore}>
+                {more === 'loading' ? '불러오는 중…' : '더 보기'}
+              </button>
+            </div>
+          )}
         </>
       )}
     </>
+  );
+}
+
+// 로딩 자리
+function Skeleton() {
+  return (
+    <div role='status' aria-label='검색 중' className='results'>
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className='result skeleton'>
+          <div className='result-body'>
+            <i />
+            <i />
+            <i />
+          </div>
+          <span className='thumbnail' />
+        </div>
+      ))}
+    </div>
   );
 }
