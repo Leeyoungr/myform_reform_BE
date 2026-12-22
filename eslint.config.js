@@ -9,7 +9,8 @@ export default [
       'node_modules/**/*',
       'generated/**/*',
       '@types/**/*',
-      '__test__/**/*'
+      '__test__/**/*',
+      'web/**/*' // oxlint 사용
     ]
   },
   {
