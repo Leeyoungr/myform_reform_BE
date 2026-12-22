@@ -29,7 +29,9 @@
     "bench:cart": "tsx bench/cart-eval.ts",
     "bench:env": "tsx bench/env-info.ts",
     "bench:report": "tsx bench/report.ts",
-    "bench:all": "bash bench/run-all.sh"
+    "bench:all": "bash bench/run-all.sh",
+    "eval:build": "tsx eval/build-queries.ts",
+    "eval:validate": "tsx eval/validate-queries.ts"
   },
   "keywords": [],
   "author": "",

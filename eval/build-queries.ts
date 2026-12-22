@@ -1,142 +1,112 @@
 /**
- * 검색 평가셋(eval/queries.json)을 만듭니다. 개선 작업을 시작하기 전에 한 번만 실행하고, 이후에는 결과 파일을 고치지 않습니다.
+ * 검색 평가셋(eval/queries.json) v2를 만듭니다.
  *
- *   npm run db:seed -- --labels eval/seed-labels.json
+ *   npm run db:seed -- --dry-run --labels eval/seed-labels.json   # 시드를 고친 경우에만
  *   npx tsx eval/build-queries.ts
+ *   npm run eval:validate
  *
- * 정답은 검색 결과가 아니라 시드의 생성 속성(팀·품목·작업)으로 정합니다. 검색 엔진과 무관한 기준이라,
- * 변경 전·후 어느 쪽에도 유리하지 않습니다.
- *
- * 정답 기준(match)은 유형마다 확인하려는 현상만 드러나게 골랐습니다.
- * - 고유명사·조사·복합어·오타: 글에 실제로 쓴 표현(productWord)으로 판단합니다. 예를 들어 '크롭유니폼'의 정답은
- *   '유니폼'이라는 말을 쓴 크롭 글이고, '레플'이라고만 쓴 글은 넣지 않습니다. 동의어 문제가 섞이지 않게 하려는 것입니다.
- * - 동의어·은어: 같은 물건이면 어떤 표현을 썼든 정답입니다 (품목 key). 예: '레플리카'의 정답에 '레플'이라고 쓴 글 포함.
- * - holdout: true는 4단계에서 사전·동의어를 만들 때 보지 않는 검증용 검색어입니다.
+ * 정답은 검색 결과가 아니라 시드의 생성 속성(팀·품목·작업·선수)으로 정합니다. 원칙과 규칙은 eval/README.md.
+ * - answers: 사용자 의도 기준 전체 정답. 같은 대상을 다른 표기로 쓴 글도 포함합니다.
+ * - literalAnswers: 정답 중 keyTerms를 모두 글자 그대로 포함한 글 (공백·대소문자 무시, 오타 유형은 바른 표기 기준).
+ * 변경 전 측정을 시작한 뒤에는 이 파일과 queries.json을 고치지 않습니다.
  */
-import { readFileSync, writeFileSync } from 'fs';
+import { writeFileSync } from 'fs';
+import { analyze, Category, Concept, DocType, EvalQuery, JERSEY, KeyTerm, loadLabels, Match } from './lib.js';
 
-type DocType = 'ITEM' | 'PROPOSAL' | 'REQUEST';
-type Category = '고유명사' | '조사·어미' | '복합어·띄어쓰기' | '동의어·은어' | '오타';
+const VERSION = 2;
+const CREATED_AT = '2026-11-17';
 
-interface Label {
-  type: DocType;
-  id: string;
-  title: string;
-  generic: boolean;
-  team: string | null;
-  product: string;
-  productWord: string;
-  method: string;
-  player: string | null;
-}
+type Row = [query: string, type: DocType, criterion: string, match: Match, keyTerms: [string, Concept][], holdout?: 'holdout'];
 
-/** 지정한 조건을 모두 만족하면 정답 (배열 안은 OR) */
-interface Match {
-  team?: string[];
-  player?: string[];
-  product?: string[]; // 품목 key
-  productWord?: string[]; // 글에 쓴 품목 표현에 이 문자열이 들어 있음
-  method?: string[]; // 작업 key
-}
-
-interface Spec {
-  query: string;
-  type: DocType;
-  category: Category;
-  criterion: string;
-  match: Match;
-  holdout?: boolean;
-}
-
-const SPECS: Spec[] = [
-  // 고유명사
-  { query: '토트넘', type: 'REQUEST', category: '고유명사', criterion: '토트넘 물건을 리폼하려는 요청서', match: { team: ['토트넘'] } },
-  { query: 'LG 트윈스', type: 'ITEM', category: '고유명사', criterion: 'LG 트윈스 물건을 리폼한 상품', match: { team: ['LG 트윈스'] } },
-  { query: 'KIA 타이거즈', type: 'REQUEST', category: '고유명사', criterion: 'KIA 타이거즈 물건을 리폼하려는 요청서', match: { team: ['KIA 타이거즈'] } },
-  { query: '맨체스터 유나이티드', type: 'ITEM', category: '고유명사', criterion: '맨체스터 유나이티드 물건을 리폼한 상품', match: { team: ['맨체스터 유나이티드'] } },
-  { query: '바이에른 뮌헨', type: 'PROPOSAL', category: '고유명사', criterion: '바이에른 뮌헨 물건 리폼 제안서', match: { team: ['바이에른 뮌헨'] } },
-  { query: '강백호', type: 'ITEM', category: '고유명사', criterion: '강백호 선수 마킹이 있는 상품', match: { player: ['강백호'] } },
-  { query: '메시', type: 'REQUEST', category: '고유명사', criterion: '메시 선수 마킹이 있거나 마킹하려는 요청서', match: { player: ['메시'] } },
-  { query: '두산 베어스 유니폼', type: 'ITEM', category: '고유명사', criterion: "두산 베어스의 '유니폼'이라고 쓴 품목을 리폼한 상품", match: { team: ['두산 베어스'], productWord: ['유니폼'] } },
-  { query: '레알 마드리드', type: 'REQUEST', category: '고유명사', criterion: '레알 마드리드 물건을 리폼하려는 요청서', match: { team: ['레알 마드리드'] } },
-  { query: '한화 이글스', type: 'PROPOSAL', category: '고유명사', criterion: '한화 이글스 물건 리폼 제안서', match: { team: ['한화 이글스'] } },
-
-  // 조사·어미
-  { query: '유니폼을 크롭으로', type: 'REQUEST', category: '조사·어미', criterion: "'유니폼'을 크롭하려는 요청서", match: { productWord: ['유니폼'], method: ['crop'] } },
-  { query: '레플리카를 원피스로', type: 'REQUEST', category: '조사·어미', criterion: "'레플리카'를 원피스로 리폼하려는 요청서", match: { productWord: ['레플리카'], method: ['dress'] } },
-  { query: '유니폼을 에코백으로 만들고 싶어요', type: 'REQUEST', category: '조사·어미', criterion: "'유니폼'을 에코백으로 리폼하려는 요청서", match: { productWord: ['유니폼'], method: ['ecobag'] } },
-  { query: '모자를 와펜으로 꾸미고 싶어요', type: 'REQUEST', category: '조사·어미', criterion: "'모자'(야구모자 포함)에 와펜·패치를 달려는 요청서", match: { productWord: ['모자'], method: ['patch'] } },
-  { query: '토트넘 유니폼을', type: 'ITEM', category: '조사·어미', criterion: "토트넘의 '유니폼'이라고 쓴 품목을 리폼한 상품", match: { team: ['토트넘'], productWord: ['유니폼'] } },
-  { query: '바람막이를 크롭으로', type: 'ITEM', category: '조사·어미', criterion: "'바람막이'를 크롭한 상품", match: { productWord: ['바람막이'], method: ['crop'] } },
-  { query: '머플러를 쿠션 커버로', type: 'ITEM', category: '조사·어미', criterion: "'머플러'로 만든 쿠션 커버 상품", match: { productWord: ['머플러'], method: ['cushion'] } },
-  { query: '응원 머플러가 있는데', type: 'REQUEST', category: '조사·어미', criterion: "'응원 머플러'를 리폼하려는 요청서", match: { productWord: ['응원 머플러'] } },
-
-  // 복합어·띄어쓰기
-  { query: '크롭유니폼', type: 'ITEM', category: '복합어·띄어쓰기', criterion: "'유니폼'을 크롭한 상품", match: { productWord: ['유니폼'], method: ['crop'] } },
-  { query: '크롭 유니폼', type: 'ITEM', category: '복합어·띄어쓰기', criterion: "'유니폼'을 크롭한 상품", match: { productWord: ['유니폼'], method: ['crop'] }, holdout: true },
-  { query: '유니폼 사이즈수선', type: 'REQUEST', category: '복합어·띄어쓰기', criterion: "'유니폼' 사이즈 수선 요청서", match: { productWord: ['유니폼'], method: ['resize'] } },
-  { query: '유니폼마킹', type: 'PROPOSAL', category: '복합어·띄어쓰기', criterion: "'유니폼' 마킹 제안서", match: { productWord: ['유니폼'], method: ['marking'] }, holdout: true },
-  { query: '레플원피스', type: 'REQUEST', category: '복합어·띄어쓰기', criterion: "'레플'(레플리카 포함)을 원피스로 리폼하려는 요청서", match: { productWord: ['레플'], method: ['dress'] } },
-  { query: '유니폼에코백', type: 'ITEM', category: '복합어·띄어쓰기', criterion: "'유니폼'으로 만든 에코백 상품", match: { productWord: ['유니폼'], method: ['ecobag'] }, holdout: true },
-  { query: '기장수선', type: 'PROPOSAL', category: '복합어·띄어쓰기', criterion: '기장 수선 제안서', match: { method: ['length'] } },
-  { query: '토트넘유니폼', type: 'ITEM', category: '복합어·띄어쓰기', criterion: "토트넘의 '유니폼'이라고 쓴 품목을 리폼한 상품", match: { team: ['토트넘'], productWord: ['유니폼'] }, holdout: true },
-
-  // 동의어·은어 (품목 key 기준: 어떤 표현으로 썼든 같은 물건이면 정답)
-  { query: '저지 크롭', type: 'ITEM', category: '동의어·은어', criterion: '유니폼(유니폼·저지·져지)을 크롭한 상품', match: { product: ['uniform'], method: ['crop'] } },
-  { query: '레플 마킹', type: 'REQUEST', category: '동의어·은어', criterion: '레플리카(레플·레플리카) 마킹 요청서', match: { product: ['replica'], method: ['marking'] }, holdout: true },
-  { query: '레플리카 에코백', type: 'ITEM', category: '동의어·은어', criterion: '레플리카(레플·레플리카)로 만든 에코백 상품', match: { product: ['replica'], method: ['ecobag'] } },
-  { query: '스퍼스', type: 'ITEM', category: '동의어·은어', criterion: '토트넘(스퍼스) 물건을 리폼한 상품', match: { team: ['토트넘'] }, holdout: true },
-  { query: '엘지', type: 'REQUEST', category: '동의어·은어', criterion: 'LG 트윈스(엘지) 물건을 리폼하려는 요청서', match: { team: ['LG 트윈스'] } },
-  { query: '오센틱 크롭', type: 'REQUEST', category: '동의어·은어', criterion: '어센틱(오센틱) 유니폼을 크롭하려는 요청서', match: { product: ['authentic'], method: ['crop'] }, holdout: true },
-  { query: '츄리닝 크롭', type: 'ITEM', category: '동의어·은어', criterion: '트레이닝 자켓(트레이닝복·츄리닝)을 크롭한 상품', match: { product: ['training'], method: ['crop'] } },
-  { query: '윈드브레이커 크롭', type: 'PROPOSAL', category: '동의어·은어', criterion: '바람막이(윈드브레이커) 크롭 제안서', match: { product: ['windbreaker'], method: ['crop'] }, holdout: true },
-
-  // 오타
-  { query: '유니퐁 크롭', type: 'ITEM', category: '오타', criterion: "'유니폼'을 크롭한 상품 (유니폼의 오타)", match: { productWord: ['유니폼'], method: ['crop'] } },
-  { query: '레플리커 마킹', type: 'REQUEST', category: '오타', criterion: "'레플리카' 마킹 요청서 (레플리카의 오타)", match: { productWord: ['레플리카'], method: ['marking'] } },
-  { query: '바람막기', type: 'ITEM', category: '오타', criterion: "'바람막이' 리폼 상품 (바람막이의 오타)", match: { productWord: ['바람막이'] } },
-  { query: '맨체스타 유나이티드', type: 'PROPOSAL', category: '오타', criterion: '맨체스터 유나이티드 물건 리폼 제안서 (맨체스터의 오타)', match: { team: ['맨체스터 유나이티드'] } },
-  { query: '유니폼 에코벡', type: 'ITEM', category: '오타', criterion: "'유니폼'으로 만든 에코백 상품 (에코백의 오타)", match: { productWord: ['유니폼'], method: ['ecobag'] } },
-  { query: '아스널 유니펌', type: 'REQUEST', category: '오타', criterion: "아스널의 '유니폼'을 리폼하려는 요청서 (유니폼의 오타)", match: { team: ['아스널'], productWord: ['유니폼'] } }
-];
-
-function matches(doc: Label, m: Match): boolean {
-  if (m.team && !m.team.includes(doc.team ?? '')) return false;
-  if (m.player && !m.player.includes(doc.player ?? '')) return false;
-  if (m.product && !m.product.includes(doc.product)) return false;
-  if (m.productWord && !m.productWord.some((w) => doc.productWord.includes(w))) return false;
-  if (m.method && !m.method.includes(doc.method)) return false;
-  return true;
-}
-
-const labels = JSON.parse(readFileSync('eval/seed-labels.json', 'utf8')) as {
-  seed: number;
-  fingerprint: string;
-  docs: Label[];
+const J = JERSEY;
+const SPECS: Record<Category, Row[]> = {
+  '고유명사': [
+    ['토트넘', 'REQUEST', '토트넘 물건을 리폼하려는 요청서', { team: ['토트넘'] }, [['토트넘', 'team']]],
+    ['롯데 자이언츠', 'ITEM', '롯데 자이언츠 물건을 리폼한 상품', { team: ['롯데 자이언츠'] }, [['롯데 자이언츠', 'team']]],
+    ['KIA 타이거즈', 'REQUEST', 'KIA 타이거즈 물건을 리폼하려는 요청서', { team: ['KIA 타이거즈'] }, [['KIA 타이거즈', 'team']]],
+    ['리버풀', 'ITEM', '리버풀 물건을 리폼한 상품', { team: ['리버풀'] }, [['리버풀', 'team']]],
+    ['바이에른 뮌헨', 'PROPOSAL', '바이에른 뮌헨을 언급한 리폼 제안서', { team: ['바이에른 뮌헨'] }, [['바이에른 뮌헨', 'team']]],
+    ['강백호', 'REQUEST', '강백호 선수 마킹이 있거나 마킹하려는 요청서', { player: ['강백호'] }, [['강백호', 'player']]],
+    ['메시', 'REQUEST', '메시 선수 마킹이 있거나 마킹하려는 요청서', { player: ['메시'] }, [['메시', 'player']]],
+    ['두산 베어스 유니폼', 'REQUEST', '두산 베어스 유니폼(레플리카·어센틱 포함)을 리폼하려는 요청서', { team: ['두산 베어스'], product: J }, [['두산 베어스', 'team'], ['유니폼', 'product']]],
+    ['레알 마드리드', 'REQUEST', '레알 마드리드 물건을 리폼하려는 요청서', { team: ['레알 마드리드'] }, [['레알 마드리드', 'team']]],
+    ['한화 이글스', 'PROPOSAL', '한화 이글스를 언급한 리폼 제안서', { team: ['한화 이글스'] }, [['한화 이글스', 'team']]]
+  ],
+  '조사·어미': [
+    ['머플러로 쿠션 커버', 'REQUEST', '머플러로 쿠션 커버를 만들려는 요청서', { product: ['muffler'], method: ['cushion'] }, [['머플러', 'product'], ['쿠션 커버', 'method']]],
+    ['레플리카를 쿠션 커버로', 'REQUEST', '레플리카(레플)로 쿠션 커버를 만들려는 요청서', { product: ['replica'], method: ['cushion'] }, [['레플리카', 'product'], ['쿠션 커버', 'method']]],
+    ['유니폼을 에코백으로', 'REQUEST', '유니폼(레플리카·어센틱 포함)을 에코백으로 리폼하려는 요청서', { product: J, method: ['ecobag'] }, [['유니폼', 'product'], ['에코백', 'method']]],
+    ['모자에 와펜', 'REQUEST', '모자(야구모자·볼캡)에 와펜·패치를 달려는 요청서', { product: ['cap'], method: ['patch'] }, [['모자', 'product'], ['와펜', 'method']]],
+    ['토트넘 유니폼을', 'ITEM', '토트넘 유니폼(레플리카·어센틱 포함)을 리폼한 상품', { team: ['토트넘'], product: J }, [['토트넘', 'team'], ['유니폼', 'product']]],
+    ['머플러를 에코백으로', 'ITEM', '머플러로 만든 에코백 상품', { product: ['muffler'], method: ['ecobag'] }, [['머플러', 'product'], ['에코백', 'method']]],
+    ['머플러를 쿠션 커버로', 'ITEM', '머플러로 만든 쿠션 커버 상품', { product: ['muffler'], method: ['cushion'] }, [['머플러', 'product'], ['쿠션 커버', 'method']]],
+    ['레플리카에 마킹', 'REQUEST', '레플리카(레플)에 마킹하려는 요청서', { product: ['replica'], method: ['marking'] }, [['레플리카', 'product'], ['마킹', 'method']]]
+  ],
+  '복합어·띄어쓰기': [
+    ['크롭유니폼', 'PROPOSAL', '유니폼(레플리카·어센틱 포함) 크롭 제안서', { product: J, method: ['crop'] }, [['크롭', 'method'], ['유니폼', 'product']]],
+    ['파리생제르맹', 'ITEM', '파리 생제르맹 물건을 리폼한 상품', { team: ['파리 생제르맹'] }, [['파리', 'team'], ['생제르맹', 'team']], 'holdout'],
+    ['모자 사이즈수선', 'ITEM', '모자(야구모자·볼캡) 사이즈 수선 상품', { product: ['cap'], method: ['resize'] }, [['모자', 'product'], ['사이즈', 'method'], ['수선', 'method']]],
+    ['포항스틸러스', 'REQUEST', '포항 스틸러스 물건을 리폼하려는 요청서', { team: ['포항 스틸러스'] }, [['포항', 'team'], ['스틸러스', 'team']], 'holdout'],
+    ['야구모자 와펜', 'ITEM', '모자(야구모자·볼캡)에 와펜·패치를 단 상품', { product: ['cap'], method: ['patch'] }, [['야구', 'product'], ['모자', 'product'], ['와펜', 'method']]],
+    ['키움히어로즈', 'ITEM', '키움 히어로즈 물건을 리폼한 상품', { team: ['키움 히어로즈'] }, [['키움', 'team'], ['히어로즈', 'team']], 'holdout'],
+    ['레플리카 쿠션커버', 'ITEM', '레플리카(레플)로 만든 쿠션 커버 상품', { product: ['replica'], method: ['cushion'] }, [['레플리카', 'product'], ['쿠션', 'method'], ['커버', 'method']]],
+    ['응원머플러 에코백', 'REQUEST', '머플러(응원 머플러)로 에코백을 만들려는 요청서', { product: ['muffler'], method: ['ecobag'] }, [['응원', 'product'], ['머플러', 'product'], ['에코백', 'method']], 'holdout']
+  ],
+  '동의어·은어': [
+    ['저지 쿠션 커버', 'ITEM', '유니폼(저지·레플리카·어센틱)으로 만든 쿠션 커버 상품', { product: J, method: ['cushion'] }, [['저지', 'product'], ['쿠션 커버', 'method']]],
+    ['스퍼스', 'PROPOSAL', '토트넘(스퍼스)을 언급한 리폼 제안서', { team: ['토트넘'] }, [['스퍼스', 'team']], 'holdout'],
+    ['레플리카 에코백', 'ITEM', '레플리카(레플)로 만든 에코백 상품', { product: ['replica'], method: ['ecobag'] }, [['레플리카', 'product'], ['에코백', 'method']]],
+    ['머플러 패치', 'REQUEST', '머플러에 패치(와펜)를 달려는 요청서', { product: ['muffler'], method: ['patch'] }, [['머플러', 'product'], ['패치', 'method']], 'holdout'],
+    ['오센틱 마킹', 'REQUEST', '어센틱(오센틱) 유니폼에 마킹하려는 요청서', { product: ['authentic'], method: ['marking'] }, [['오센틱', 'product'], ['마킹', 'method']]],
+    ['윈드브레이커 나시', 'PROPOSAL', '바람막이(윈드브레이커)를 민소매(나시)로 리폼하는 제안서', { product: ['windbreaker'], method: ['sleeveless'] }, [['윈드브레이커', 'product'], ['나시', 'method']], 'holdout'],
+    ['츄리닝 크롭', 'ITEM', '트레이닝 자켓(트레이닝복·츄리닝)을 크롭한 상품', { product: ['training'], method: ['crop'] }, [['츄리닝', 'product'], ['크롭', 'method']]],
+    ['바르사', 'PROPOSAL', 'FC 바르셀로나(바르사)를 언급한 리폼 제안서', { team: ['FC 바르셀로나'] }, [['바르사', 'team']], 'holdout']
+  ],
+  '오타': [
+    ['어센딕 크롭', 'ITEM', '어센틱(오센틱) 유니폼을 크롭한 상품 (어센틱의 오타)', { product: ['authentic'], method: ['crop'] }, [['어센틱', 'product'], ['크롭', 'method']]],
+    ['레플리커 마킹', 'ITEM', '레플리카(레플) 마킹 상품 (레플리카의 오타)', { product: ['replica'], method: ['marking'] }, [['레플리카', 'product'], ['마킹', 'method']]],
+    ['머플라 와펜', 'ITEM', '머플러에 와펜·패치를 단 상품 (머플러의 오타)', { product: ['muffler'], method: ['patch'] }, [['머플러', 'product'], ['와펜', 'method']]],
+    ['맨체스타 시티', 'ITEM', '맨체스터 시티 물건을 리폼한 상품 (맨체스터의 오타)', { team: ['맨체스터 시티'] }, [['맨체스터 시티', 'team']]],
+    ['레플리카 와팬', 'PROPOSAL', '레플리카(레플)에 와펜·패치를 다는 제안서 (와펜의 오타)', { product: ['replica'], method: ['patch'] }, [['레플리카', 'product'], ['와펜', 'method']]],
+    ['KT 위즈 유니펌', 'REQUEST', 'KT 위즈 유니폼(레플리카·어센틱 포함)을 리폼하려는 요청서 (유니폼의 오타)', { team: ['KT 위즈'], product: J }, [['KT 위즈', 'team'], ['유니폼', 'product']]]
+  ]
 };
 
-const queries = SPECS.map((spec, i) => {
-  const answers = labels.docs
-    .filter((d) => d.type === spec.type && matches(d, spec.match))
-    .map((d) => d.id)
-    .sort();
-  return { id: `q${String(i + 1).padStart(2, '0')}`, ...spec, holdout: spec.holdout ?? false, answers };
-});
-
-const empty = queries.filter((q) => q.answers.length === 0);
-if (empty.length) {
-  throw new Error(`정답이 없는 검색어: ${empty.map((q) => q.query).join(', ')}`);
+const labels = loadLabels();
+const queries: EvalQuery[] = [];
+for (const [category, rows] of Object.entries(SPECS) as [Category, Row[]][]) {
+  for (const [query, type, criterion, match, terms, holdout] of rows) {
+    const keyTerms: KeyTerm[] = terms.map(([term, concept]) => ({ term, concept }));
+    const a = analyze(labels, { type, match, keyTerms });
+    queries.push({
+      id: `q${String(queries.length + 1).padStart(2, '0')}`,
+      query,
+      type,
+      category,
+      holdout: holdout === 'holdout',
+      criterion,
+      match,
+      keyTerms,
+      answers: a.answers.map((d) => d.id).sort(),
+      literalAnswers: a.literal.map((d) => d.id).sort()
+    });
+  }
 }
 
 const output = {
-  description: '내폼리폼 검색 평가셋. 정답은 개선 작업 전에 확정했고 이후 바꾸지 않습니다.',
-  createdAt: '2026-11-14',
+  version: VERSION,
+  description:
+    '내폼리폼 검색 평가셋 v2. 정답은 사용자 의도 기준이고(같은 대상을 다른 표기로 쓴 글 포함), 시드의 생성 속성으로 정했습니다. 변경 전 측정 이후에는 바꾸지 않습니다.',
+  createdAt: CREATED_AT,
   seed: { seed: labels.seed, fingerprint: labels.fingerprint },
+  recallAt10: '상위 10개 안의 정답 수 ÷ min(정답 수, 10)',
   queries
 };
 writeFileSync('eval/queries.json', JSON.stringify(output, null, 2) + '\n');
 
 for (const q of queries) {
-  console.log(`${q.id} ${q.category.padEnd(8)} ${q.type.padEnd(8)} ${String(q.answers.length).padStart(3)}  ${q.query}${q.holdout ? '  (검증용)' : ''}`);
+  console.log(
+    `${q.id} ${q.category.padEnd(8)} ${q.type.padEnd(8)} 정답 ${String(q.answers.length).padStart(2)} / literal ${String(q.literalAnswers.length).padStart(2)}  ${q.query}${q.holdout ? '  (검증용)' : ''}`
+  );
 }
-console.log(`\n${queries.length}개 검색어, 정답 수 합계 ${queries.reduce((n, q) => n + q.answers.length, 0)}`);
+console.log(`\nv${VERSION}: ${queries.length}개 검색어, 정답 합계 ${queries.reduce((n, q) => n + q.answers.length, 0)}, 시드 ${labels.fingerprint}`);

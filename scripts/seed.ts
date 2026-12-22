@@ -2,7 +2,8 @@
  * 측정용 시드 데이터 (로컬 전용)
  *
  *   npm run db:seed
- *   npm run db:seed -- --labels eval/seed-labels.json   # 문서별 생성 속성도 저장 (평가셋 정답의 근거)
+ *   npm run db:seed -- --labels eval/seed-labels.json   # 문서별 생성 속성·본문·표기 목록도 저장 (평가셋 정답의 근거)
+ *   npm run db:seed -- --dry-run --labels eval/seed-labels.json   # DB에 쓰지 않고 파일만 생성
  *
  * - public 스키마의 모든 테이블을 비운 뒤 다시 채웁니다. DATABASE_URL이 localhost가 아니면 실행하지 않습니다.
  * - 같은 SEED로 돌리면 ID·제목·본문·작성일까지 항상 같은 데이터가 나옵니다.
@@ -12,6 +13,7 @@
  */
 import { createHash } from 'crypto';
 import { writeFileSync } from 'fs';
+import { pathToFileURL } from 'url';
 import { parseArgs } from 'util';
 import dotenv from 'dotenv';
 import { PrismaClient, Prisma } from '@prisma/client';
@@ -368,6 +370,7 @@ export interface DocLabel {
   type: 'ITEM' | 'PROPOSAL' | 'REQUEST';
   id: string;
   title: string;
+  content: string;
   generic: boolean; // 스포츠와 무관한 일반 리폼 글
   team: string | null; // 정식 팀 이름
   league: string | null;
@@ -377,11 +380,12 @@ export interface DocLabel {
   player: string | null;
 }
 
-function labelOf(type: DocLabel['type'], id: string, title: string, c: Ctx): DocLabel {
+function labelOf(type: DocLabel['type'], id: string, title: string, content: string, c: Ctx): DocLabel {
   return {
     type,
     id,
     title,
+    content,
     generic: c.generic,
     team: c.team?.name ?? null,
     league: c.league ?? null,
@@ -403,11 +407,19 @@ function assertLocalDatabase() {
   }
 }
 
-async function main() {
-  const { values: args } = parseArgs({ options: { labels: { type: 'string' } } });
-  assertLocalDatabase();
+/** 글에 쓰이는 표기 목록. 평가셋 검사(eval/validate-queries.ts)가 표기 차이를 판단할 때 씁니다. */
+export function seedVocab() {
+  return {
+    teams: TEAMS.map((t) => ({ name: t.name, short: t.short, aliases: t.aliases, players: t.players })),
+    products: PRODUCTS.map((p) => ({ key: p.key, variants: p.variants })),
+    genericProducts: GENERIC_PRODUCTS.map((g) => g.name),
+    methods: METHODS.map((m) => ({ key: m.key, variants: m.variants, noun: m.noun }))
+  };
+}
+
+/** DB 없이 시드 데이터 전체를 만듭니다. 같은 SEED면 항상 같은 결과입니다. */
+export function generateSeed() {
   const labels: DocLabel[] = [];
-  const prisma = new PrismaClient();
 
   // 카테고리
   const categories: Prisma.categoryCreateManyInput[] = [];
@@ -496,7 +508,7 @@ async function main() {
       created_at: created,
       updated_at: created
     });
-    labels.push(labelOf('ITEM', id, items[items.length - 1].title!, c));
+    labels.push(labelOf('ITEM', id, items[items.length - 1].title!, items[items.length - 1].content!, c));
     for (const p of photos('item', i, int(rng, 1, 3))) {
       itemPhotos.push({ item_photo_id: p.id, item_id: id, content: p.content, photo_order: p.photo_order, created_at: created, updated_at: created });
     }
@@ -540,7 +552,7 @@ async function main() {
       created_at: created,
       updated_at: created
     });
-    labels.push(labelOf('PROPOSAL', id, proposals[proposals.length - 1].title!, c));
+    labels.push(labelOf('PROPOSAL', id, proposals[proposals.length - 1].title!, proposals[proposals.length - 1].content!, c));
     for (const p of photos('proposal', i, int(rng, 1, 3))) {
       proposalPhotos.push({ reform_proposal_photo_id: p.id, reform_proposal_id: id, content: p.content, photo_order: p.photo_order, created_at: created, updated_at: created });
     }
@@ -568,70 +580,104 @@ async function main() {
       created_at: created,
       updated_at: created
     });
-    labels.push(labelOf('REQUEST', id, requests[requests.length - 1].title!, c));
+    labels.push(labelOf('REQUEST', id, requests[requests.length - 1].title!, requests[requests.length - 1].content!, c));
     for (const p of photos('request', i, int(rng, 1, 3))) {
       requestPhotos.push({ reform_request_photo_id: p.id, reform_request_id: id, content: p.content, photo_order: p.photo_order, created_at: created, updated_at: created });
     }
   }
 
-  // 기존 데이터를 모두 지우고 한 트랜잭션으로 넣습니다.
-  const tables = await prisma.$queryRaw<{ tablename: string }[]>`
-    SELECT tablename FROM pg_tables WHERE schemaname = 'public'`;
-  await prisma.$transaction(
-    async (tx) => {
-      if (tables.length) {
-        await tx.$executeRawUnsafe(
-          `TRUNCATE TABLE ${tables.map((t) => `"${t.tablename}"`).join(', ')} RESTART IDENTITY CASCADE`
-        );
-      }
-      await tx.category.createMany({ data: categories });
-      await tx.owner.createMany({ data: owners });
-      await tx.user.createMany({ data: users });
-      await tx.item.createMany({ data: items });
-      await tx.item_photo.createMany({ data: itemPhotos });
-      await tx.option_group.createMany({ data: optionGroups });
-      await tx.option_item.createMany({ data: optionItems });
-      await tx.reform_proposal.createMany({ data: proposals });
-      await tx.reform_proposal_photo.createMany({ data: proposalPhotos });
-      await tx.reform_request.createMany({ data: requests });
-      await tx.reform_request_photo.createMany({ data: requestPhotos });
-    },
-    { timeout: 120_000 }
-  );
+  // 지문: 상품·제안서·요청서의 ID·제목·본문·작성일 (ID 순). DB에서 다시 읽은 값과 같아야 합니다.
+  const fp = <T extends Record<string, any>>(rows: T[], pk: string) =>
+    [...rows]
+      .sort((a, b) => (a[pk] < b[pk] ? -1 : 1))
+      .map((r) => ({ [pk]: r[pk], title: r.title, content: r.content, created_at: r.created_at }));
+  const fingerprint = sha256(
+    JSON.stringify([fp(items, 'item_id'), fp(proposals, 'reform_proposal_id'), fp(requests, 'reform_request_id')])
+  )
+    .toString('hex')
+    .slice(0, 16);
 
-  // DB에서 다시 읽어 지문을 만듭니다. 두 번 돌려 값이 같으면 같은 데이터입니다.
-  const [dbItems, dbProposals, dbRequests] = await Promise.all([
-    prisma.item.findMany({ select: { item_id: true, title: true, content: true, created_at: true }, orderBy: { item_id: 'asc' } }),
-    prisma.reform_proposal.findMany({ select: { reform_proposal_id: true, title: true, content: true, created_at: true }, orderBy: { reform_proposal_id: 'asc' } }),
-    prisma.reform_request.findMany({ select: { reform_request_id: true, title: true, content: true, created_at: true }, orderBy: { reform_request_id: 'asc' } })
-  ]);
-  const fingerprint = sha256(JSON.stringify([dbItems, dbProposals, dbRequests])).toString('hex').slice(0, 16);
+  return {
+    categories, owners, users, items, itemPhotos, optionGroups, optionItems,
+    proposals, proposalPhotos, requests, requestPhotos, labels, fingerprint
+  };
+}
+
+async function main() {
+  const { values: args } = parseArgs({ options: { labels: { type: 'string' }, 'dry-run': { type: 'boolean', default: false } } });
+  const g = generateSeed();
+
+  if (!args['dry-run']) {
+    assertLocalDatabase();
+    const prisma = new PrismaClient();
+    // 기존 데이터를 모두 지우고 한 트랜잭션으로 넣습니다.
+    const tables = await prisma.$queryRaw<{ tablename: string }[]>`
+      SELECT tablename FROM pg_tables WHERE schemaname = 'public'`;
+    await prisma.$transaction(
+      async (tx) => {
+        if (tables.length) {
+          await tx.$executeRawUnsafe(
+            `TRUNCATE TABLE ${tables.map((t) => `"${t.tablename}"`).join(', ')} RESTART IDENTITY CASCADE`
+          );
+        }
+        await tx.category.createMany({ data: g.categories });
+        await tx.owner.createMany({ data: g.owners });
+        await tx.user.createMany({ data: g.users });
+        await tx.item.createMany({ data: g.items });
+        await tx.item_photo.createMany({ data: g.itemPhotos });
+        await tx.option_group.createMany({ data: g.optionGroups });
+        await tx.option_item.createMany({ data: g.optionItems });
+        await tx.reform_proposal.createMany({ data: g.proposals });
+        await tx.reform_proposal_photo.createMany({ data: g.proposalPhotos });
+        await tx.reform_request.createMany({ data: g.requests });
+        await tx.reform_request_photo.createMany({ data: g.requestPhotos });
+      },
+      { timeout: 120_000 }
+    );
+
+    // DB에서 다시 읽은 지문이 생성한 데이터의 지문과 같은지 확인합니다.
+    const [dbItems, dbProposals, dbRequests] = await Promise.all([
+      prisma.item.findMany({ select: { item_id: true, title: true, content: true, created_at: true }, orderBy: { item_id: 'asc' } }),
+      prisma.reform_proposal.findMany({ select: { reform_proposal_id: true, title: true, content: true, created_at: true }, orderBy: { reform_proposal_id: 'asc' } }),
+      prisma.reform_request.findMany({ select: { reform_request_id: true, title: true, content: true, created_at: true }, orderBy: { reform_request_id: 'asc' } })
+    ]);
+    const dbFingerprint = sha256(JSON.stringify([dbItems, dbProposals, dbRequests])).toString('hex').slice(0, 16);
+    await prisma.$disconnect();
+    if (dbFingerprint !== g.fingerprint) {
+      throw new Error(`DB에 들어간 데이터의 지문(${dbFingerprint})이 생성한 데이터의 지문(${g.fingerprint})과 다릅니다.`);
+    }
+  }
 
   console.log(
     JSON.stringify(
       {
         seed: SEED,
-        categories: categories.length,
-        reformers: owners.length,
-        users: users.length,
-        items: dbItems.length,
-        optionGroups: optionGroups.length,
-        proposals: dbProposals.length,
-        requests: dbRequests.length,
-        fingerprint
+        ...(args['dry-run'] ? { dryRun: true } : {}),
+        categories: g.categories.length,
+        reformers: g.owners.length,
+        users: g.users.length,
+        items: g.items.length,
+        optionGroups: g.optionGroups.length,
+        proposals: g.proposals.length,
+        requests: g.requests.length,
+        fingerprint: g.fingerprint
       },
       null,
       2
     )
   );
   if (args.labels) {
-    writeFileSync(args.labels, JSON.stringify({ seed: SEED, fingerprint, docs: labels }, null, 1) + '\n');
-    console.error(`생성 속성 ${labels.length}건을 ${args.labels}에 저장했습니다.`);
+    writeFileSync(
+      args.labels,
+      JSON.stringify({ seed: SEED, fingerprint: g.fingerprint, vocab: seedVocab(), docs: g.labels }, null, 1) + '\n'
+    );
+    console.error(`생성 속성 ${g.labels.length}건을 ${args.labels}에 저장했습니다.`);
   }
-  await prisma.$disconnect();
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
