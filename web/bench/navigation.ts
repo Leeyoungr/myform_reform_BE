@@ -7,11 +7,11 @@ const URL_BASE = 'http://localhost:4173';
 const QUERY = '유니폼';
 const RUNS = 15;
 const HOVER_MS = 150; // 클릭 전 머무는 시간
-const PASS_MS = 60; // 지나가는 시간
+const PASS_MS = Number(process.argv[3] ?? 60); // 글마다 지나가는 시간
 const NETWORK = { latency: 150, down: 1_600, up: 750 }; // ms, kbps
 
 const label = process.argv[2];
-if (!label) throw new Error('사용법: npm run bench -- <이름>');
+if (!label) throw new Error('사용법: npm run bench -- <이름> [지나가는 ms]');
 
 const median = (v: number[]) =>
   [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
@@ -94,12 +94,14 @@ async function run(target: number) {
 
   // 글 3개를 지나 클릭
   await links.nth(target).scrollIntoViewIfNeeded();
-  for (const i of [target - 3, target - 2, target - 1]) {
-    await links.nth(i).hover();
-    await page.waitForTimeout(PASS_MS);
+  const boxes = [];
+  for (const i of [3, 2, 1, 0]) {
+    boxes.push((await links.nth(target - i).boundingBox())!);
   }
-  await links.nth(target).hover();
-  await page.waitForTimeout(HOVER_MS);
+  for (const [i, box] of boxes.entries()) {
+    await page.mouse.move(box.x + 10, box.y + box.height / 2);
+    await page.waitForTimeout(i < 3 ? PASS_MS : HOVER_MS);
+  }
   await startTimer(page, 'click', ['.detail h1', '.detail-content']);
   await page.mouse.down();
   await page.mouse.up();

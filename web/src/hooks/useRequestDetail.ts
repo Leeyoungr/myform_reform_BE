@@ -1,35 +1,24 @@
-import { useEffect, useState } from 'react';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { ApiError } from '../api/client.ts';
 import { getRequest } from '../api/requests.ts';
-import type { RequestDetail } from '../api/types.ts';
+import { isDeleted } from '../deletedRequests.ts';
 
-interface Loaded {
-  id: string;
-  detail: RequestDetail | null; // null: 조회 실패
-  notFound: boolean;
-}
+export const requestDetailQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['request', id],
+    queryFn: () => getRequest(id)
+  });
 
 export function useRequestDetail(id: string) {
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const deleted = isDeleted(id);
+  const { data, error, isFetching } = useQuery({
+    ...requestDetailQuery(id),
+    enabled: !deleted
+  });
 
-  useEffect(() => {
-    let ignore = false;
-    getRequest(id)
-      .then((detail) => !ignore && setLoaded({ id, detail, notFound: false }))
-      .catch((err) => {
-        const notFound = err instanceof ApiError && err.status === 404;
-        if (!ignore) setLoaded({ id, detail: null, notFound });
-      });
-    // 이전 응답 무시
-    return () => {
-      ignore = true;
-    };
-  }, [id]);
-
-  const current = loaded?.id === id ? loaded : null;
   return {
-    loading: current === null,
-    detail: current?.detail ?? null,
-    notFound: current?.notFound ?? false
+    loading: !deleted && !data && isFetching,
+    detail: deleted ? null : (data ?? null),
+    notFound: deleted || (error instanceof ApiError && error.status === 404)
   };
 }

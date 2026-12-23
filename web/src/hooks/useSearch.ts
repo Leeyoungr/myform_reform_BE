@@ -1,62 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { search } from '../api/requests.ts';
-import type { SearchPage, SearchType } from '../api/types.ts';
-
-interface Loaded {
-  key: string;
-  page: SearchPage | null; // null: 첫 페이지 실패
-  more: 'idle' | 'loading' | 'error';
-}
+import type { SearchType } from '../api/types.ts';
+import { isDeleted } from '../deletedRequests.ts';
 
 export function useSearch(type: SearchType, query: string) {
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const key = JSON.stringify([type, query, attempt]);
+  const {
+    data,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    ...rest
+  } = useInfiniteQuery({
+    queryKey: ['search', type, query],
+    queryFn: ({ pageParam }) => search(type, query, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) =>
+      last.hasNextPage ? (last.nextCursor ?? undefined) : undefined
+  });
 
-  // 첫 페이지 조회
-  useEffect(() => {
-    if (!query) return;
-    let ignore = false;
-    search(type, query)
-      .then((page) => !ignore && setLoaded({ key, page, more: 'idle' }))
-      .catch(() => !ignore && setLoaded({ key, page: null, more: 'idle' }));
-    // 이전 응답 무시
-    return () => {
-      ignore = true;
-    };
-  }, [type, query, key]);
-
-  const current = loaded?.key === key ? loaded : null;
-
-  // 현재 검색에만 반영
-  const update = (fn: (prev: Loaded) => Loaded) =>
-    setLoaded((prev) => (prev?.key === key ? fn(prev) : prev));
-
-  // 다음 페이지 조회
-  async function loadMore() {
-    const cursor = current?.page?.nextCursor;
-    if (!cursor || current.more === 'loading') return;
-    update((prev) => ({ ...prev, more: 'loading' }));
-    try {
-      const next = await search(type, query, cursor);
-      update((prev) => ({
-        key,
-        page: {
-          ...next,
-          results: [...(prev.page?.results ?? []), ...next.results]
-        },
-        more: 'idle'
-      }));
-    } catch {
-      update((prev) => ({ ...prev, more: 'error' }));
-    }
-  }
+  const loaded = data?.pages.flatMap((page) => page.results) ?? [];
+  // 삭제한 글 제외
+  const results = loaded.filter((result) => !isDeleted(result.id));
+  const totalCount = data?.pages.at(-1)?.totalCount ?? 0;
 
   return {
-    loading: current === null,
-    page: current?.page ?? null,
-    more: current?.more ?? 'idle',
-    loadMore,
-    retry: () => setAttempt((n) => n + 1)
+    loading: !data && isFetching,
+    page: data && {
+      results,
+      totalCount: totalCount - (loaded.length - results.length),
+      hasNextPage: rest.hasNextPage
+    },
+    more: isFetchingNextPage
+      ? 'loading'
+      : isFetchNextPageError
+        ? 'error'
+        : 'idle',
+    loadMore: () => rest.fetchNextPage(),
+    retry: () => rest.refetch()
   };
 }

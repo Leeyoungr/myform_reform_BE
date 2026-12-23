@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { RequestDetail } from '../api/types.ts';
 import DeleteDialog from '../components/DeleteDialog.tsx';
 import Photo from '../components/Photo.tsx';
+import { markDeleted } from '../deletedRequests.ts';
 import { formatBudget, formatDate } from '../format.ts';
 import { useRequestDetail } from '../hooks/useRequestDetail.ts';
 
@@ -14,6 +15,14 @@ export default function RequestDetailPage() {
   // 이전 검색 주소
   const listPath: string = state?.from ?? '/search';
 
+  if (loading && state?.preview) {
+    return (
+      <article className='detail'>
+        <DetailHeader {...state.preview} />
+        <p role='status'>불러오는 중…</p>
+      </article>
+    );
+  }
   if (loading) {
     return (
       <p className='notice' role='status'>
@@ -38,6 +47,29 @@ export default function RequestDetailPage() {
   return <Detail detail={detail} listPath={listPath} />;
 }
 
+interface HeaderProps {
+  title: string;
+  nickname: string;
+  category?: RequestDetail['category'];
+  isCompleted?: boolean;
+}
+
+function DetailHeader(props: HeaderProps) {
+  const { title, nickname, category, isCompleted } = props;
+  return (
+    <header className='detail-header'>
+      <p className='detail-category'>
+        {/* 줄 높이 유지 */}
+        {[category?.major, category?.sub].filter(Boolean).join(' › ') ||
+          '\u00a0'}
+        {isCompleted && <span className='badge'>거래 완료</span>}
+      </p>
+      <h1>{title}</h1>
+      <p className='detail-author'>{nickname}</p>
+    </header>
+  );
+}
+
 interface DetailProps {
   detail: RequestDetail;
   listPath: string;
@@ -46,18 +78,10 @@ interface DetailProps {
 function Detail({ detail, listPath }: DetailProps) {
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
-  const { major, sub } = detail.category;
 
   return (
     <article className='detail'>
-      <header className='detail-header'>
-        <p className='detail-category'>
-          {[major, sub].filter(Boolean).join(' › ')}
-          {detail.isCompleted && <span className='badge'>거래 완료</span>}
-        </p>
-        <h1>{detail.title}</h1>
-        <p className='detail-author'>{detail.nickname}</p>
-      </header>
+      <DetailHeader {...detail} />
 
       <dl className='detail-info'>
         <div>
@@ -102,7 +126,10 @@ function Detail({ detail, listPath }: DetailProps) {
         <DeleteDialog
           requestId={detail.reformRequestId}
           onClose={() => setConfirming(false)}
-          onDeleted={() => navigate(listPath, { replace: true })}
+          onDeleted={() => {
+            markDeleted(detail.reformRequestId);
+            navigate(listPath, { replace: true });
+          }}
         />
       )}
     </article>

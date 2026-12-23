@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router';
 import type { SearchResult } from '../api/types.ts';
 import { formatDate, formatPrice } from '../format.ts';
+import { usePrefetchDetail } from '../hooks/usePrefetchDetail.ts';
 import Highlight from './Highlight.tsx';
 import Photo from './Photo.tsx';
 
@@ -11,6 +12,7 @@ interface Props {
 
 export default function ResultItem({ result, query }: Props) {
   const { pathname, search } = useLocation();
+  const prefetchHandlers = usePrefetchDetail(result.id);
   const isRequest = result.type === 'REQUEST';
   const title = <Highlight text={result.title ?? ''} query={query} />;
 
@@ -26,7 +28,11 @@ export default function ResultItem({ result, query }: Props) {
           {isRequest ? (
             <Link
               to={`/requests/${result.id}`}
-              state={{ from: pathname + search }}>
+              state={{
+                from: pathname + search,
+                preview: { title: result.title, nickname: result.authorName }
+              }}
+              {...prefetchHandlers}>
               {title}
             </Link>
           ) : (
