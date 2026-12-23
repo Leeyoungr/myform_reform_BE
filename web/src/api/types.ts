@@ -36,7 +36,7 @@ export interface RequestDetail {
   dueDate: string | null;
   nickname: string;
   profile: string;
-  category: { major: string; sub: string };
+  category: { major: string | null; sub: string | null };
   images: { photo: string; photo_order: number }[];
   isCompleted?: boolean;
 }

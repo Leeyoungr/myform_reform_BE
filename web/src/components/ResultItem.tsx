@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import type { SearchResult } from '../api/types.ts';
 import { formatDate, formatPrice } from '../format.ts';
 import Highlight from './Highlight.tsx';
@@ -10,6 +10,7 @@ interface Props {
 }
 
 export default function ResultItem({ result, query }: Props) {
+  const { pathname, search } = useLocation();
   const isRequest = result.type === 'REQUEST';
   const title = <Highlight text={result.title ?? ''} query={query} />;
 
@@ -23,7 +24,11 @@ export default function ResultItem({ result, query }: Props) {
         <h2 className='result-title'>
           {/* 상세 화면은 요청서만 */}
           {isRequest ? (
-            <Link to={`/requests/${result.id}`}>{title}</Link>
+            <Link
+              to={`/requests/${result.id}`}
+              state={{ from: pathname + search }}>
+              {title}
+            </Link>
           ) : (
             title
           )}

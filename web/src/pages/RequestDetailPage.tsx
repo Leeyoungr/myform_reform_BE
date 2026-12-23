@@ -1,39 +1,106 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
-import { getRequest } from '../api/requests.ts';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { RequestDetail } from '../api/types.ts';
+import DeleteDialog from '../components/DeleteDialog.tsx';
+import Photo from '../components/Photo.tsx';
+import { formatBudget, formatDate } from '../format.ts';
+import { useRequestDetail } from '../hooks/useRequestDetail.ts';
 
-interface Loaded {
-  id: string;
-  detail?: RequestDetail;
-  error?: string;
-}
-
-// 요청서 상세
 export default function RequestDetailPage() {
   const { id = '' } = useParams();
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const { state } = useLocation();
+  const { loading, detail } = useRequestDetail(id);
 
-  useEffect(() => {
-    // 이전 응답 무시
-    let ignore = false;
-    getRequest(id)
-      .then((detail) => !ignore && setLoaded({ id, detail }))
-      .catch((err: Error) => !ignore && setLoaded({ id, error: err.message }));
-    return () => {
-      ignore = true;
-    };
-  }, [id]);
+  // 이전 검색 주소
+  const listPath: string = state?.from ?? '/search';
 
-  if (loaded?.id !== id) return <p>불러오는 중…</p>;
-  if (!loaded.detail) return <p role='alert'>{loaded.error}</p>;
+  if (loading) {
+    return (
+      <p className='notice' role='status'>
+        불러오는 중…
+      </p>
+    );
+  }
+  if (!detail) {
+    return (
+      <div className='notice' role='alert'>
+        <p>요청서를 불러오지 못했습니다.</p>
+        <Link to={listPath} className='button'>
+          목록으로
+        </Link>
+      </div>
+    );
+  }
+  return <Detail detail={detail} listPath={listPath} />;
+}
 
-  const { title, nickname, content } = loaded.detail;
+interface DetailProps {
+  detail: RequestDetail;
+  listPath: string;
+}
+
+function Detail({ detail, listPath }: DetailProps) {
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const { major, sub } = detail.category;
+
   return (
-    <article>
-      <h1>{title}</h1>
-      <p>{nickname}</p>
-      <p>{content}</p>
+    <article className='detail'>
+      <header className='detail-header'>
+        <p className='detail-category'>
+          {[major, sub].filter(Boolean).join(' › ')}
+          {detail.isCompleted && <span className='badge'>거래 완료</span>}
+        </p>
+        <h1>{detail.title}</h1>
+        <p className='detail-author'>{detail.nickname}</p>
+      </header>
+
+      <dl className='detail-info'>
+        <div>
+          <dt>예산</dt>
+          <dd>{formatBudget(detail.minBudget, detail.maxBudget)}</dd>
+        </div>
+        {detail.dueDate && (
+          <div>
+            <dt>희망일</dt>
+            <dd>{formatDate(detail.dueDate)}</dd>
+          </div>
+        )}
+      </dl>
+
+      {[...detail.images]
+        .sort((a, b) => a.photo_order - b.photo_order)
+        .map((image) => (
+          <Photo
+            key={image.photo_order}
+            src={image.photo}
+            alt={`요청 사진 ${image.photo_order}`}
+            className='detail-photo'
+          />
+        ))}
+      <p className='detail-content'>{detail.content}</p>
+
+      <footer className='detail-actions'>
+        <Link to={listPath} className='button'>
+          목록으로
+        </Link>
+        {detail.isOwner && (
+          <button
+            type='button'
+            className='button danger'
+            onClick={() => setConfirming(true)}>
+            삭제
+          </button>
+        )}
+      </footer>
+
+      {confirming && (
+        <DeleteDialog
+          requestId={detail.reformRequestId}
+          onClose={() => setConfirming(false)}
+          onDeleted={() => navigate(listPath, { replace: true })}
+        />
+      )}
     </article>
   );
 }

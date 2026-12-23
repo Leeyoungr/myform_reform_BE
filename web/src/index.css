@@ -277,6 +277,9 @@ mark {
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 160px;
   height: 44px;
   margin-top: 16px;
@@ -294,6 +297,147 @@ mark {
 .more {
   padding-top: 16px;
   text-align: center;
+}
+
+/* 상세 */
+.detail {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.detail-header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-header h1 {
+  margin: 6px 0 10px;
+  font-size: 24px;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.detail-category {
+  font-size: 14px;
+  color: var(--accent-text);
+}
+
+.detail-author {
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+.detail-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 20px 0;
+  padding: 14px 18px;
+  font-size: 15px;
+  background: var(--fill);
+  border-radius: 6px;
+}
+
+.detail-info div {
+  display: flex;
+  gap: 12px;
+}
+
+.detail-info dt {
+  color: var(--text-sub);
+}
+
+.detail-info dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.detail-photo {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto 16px;
+  border-radius: 6px;
+}
+
+.detail-content {
+  min-height: 120px;
+  line-height: 1.8;
+  word-break: keep-all;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.detail-actions .button {
+  min-width: 104px;
+}
+
+.danger {
+  color: #c62828;
+}
+
+/* 확인 창 */
+.dialog {
+  width: min(360px, calc(100vw - 32px));
+  padding: 24px;
+  color: inherit;
+  border: 0;
+  border-radius: 12px;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.dialog h2 {
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+
+.dialog p {
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+.dialog .dialog-error {
+  margin-top: 10px;
+  color: #c62828;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dialog-actions button {
+  flex: 1;
+  height: 42px;
+  background: #fff;
+  border: 1px solid #cfd3d7;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.dialog-actions .danger {
+  font-weight: 700;
+  color: #fff;
+  background: #c62828;
+  border-color: #c62828;
+}
+
+.dialog-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 /* 로딩 */
@@ -339,6 +483,10 @@ mark {
   .tabs a {
     padding: 16px 4px;
     font-size: 17px;
+  }
+
+  .detail-header h1 {
+    font-size: 30px;
   }
 
   .results {

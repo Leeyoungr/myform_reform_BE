@@ -2,10 +2,15 @@ import type { SearchResult } from './api/types.ts';
 
 const won = (n = 0) => `${n.toLocaleString('ko-KR')}원`;
 
+// 예산 범위
+export function formatBudget(min?: number, max?: number) {
+  return `${won(min)} ~ ${won(max)}`;
+}
+
 // 예산 또는 가격
 export function formatPrice(result: SearchResult) {
   return result.type === 'REQUEST'
-    ? `${won(result.minPrice)} ~ ${won(result.maxPrice)}`
+    ? formatBudget(result.minPrice, result.maxPrice)
     : won(result.price);
 }
 
