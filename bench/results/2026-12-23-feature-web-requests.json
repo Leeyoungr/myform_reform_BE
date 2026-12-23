@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "date": "2026-12-23",
+    "branch": "feature-web-requests",
+    "commit": "9567d78",
+    "dirtySrc": false,
+    "updatedAt": "2026-12-23T08:01:30.971Z"
+  },
+  "M2": {
+    "measuredAt": "2026-12-23T08:01:30.971Z",
+    "commit": "9567d78",
+    "reflected": 4,
+    "total": 7,
+    "waitMs": 10000,
+    "tag": "29e9a6",
+    "scenarios": [
+      {
+        "scenario": "상품 등록",
+        "endpoint": "POST /profile/add/item",
+        "api": {
+          "status": 200,
+          "ms": 18
+        },
+        "reflected": false,
+        "waitedMs": null
+      },
+      {
+        "scenario": "상품 수정",
+        "endpoint": "PATCH /profile/item/{id}",
+        "api": {
+          "status": 200,
+          "ms": 24.3
+        },
+        "reflected": false,
+        "waitedMs": null
+      },
+      {
+        "scenario": "제안서 등록",
+        "endpoint": "POST /profile/add/reform",
+        "api": {
+          "status": 200,
+          "ms": 37.3
+        },
+        "reflected": false,
+        "waitedMs": null
+      },
+      {
+        "scenario": "제안서 수정",
+        "endpoint": "PATCH /reform/proposal/{id}",
+        "api": {
+          "status": 200,
+          "ms": 26.6
+        },
+        "reflected": true,
+        "waitedMs": 110.8
+      },
+      {
+        "scenario": "요청서 등록",
+        "endpoint": "POST /reform/request",
+        "api": {
+          "status": 200,
+          "ms": 9.4
+        },
+        "reflected": true,
+        "waitedMs": 107
+      },
+      {
+        "scenario": "요청서 수정",
+        "endpoint": "PATCH /reform/request/{id}",
+        "api": {
+          "status": 200,
+          "ms": 14
+        },
+        "reflected": true,
+        "waitedMs": 106.6
+      },
+      {
+        "scenario": "요청서 삭제",
+        "endpoint": "DELETE /reform/request/{id}",
+        "api": {
+          "status": 200,
+          "ms": 13.2
+        },
+        "reflected": true,
+        "waitedMs": 3.1
+      }
+    ]
+  }
+}

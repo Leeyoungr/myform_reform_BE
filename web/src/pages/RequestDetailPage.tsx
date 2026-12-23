@@ -9,7 +9,7 @@ import { useRequestDetail } from '../hooks/useRequestDetail.ts';
 export default function RequestDetailPage() {
   const { id = '' } = useParams();
   const { state } = useLocation();
-  const { loading, detail } = useRequestDetail(id);
+  const { loading, detail, notFound } = useRequestDetail(id);
 
   // 이전 검색 주소
   const listPath: string = state?.from ?? '/search';
@@ -24,7 +24,11 @@ export default function RequestDetailPage() {
   if (!detail) {
     return (
       <div className='notice' role='alert'>
-        <p>요청서를 불러오지 못했습니다.</p>
+        <p>
+          {notFound
+            ? '삭제되었거나 없는 요청서입니다.'
+            : '요청서를 불러오지 못했습니다.'}
+        </p>
         <Link to={listPath} className='button'>
           목록으로
         </Link>
