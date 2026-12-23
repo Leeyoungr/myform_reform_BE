@@ -17,7 +17,10 @@ export const searchWorker = new Worker<SearchSyncJob>(
 
     // DELETE
     if (action === 'DELETE') {
-      await esClient.delete({ index: INDEX_NAME, id: esId }, { ignore: [404] });
+      await esClient.delete(
+        { index: INDEX_NAME, id: esId, refresh: true },
+        { ignore: [404] }
+      );
       return;
     }
 

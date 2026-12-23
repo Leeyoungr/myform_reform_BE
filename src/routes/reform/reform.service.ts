@@ -5,7 +5,7 @@ import {
   ReformProposalResponseDto,
   ReformRequestResponseDto
 } from './dto/reform.res.dto.js';
-import { ReformError } from './reform.error.js';
+import { ReformError, ReformNotFoundError } from './reform.error.js';
 import {
   ReformRequestFactory,
   ReformProposalFactory,
@@ -235,7 +235,8 @@ export class ReformService {
 
       const { images, body } =
         await this.reformRepository.selectDetailRequest(requestId);
-      if (body === null) throw new ReformError('존재하지 않는 아이템입니다.');
+      if (body === null)
+        throw new ReformNotFoundError('존재하지 않는 요청서입니다.');
 
       const category = (await this.maretService.getCategoryName(
         body.category
@@ -255,6 +256,7 @@ export class ReformService {
         toDto: () => ({ ...dto.toDto(), isCompleted: paidIds.has(requestId) })
       } as ReformDetailRequestResponse;
     } catch (err: any) {
+      if (err instanceof ReformNotFoundError) throw err;
       throw new ReformError(err);
     }
   }
@@ -321,12 +323,20 @@ export class ReformService {
     if (!isOwner) throw new ReformError('본인의 요청서만 삭제할 수 있습니다.');
 
     try {
-      return await runInTransaction(async () => {
+      // 자식 테이블 먼저 삭제 (FK)
+      await runInTransaction(async () => {
         await this.reformRepository.deleteRequestPhotos(requestId);
-        await this.reformRepository.deleteRequest(requestId, userId);
         await this.reformRepository.deleteRequestWishList(requestId);
-        return '요청글이 성공적으로 삭제되었습니다.';
+        await this.reformRepository.deleteRequest(requestId, userId);
       });
+
+      // 커밋 후 큐 등록
+      await addSearchSyncJob({
+        type: 'REQUEST',
+        id: requestId,
+        action: 'DELETE'
+      });
+      return '요청글이 성공적으로 삭제되었습니다.';
     } catch (err: any) {
       console.error(`[DeleteRequest Error] ID: ${requestId}`, err);
       throw new ReformError('요청글 삭제 중 오류가 발생했습니다.');
