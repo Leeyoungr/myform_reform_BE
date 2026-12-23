@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router';
 import type { SearchType } from '../api/types.ts';
+import ExampleQueries from '../components/ExampleQueries.tsx';
 import ResultItem from '../components/ResultItem.tsx';
 import { useSearch } from '../hooks/useSearch.ts';
 import { parseSearchParams, SEARCH_TABS, searchPath } from '../searchParams.ts';
@@ -9,7 +10,12 @@ export default function SearchPage() {
   const { query, type } = parseSearchParams(params);
 
   if (!query) {
-    return <p className='notice'>찾고 싶은 리폼을 검색해 보세요.</p>;
+    return (
+      <div className='notice'>
+        <p>찾고 싶은 리폼을 검색해 보세요.</p>
+        <ExampleQueries type={type} />
+      </div>
+    );
   }
   return <SearchResults type={type} query={query} />;
 }
@@ -51,7 +57,8 @@ function SearchResults({ type, query }: { type: SearchType; query: string }) {
       {page?.results.length === 0 && (
         <div className='notice'>
           <p>검색 결과가 없습니다.</p>
-          <p className='notice-sub'>다른 검색어를 입력해 보세요.</p>
+          <p className='notice-sub'>이런 검색어는 어때요?</p>
+          <ExampleQueries type={type} />
         </div>
       )}
 

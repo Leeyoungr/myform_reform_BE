@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import type { SearchResult } from '../api/types.ts';
 import { formatDate, formatPrice } from '../format.ts';
 import Highlight from './Highlight.tsx';
-import Thumbnail from './Thumbnail.tsx';
+import Photo from './Photo.tsx';
 
 interface Props {
   result: SearchResult;
@@ -16,7 +16,10 @@ export default function ResultItem({ result, query }: Props) {
   return (
     <li className='result'>
       <div className='result-body'>
-        <p className='result-author'>{result.authorName}</p>
+        <p className='result-author'>
+          {result.authorName}
+          {!isRequest && <span className='badge'>상세 준비 중</span>}
+        </p>
         <h2 className='result-title'>
           {/* 상세 화면은 요청서만 */}
           {isRequest ? (
@@ -32,13 +35,15 @@ export default function ResultItem({ result, query }: Props) {
           <strong>{formatPrice(result)}</strong>
           {!isRequest && (
             <span>
-              ★ {result.avgStar} ({result.reviewCount})
+              {result.reviewCount > 0
+                ? `★ ${result.avgStar} (${result.reviewCount})`
+                : '후기 없음'}
             </span>
           )}
           {result.createdAt && <span>{formatDate(result.createdAt)}</span>}
         </p>
       </div>
-      <Thumbnail src={result.imageUrl} />
+      <Photo src={result.imageUrl} alt='' className='thumbnail' />
     </li>
   );
 }
