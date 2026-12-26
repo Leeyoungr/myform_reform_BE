@@ -3,7 +3,7 @@ const config = {
   testEnvironment: 'node',
   // roots: ['<rootDir>/__test__'],
   testMatch: [
-    '**/__test__/*.test.ts',
+    '**/__test__/**/*.test.ts',
     '**/src/routes/**/*.spec.ts' // src 추가
   ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
@@ -12,10 +12,11 @@ const config = {
     '^(\\.{1,2}/.*)\\.js$': '$1'
   },
   extensionsToTreatAsEsm: ['.ts'],
-  globals: {
-    'ts-jest': {
-      useESM: true
-    }
+  transform: {
+    '^.+\\.tsx?$': [
+      'ts-jest',
+      { useESM: true, diagnostics: { ignoreCodes: [151002] } }
+    ]
   }
 };
 
