@@ -1,11 +1,11 @@
 import express from 'express';
-import morgan from 'morgan';
 import swaggerJson from './config/swagger.json' with { type: 'json' };
 import * as swaggerUI from 'swagger-ui-express';
 import { RegisterRoutes } from './routes/tsoaRoutes.js';
 import dotenv from 'dotenv';
 import 'reflect-metadata';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
+import { requestLog } from './middleware/requestLog.js';
 import { WebSocketServer } from './infra/websocket/websocket.js';
 import './worker/search.worker.js';
 import cookieParser from 'cookie-parser';
@@ -13,7 +13,7 @@ import cors from 'cors';
 
 dotenv.config();
 const app = express();
-app.use(morgan('dev'));
+app.use(requestLog);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

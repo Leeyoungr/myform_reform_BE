@@ -100,7 +100,6 @@ export class AuthService {
     
     // Redis에 인증 코드 저장
     await writeRedis(['SET', authKey, authData, 'EX', '180']);
-    console.log(`${cleanPhoneNumber} 번호로 ${authCode} 인증 코드를 Redis에 저장했습니다.`);
     
     // SMS 전송 로직
     try {
@@ -109,11 +108,12 @@ export class AuthService {
         from: process.env.SOLAPI_PHONE_NUMBER as string,
         text: textMessage
       });
-      console.log(`${cleanPhoneNumber} 번호로 ${authCode} 인증 코드를 전송했습니다.`);
+      // 전화번호와 인증 코드는 로그 금지
+      console.log('[SMS] 인증 코드 전송 완료');
     } catch (error: any){
       //SMS 전송 실패 시 Redis에서 인증 코드 삭제
       await writeRedis(['DEL', authKey]);
-      console.log(`SMS 전송 실패로 ${cleanPhoneNumber} 번호로 ${authCode} 인증 코드를 Redis에서 삭제했습니다.`);
+      console.error('[SMS] 인증 코드 전송 실패, 저장한 코드 삭제');
       throw new SmsProviderError(`SMS API 요청 실패 : ${error.message}`);
     } 
   }
