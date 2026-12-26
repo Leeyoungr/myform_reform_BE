@@ -1,0 +1,134 @@
+[
+  { "id": "kbo-lg", "source": "넘겨주기", "synonyms": "LG, 엘지" },
+  { "id": "kbo-kia", "source": "넘겨주기", "synonyms": "KIA, 기아" },
+  { "id": "kbo-kt", "source": "넘겨주기", "synonyms": "KT, 케이티" },
+  { "id": "kbo-nc", "source": "넘겨주기", "synonyms": "NC, 엔씨" },
+  { "id": "kbo-ssg", "source": "넘겨주기", "synonyms": "SSG, 에스에스지" },
+
+  { "id": "club-arsenal", "source": "넘겨주기", "synonyms": "아스널, 아스날" },
+  {
+    "id": "club-aston-villa",
+    "source": "넘겨주기",
+    "synonyms": "애스턴, 아스톤"
+  },
+  {
+    "id": "club-brentford",
+    "source": "넘겨주기",
+    "synonyms": "브렌트퍼드, 브렌트포드"
+  },
+  {
+    "id": "club-brighton",
+    "source": "넘겨주기",
+    "synonyms": "브라이턴, 브라이튼"
+  },
+  {
+    "id": "club-coventry",
+    "source": "넘겨주기",
+    "synonyms": "코번트리, 코벤트리"
+  },
+  {
+    "id": "club-crystal-palace",
+    "source": "넘겨주기",
+    "synonyms": "크리스털, 크리스탈"
+  },
+  { "id": "club-everton", "source": "넘겨주기", "synonyms": "에버턴, 에버튼" },
+  { "id": "club-fulham", "source": "넘겨주기", "synonyms": "풀럼, 풀햄" },
+  {
+    "id": "club-man-city",
+    "source": "넘겨주기",
+    "synonyms": "맨시티, 맨체스터 시티"
+  },
+  {
+    "id": "club-man-united",
+    "source": "넘겨주기",
+    "synonyms": "맨유, 맨체스터 유나이티드"
+  },
+  {
+    "id": "club-newcastle",
+    "source": "넘겨주기",
+    "synonyms": "뉴캐슬, 뉴카슬"
+  },
+  {
+    "id": "club-nottingham",
+    "source": "넘겨주기",
+    "synonyms": "노팅엄, 노팅햄"
+  },
+  {
+    "id": "club-forest",
+    "source": "넘겨주기",
+    "synonyms": "포리스트, 포레스트"
+  },
+  {
+    "id": "club-sunderland",
+    "source": "넘겨주기",
+    "synonyms": "선덜랜드, 선더랜드"
+  },
+  {
+    "id": "club-tottenham",
+    "source": "넘겨주기",
+    "synonyms": "토트넘, 토튼햄, 토텐햄"
+  },
+  { "id": "club-hotspur", "source": "넘겨주기", "synonyms": "홋스퍼, 핫스퍼" },
+  {
+    "id": "club-barcelona",
+    "source": "넘겨주기",
+    "synonyms": "바르셀로나, 바르사, 바르샤, 바르싸"
+  },
+  {
+    "id": "club-inter",
+    "source": "넘겨주기",
+    "synonyms": "인테르, 인터 밀란, 인테르 밀란"
+  },
+  { "id": "club-juventus", "source": "넘겨주기", "synonyms": "유벤투스, 유베" },
+  {
+    "id": "club-psv",
+    "source": "넘겨주기",
+    "synonyms": "에인트호번, 에인트호벤, 아인트호벤"
+  },
+  {
+    "id": "club-olympique",
+    "source": "넘겨주기",
+    "synonyms": "올랭피크, 올림피크"
+  },
+  {
+    "id": "club-psg",
+    "source": "넘겨주기",
+    "synonyms": "PSG, 파리 생제르맹, 파리 생제르망"
+  },
+  {
+    "id": "club-steaua",
+    "source": "넘겨주기",
+    "synonyms": "스테아우아, 슈테아우아"
+  },
+
+  { "id": "wear-jacket", "source": "국어사전", "synonyms": "재킷, 자켓" },
+  { "id": "wear-cardigan", "source": "국어사전", "synonyms": "카디건, 가디건" },
+  { "id": "wear-jumper", "source": "국어사전", "synonyms": "점퍼, 잠바" },
+  {
+    "id": "wear-tracksuit",
+    "source": "국어사전",
+    "synonyms": "트레이닝복, 추리닝, 츄리닝"
+  },
+  {
+    "id": "wear-sleeveless",
+    "source": "국어사전",
+    "synonyms": "민소매, 나시, 슬리브리스"
+  },
+  { "id": "wear-muffler", "source": "국어사전", "synonyms": "머플러, 목도리" },
+  { "id": "wear-skirt", "source": "국어사전", "synonyms": "치마, 스커트" },
+  {
+    "id": "wear-windbreaker",
+    "source": "국어사전",
+    "synonyms": "바람막이, 윈드브레이커"
+  },
+
+  {
+    "id": "uniform-jersey",
+    "source": "판단",
+    "synonyms": "유니폼, 저지, 져지"
+  },
+  { "id": "uniform-replica", "source": "판단", "synonyms": "레플리카, 레플" },
+  { "id": "uniform-authentic", "source": "판단", "synonyms": "어센틱, 오센틱" },
+  { "id": "reform-patch", "source": "판단", "synonyms": "와펜, 패치" },
+  { "id": "uniform-cap", "source": "판단", "synonyms": "야구모자, 볼캡" }
+]
