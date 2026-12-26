@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# M1~M7(+M9)을 정해진 순서로 모두 잽니다. 쓰기가 있는 측정 사이마다 local:setup으로 상태를 되돌리고 서버를 다시 띄웁니다.
+# M1~M8(+M9)을 정해진 순서로 모두 잽니다. 쓰기가 있는 측정 사이마다 local:setup으로 상태를 되돌리고 서버를 다시 띄웁니다.
 # 전체 약 1시간 30분 (M3 4가지가 대부분).
 #
 #   bash bench/run-all.sh             # 전부
@@ -7,7 +7,7 @@
 #   bash bench/run-all.sh --only-m3   # M3만
 #   M3_VARIANTS="pause 300;stop sparse" bash bench/run-all.sh --only-m3   # 고른 M3 변형만
 #   STAGES="read sync m3" M3_VARIANTS="stop sparse" bash bench/run-all.sh  # 고른 단계만
-#     단계: read(환경·M1·M6·M9) sync(M2·M5) cart(M7) m4a m4b m3
+#     단계: read(환경·M1·M6·M9) sync(M2·M5) cart(M7) reindex(M8) m4a m4b m3
 #   BENCH_LABEL=baseline ...   # 결과 파일 이름을 브랜치 대신 지정
 #
 # macOS에서는 caffeinate로 실행 중 잠자기를 막습니다. 잠자기에 들어가면 M3 관찰 시간이 늘어나 결과가 틀어집니다.
@@ -21,7 +21,7 @@ ONLY_M3=false
 [ "${1:-}" = "--skip-m3" ] && SKIP_M3=true
 [ "${1:-}" = "--only-m3" ] && ONLY_M3=true
 M3_VARIANTS="${M3_VARIANTS:-stop 60;stop 300;pause 60;pause 300;stop sparse}"
-STAGES="${STAGES:-read sync cart m4a m4b m3}"
+STAGES="${STAGES:-read sync cart reindex m4a m4b m3}"
 [ "$SKIP_M3" = true ] && STAGES="${STAGES//m3/}"
 [ "$ONLY_M3" = true ] && STAGES="m3"
 has_stage() { case " $STAGES " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
@@ -86,6 +86,11 @@ fi
 if has_stage cart; then
   fresh "M7"
   npx tsx bench/cart-eval.ts
+fi
+
+if has_stage reindex; then
+  fresh "M8"
+  npx tsx bench/reindex-eval.ts
 fi
 
 if has_stage m4a; then

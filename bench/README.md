@@ -5,15 +5,15 @@
 ## 한 번에 모두 재기
 
 ```bash
-npm run bench:all                # M1~M7(+M9), 약 1시간 30분. 서버는 스크립트가 직접 띄웁니다.
+npm run bench:all                # M1~M8(+M9), 약 1시간 30분. 서버는 스크립트가 직접 띄웁니다.
 npm run bench:all -- --skip-m3   # M3 제외, 약 20분
 M3_VARIANTS="pause 300;stop sparse" npm run bench:all -- --only-m3   # 고른 M3 변형만
 STAGES="read sync m3" M3_VARIANTS="stop sparse" npm run bench:all      # 고른 단계만
 ```
 
-순서: 환경 기록 → M1 → M6·M9 → M2·M5 → M7 → M4 A → M4 B → M3(몰림: stop·pause × 1분·5분, 30초 간격: stop) → 기록표(`bench/RESULTS.md`).
+순서: 환경 기록 → M1 → M6·M9 → M2·M5 → M7 → M8 → M4 A → M4 B → M3(몰림: stop·pause × 1분·5분, 30초 간격: stop) → 기록표(`bench/RESULTS.md`).
 
-- 단계 이름: `read`(환경 기록·M1·M6·M9), `sync`(M2·M5), `cart`(M7), `m4a`, `m4b`, `m3`.
+- 단계 이름: `read`(환경 기록·M1·M6·M9), `sync`(M2·M5), `cart`(M7), `reindex`(M8), `m4a`, `m4b`, `m3`.
 - 쓰기가 있는 측정 사이마다 `local:setup`으로 상태를 되돌리고 서버를 다시 띄운 뒤, 30초(`SETTLE_SEC`) 기다렸다가 잽니다.
 - 변경 전 기준값은 `v0-original`의 `src/`에 이 측정 도구만 더한 상태에서 잽니다. `baseline` 브랜치에서 돌리거나, `src/`·`prisma/`가 `v0-original`과 같은 작업 트리에서 `BENCH_LABEL=baseline`으로 돌립니다(`git diff --quiet v0-original -- src prisma`로 확인).
 - 응답 시간은 다른 부하에 민감합니다. 다른 프로젝트의 컨테이너를 끄고 재고, 변경 후에도 같은 조건으로 잽니다. 측정 시작 시점의 load average와 `docker ps`가 결과 파일의 `env.conditions`와 `RESULTS.md`의 '측정 조건'에 남습니다.
@@ -27,7 +27,7 @@ npx tsx src/app.ts       # API 서버. 측정하는 동안 계속 띄워 둡니�
 
 - 결과는 `bench/results/<날짜>-<브랜치>.json` 하나에 지표별 키로 쌓입니다. 같은 지표를 다시 재면 그 키만 덮어씁니다.
 - 브랜치 대신 다른 이름을 쓰려면 `BENCH_LABEL=<이름>`을 붙입니다.
-- 쓰기가 있는 측정(M2~M5, M7)은 데이터를 바꾸므로, 다음 측정 전에 `npm run local:setup`을 다시 돌립니다.
+- 쓰기가 있는 측정(M2~M5, M7, M8)은 데이터를 바꾸므로, 다음 측정 전에 `npm run local:setup`을 다시 돌립니다.
 
 ## M1 검색 품질
 
@@ -129,6 +129,20 @@ npm run bench:cart
 - **동시성**: 같은 사용자·상품·옵션을 k6 가상 사용자 50명이 동시에 한 번씩 담습니다(`bench/k6/cart-concurrency.js`). 에러 응답 수, 장바구니 행 수(1이어야 함), 최종 수량(50이어야 함)을 DB에서 확인합니다.
 - **옵션 검증**: 정상(대조군), 다른 상품 옵션 섞기, 그룹 누락, 그룹 중복 선택, 옵션 그룹이 없는 상품에 옵션 보내기를 차례로 보내, 거절(4xx)되는지와 장바구니에 들어갔는지를 봅니다.
 - 시드의 `user01` 장바구니를 비우고 시작하고, 끝나면 다시 비웁니다.
+
+## M8 재색인 중 검색 오류와 재색인 시간
+
+```bash
+npm run bench:reindex                  # 3회
+npm run bench:reindex -- --runs 3 --vus 20 --write-every 200
+```
+
+- 가상 사용자 20명이 평가셋 검색어를 계속 검색하고 요청서를 0.2초마다 등록하는(둘 중 하나는 바로 삭제) 동안, 다른 프로세스에서 `npm run es:reindex`와 같은 스크립트를 실행합니다.
+- **검색 오류**: 200이 아닌 응답(타임아웃 포함). 재색인 앞뒤 5초도 셉니다.
+- **빈 결과**: 시작 전에는 결과가 있던 검색어가 0건으로 나온 응답. 빈 인덱스로 전환되면 응답이 200이어도 여기에 잡힙니다.
+- **재색인 시간**: 새 인덱스 생성부터 별칭 전환까지 스크립트가 출력한 시간의 중앙값. 시드 데이터(약 800건) 기준이라 글이 많아지면 길어집니다.
+- 쓰기를 멈춘 뒤 60초 안에 DB와 ES가 같아지는지 확인해, 재색인 중 쓴 글의 유실을 셉니다.
+- 재색인할 때마다 새 인덱스가 생기고 이전 인덱스는 남습니다. 변경 전 코드에는 재색인 기능이 없어 변경 후만 잽니다.
 
 ## 환경 기록과 기록표
 
