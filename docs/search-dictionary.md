@@ -3,6 +3,7 @@
 - 사용자 사전: [`src/search/userDictionary.json`](../src/search/userDictionary.json)
 - 동의어: [`src/search/synonyms.json`](../src/search/synonyms.json)
 - 정한 날: 2026-12-27
+- 전후 수치: [`search-quality.md`](search-quality.md)
 
 평가셋 점수를 보고 단어를 고르지 않았습니다. 아래 규칙을 먼저 정하고, 규칙에 맞는 단어를 넣었습니다.
 

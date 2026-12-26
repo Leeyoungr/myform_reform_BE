@@ -5,6 +5,7 @@
  * - Recall@10: 상위 10개 안의 정답 수 ÷ min(정답 수, 10)
  * - MRR@10: 상위 10개 안 첫 정답 순위의 역수 (없으면 0)
  * - Precision@10: 상위 10개 중 정답 수 ÷ 10
+ * - NDCG@10: 정답이 위에 있을수록 높은 점수 (정답을 모두 맨 위에 두면 1)
  * - 0건 비율: 결과가 하나도 없는 검색어 비율
  *
  * 정답(answers)은 사용자 의도 기준이라 같은 대상을 다른 표기로 쓴 글도 들어 있습니다. 그래서 둘로 나눠서도 봅니다.
@@ -53,6 +54,15 @@ function recallAt10(top: string[], answers: Set<string>): number | null {
   return round(top.filter((id) => answers.has(id)).length / Math.min(answers.size, 10));
 }
 
+/** 정답 여부(0·1)로 계산한 NDCG@10 */
+function ndcgAt10(top: string[], answers: Set<string>): number {
+  const gain = (i: number) => 1 / Math.log2(i + 2);
+  const dcg = top.reduce((sum, id, i) => sum + (answers.has(id) ? gain(i) : 0), 0);
+  let ideal = 0;
+  for (let i = 0; i < Math.min(answers.size, 10); i++) ideal += gain(i);
+  return ideal ? round(dcg / ideal) : 0;
+}
+
 export function scoreQuery(q: EvalQuery, r: Ranked) {
   const answers = new Set(q.answers);
   const literal = new Set(q.literalAnswers);
@@ -79,6 +89,7 @@ export function scoreQuery(q: EvalQuery, r: Ranked) {
     score: q.category === SYNONYM ? recall : literalRecall,
     mrr: round(firstRank === -1 ? 0 : 1 / (firstRank + 1)),
     precision: round(hits / 10),
+    ndcg: ndcgAt10(top, answers),
     zero: r.total === 0,
     ms: r.ms,
     top10: top.map((id, i) => ({ id, title: r.titles[i], relevant: answers.has(id), literal: literal.has(id) }))
@@ -98,6 +109,7 @@ function summarize(rows: Scored[]) {
     variantQueries: rows.filter((r) => r.variantRecall !== null).length,
     mrr10: mean(rows.map((r) => r.mrr)),
     precision10: mean(rows.map((r) => r.precision)),
+    ndcg10: mean(rows.map((r) => r.ndcg)),
     zeroRate: rows.length ? round(rows.filter((r) => r.zero).length / rows.length) : null
   };
 }
@@ -125,17 +137,17 @@ const f = (v: number | null | undefined) => (v === null || v === undefined ? '  
 export function printReport(title: string, rep: ReturnType<typeof report>) {
   console.log(`\n[${title}]  Recall@10 = 상위 10개 안의 정답 수 ÷ min(정답 수, 10)`);
   const o = rep.overall;
-  console.log(`전체 (정답 전체 기준)  n=${o.queries}  Recall@10 ${f(o.recall10)}  MRR ${f(o.mrr10)}  P@10 ${f(o.precision10)}  0건 ${f(o.zeroRate)}`);
+  console.log(`전체 (정답 전체 기준)  n=${o.queries}  Recall@10 ${f(o.recall10)}  MRR ${f(o.mrr10)}  P@10 ${f(o.precision10)}  NDCG@10 ${f(o.ndcg10)}  0건 ${f(o.zeroRate)}`);
 
   console.log('\n유형별 (점수: 비동의어 유형은 literal 정답, 동의어 유형은 전체 정답)');
-  console.log('  유형              n   점수   literal  표기차이(검색어 수)  전체정답  P@10');
+  console.log('  유형              n   점수   literal  표기차이(검색어 수)  전체정답  P@10   NDCG@10');
   for (const [c, s] of Object.entries(rep.byCategory)) {
-    console.log(`  ${c.padEnd(10)}  ${String(s.queries).padStart(2)}  ${f(s.score)}   ${f(s.literalRecall10)}   ${f(s.variantRecall10)} (${s.variantQueries})        ${f(s.recall10)}   ${f(s.precision10)}`);
+    console.log(`  ${c.padEnd(10)}  ${String(s.queries).padStart(2)}  ${f(s.score)}   ${f(s.literalRecall10)}   ${f(s.variantRecall10)} (${s.variantQueries})        ${f(s.recall10)}   ${f(s.precision10)}  ${f(s.ndcg10)}`);
   }
 
   console.log('\n검증용 / 비검증용 (복합어·동의어 유형)');
   for (const [name, s] of Object.entries(rep.holdout)) {
-    console.log(`  ${name.padEnd(5)}  n=${s.queries}  점수 ${f(s.score)}  literal ${f(s.literalRecall10)}  표기차이 ${f(s.variantRecall10)}  전체정답 ${f(s.recall10)}`);
+    console.log(`  ${name.padEnd(5)}  n=${s.queries}  점수 ${f(s.score)}  literal ${f(s.literalRecall10)}  표기차이 ${f(s.variantRecall10)}  전체정답 ${f(s.recall10)}  NDCG@10 ${f(s.ndcg10)}`);
   }
 
   console.log('\nliteral / 표기 차이');

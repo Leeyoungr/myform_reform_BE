@@ -36,7 +36,7 @@ npm run bench:m1         # search-eval.ts(검색 API) → like-eval.ts(ILIKE 비
 ```
 
 - `eval/queries.json`(v2)의 검색어 40개를 검색 API로 보내고 상위 10개를 정답과 비교합니다. 정답 원칙과 규칙은 [`eval/README.md`](../eval/README.md)에 있습니다.
-- 지표: Recall@10, MRR@10, Precision@10, 0건 비율. **Recall@10 = 상위 10개 안의 정답 수 ÷ min(정답 수, 10)**
+- 지표: Recall@10, MRR@10, Precision@10, NDCG@10, 0건 비율. **Recall@10 = 상위 10개 안의 정답 수 ÷ min(정답 수, 10)**
 - 정답은 사용자 의도 기준이라 다른 표기로 쓴 글도 들어 있습니다. 그래서 검색어 표기를 그대로 쓴 정답(literal)과 나머지(표기 차이)의 Recall@10을 따로도 냅니다.
 - 유형별 점수(`score`): 비동의어 유형은 literal 정답 기준, 동의어·은어 유형은 전체 정답 기준. 전체 점수·MRR·Precision@10은 전체 정답 기준입니다.
 - 출력은 전체, 유형별, 검증용·비검증용(복합어·동의어 유형), literal·표기 차이별로 나뉩니다.

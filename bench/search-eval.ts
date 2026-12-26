@@ -1,5 +1,5 @@
 /**
- * M1 검색 품질: 평가셋을 검색 API(GET /search)로 보내 유형별 Recall@10, MRR, Precision@10, 0건 비율을 냅니다.
+ * M1 검색 품질: 평가셋을 검색 API(GET /search)로 보내 유형별 Recall@10, MRR, Precision@10, NDCG@10, 0건 비율을 냅니다.
  *
  *   npm run bench:m1
  */

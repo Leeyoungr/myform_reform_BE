@@ -178,7 +178,7 @@ npm run test:integration   # local:setup 뒤, API 서버를 끄고 실행
 ### 인덱스 정의와 무중단 재색인
 
 - 정의는 `src/search/indexDefinition.ts`에 있습니다. 실제 인덱스는 `search_integration_v1`, `v2`처럼 번호가 붙고, 코드는 별칭 `search_integration`으로 읽고 씁니다.
-- 사용자 사전과 동의어를 고른 기준은 [`docs/search-dictionary.md`](search-dictionary.md)에 있습니다.
+- 사용자 사전과 동의어를 고른 기준은 [`docs/search-dictionary.md`](search-dictionary.md), 전후 수치는 [`docs/search-quality.md`](search-quality.md)에 있습니다.
 
 ```bash
 npm run es:reindex                                      # 새 인덱스를 채운 뒤 별칭 전환
