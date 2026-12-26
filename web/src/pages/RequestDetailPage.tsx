@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { RequestDetail } from '../api/types.ts';
@@ -77,6 +78,7 @@ interface DetailProps {
 
 function Detail({ detail, listPath }: DetailProps) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
 
   return (
@@ -126,8 +128,8 @@ function Detail({ detail, listPath }: DetailProps) {
         <DeleteDialog
           requestId={detail.reformRequestId}
           onClose={() => setConfirming(false)}
-          onDeleted={() => {
-            markDeleted(detail.reformRequestId);
+          onDeleted={async () => {
+            await markDeleted(queryClient, detail.reformRequestId);
             navigate(listPath, { replace: true });
           }}
         />
