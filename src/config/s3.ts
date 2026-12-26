@@ -42,7 +42,7 @@ export class S3 {
     try {
       await this.s3.send(command);
     } catch (err) {
-      new S3UploadError('사진을 올리는 중 오류가 발생했습니다');
+      throw new S3UploadError('사진을 올리는 중 오류가 발생했습니다');
     }
     // S3 URL 반환 (필요에 따라 public URL로 수정)
     return `https://${process.env.S3_NAME}.s3.ap-northeast-2.amazonaws.com/${uniqueName}`;
