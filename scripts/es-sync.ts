@@ -1,5 +1,6 @@
 import { esClient } from '../src/config/elasticsearch.js';
 import prisma from '../src/config/prisma.config.js';
+import { ensureSearchIndex } from '../src/search/indexManager.js';
 import { migrationService } from '../src/routes/search/migration.service.js';
 import {
   searchReconcileQueue,
@@ -14,6 +15,9 @@ import {
 // 기존 데이터 ES 색인용
 async function syncAllDataToES() {
   try {
+    const created = await ensureSearchIndex();
+    if (created) console.log(`인덱스 생성: ${created}`);
+
     const startedAt = await getDbTime();
     await migrationService.syncAllToES();
 

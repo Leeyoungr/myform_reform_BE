@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { esClient } from '../config/elasticsearch.js';
 import prisma from '../config/prisma.config.js';
+import { SEARCH_ALIAS } from '../search/indexDefinition.js';
 import {
   enqueueSearchSyncBulk,
   searchSyncQueue,
@@ -10,7 +11,6 @@ import {
 type DocType = SearchSyncJob['type'];
 type DocRef = Pick<SearchSyncJob, 'type' | 'id'>;
 
-const INDEX_NAME = 'search_integration';
 const LAST_RECONCILED_KEY = 'search:lastReconciledAt';
 const PAGE_SIZE = 1000;
 
@@ -82,7 +82,7 @@ export const findOrphanDocs = async (): Promise<DocRef[]> => {
 
   for (;;) {
     const res = await esClient.search<DocRef>({
-      index: INDEX_NAME,
+      index: SEARCH_ALIAS,
       size: PAGE_SIZE,
       _source: ['type', 'id'],
       sort: [{ type: 'asc' }, { id: 'asc' }],
@@ -103,9 +103,9 @@ export const findOrphanDocs = async (): Promise<DocRef[]> => {
   }
 };
 
-// DB·ES 대조
-export const reconcileSearchIndex = async () => {
-  const since = await getLastReconciledAt();
+// DB·ES 대조 (since가 null이면 전체)
+export const reconcileSearchIndex = async (from?: string | null) => {
+  const since = from === undefined ? await getLastReconciledAt() : from;
   const startedAt = await getDbTime();
 
   // 바뀐 글 다시 색인

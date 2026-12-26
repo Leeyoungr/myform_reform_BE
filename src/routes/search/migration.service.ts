@@ -1,5 +1,6 @@
 import { esClient } from '../../config/elasticsearch.js';
 import prisma from '../../config/prisma.config.js';
+import { SEARCH_ALIAS } from '../../search/indexDefinition.js';
 
 type ModelDelegate<T> = {
   count: () => Promise<number>;
@@ -8,7 +9,6 @@ type ModelDelegate<T> = {
 
 type RecordLike = Record<string, any>;
 
-const INDEX_NAME = 'search_integration';
 const PK_MAP: Record<string, string> = {
   item: 'item_id',
   proposal: 'reform_proposal_id',
@@ -38,7 +38,8 @@ async function fetchBatch<T extends RecordLike>(
   include: any
 ) {
   return await model.findMany({
-    ...(lastId ? { cursor: { [pkField]: lastId }, skip: 1 } : {}),
+    // 앞 배치의 마지막 글이 지워져도 이어짐
+    ...(lastId ? { where: { [pkField]: { gt: lastId } } } : {}),
     orderBy: { [pkField]: 'asc' },
     take: batchSize,
     include
@@ -65,23 +66,29 @@ async function runBulk(operations: any[]): Promise<number> {
 }
 
 export const migrationService = {
-  async syncAllToES() {
+  // 색인한 문서 수 반환
+  async syncAllToES(index = SEARCH_ALIAS): Promise<number> {
     const BATCH_SIZE = 100;
 
     console.log('🚀 데이터 마이그레이션 시작...');
 
     // 각 도메인별 마이그레이션 실행
-    const failed =
-      (await this.migrateDomain('ITEM', prisma.item, BATCH_SIZE)) +
-      (await this.migrateDomain(
-        'PROPOSAL',
-        prisma.reform_proposal,
-        BATCH_SIZE
-      )) +
-      (await this.migrateDomain('REQUEST', prisma.reform_request, BATCH_SIZE));
+    const domains: [string, ModelDelegate<RecordLike>][] = [
+      ['ITEM', prisma.item],
+      ['PROPOSAL', prisma.reform_proposal],
+      ['REQUEST', prisma.reform_request]
+    ];
+    let processed = 0;
+    let failed = 0;
+    for (const [type, model] of domains) {
+      const result = await this.migrateDomain(type, model, BATCH_SIZE, index);
+      processed += result.processed;
+      failed += result.failed;
+    }
     if (failed > 0) throw new Error(`색인 실패 ${failed}건`);
 
     console.log('✅ 모든 데이터 동기화 완료!');
+    return processed;
   },
 
   // DB에 없는 문서 삭제
@@ -89,7 +96,7 @@ export const migrationService = {
     if (docs.length === 0) return;
     const failed = await runBulk(
       docs.map(({ type, id }) => ({
-        delete: { ['_index']: INDEX_NAME, ['_id']: `${type}_${id}` }
+        delete: { ['_index']: SEARCH_ALIAS, ['_id']: `${type}_${id}` }
       }))
     );
     if (failed > 0) throw new Error(`색인 삭제 실패 ${failed}건`);
@@ -129,8 +136,9 @@ export const migrationService = {
   async migrateDomain(
     type: string,
     model: ModelDelegate<RecordLike>,
-    batchSize = 100
-  ): Promise<number> {
+    batchSize = 100,
+    index = SEARCH_ALIAS
+  ): Promise<{ processed: number; failed: number }> {
     console.log(`📦 [${type}] 동기화 시작...`);
 
     let lastId: string | null = null;
@@ -142,7 +150,8 @@ export const migrationService = {
     const pkField = PK_MAP[key] ?? 'id';
     const include = (INCLUDE_MAP[key] ?? (() => ({})))();
 
-    while (processed < total) {
+    // 도중에 글이 늘어도 끝까지
+    for (;;) {
       const records: RecordLike[] = await fetchBatch(
         model,
         pkField,
@@ -157,7 +166,7 @@ export const migrationService = {
         return [
           {
             index: {
-              ['_index']: INDEX_NAME,
+              ['_index']: index,
               ['_id']: `${type}_${normalized.id}`
             }
           },
@@ -182,6 +191,6 @@ export const migrationService = {
       );
       console.log(`   -> ${processed}/${total}개 처리 완료...`);
     }
-    return failed;
+    return { processed, failed };
   }
 };

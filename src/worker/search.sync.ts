@@ -1,9 +1,9 @@
 import { esClient } from '../config/elasticsearch.js';
 import prisma from '../config/prisma.config.js';
 import { migrationService } from '../routes/search/migration.service.js';
+import { SEARCH_ALIAS } from '../search/indexDefinition.js';
 import type { SearchSyncJob } from './search.queue.js';
 
-const INDEX_NAME = 'search_integration';
 const FIRST_PHOTO = {
   take: 1,
   orderBy: { photo_order: 'asc' }
@@ -46,14 +46,14 @@ export const syncSearchDocument = async ({
   // 삭제 작업 또는 DB에 없는 글
   if (!record) {
     await esClient.delete(
-      { index: INDEX_NAME, id: esId, refresh: true },
+      { index: SEARCH_ALIAS, id: esId, refresh: true },
       { ignore: [404] }
     );
     return;
   }
 
   await esClient.index({
-    index: INDEX_NAME,
+    index: SEARCH_ALIAS,
     id: esId,
     document: migrationService.buildDocument(type, record),
     refresh: true // 실시간 검색에 반영

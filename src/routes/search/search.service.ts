@@ -5,6 +5,7 @@ import {
   InvalidCursorError,
   type SearchCursor
 } from '../../utils/cursorUtil.js';
+import { SEARCH_ALIAS } from '../../search/indexDefinition.js';
 import { SearchResDTO, SearchListResDTO } from './search.res.dto.js';
 import type { target_type_enum } from '@prisma/client';
 import { Role } from '../auth/dto/auth.dto.js';
@@ -27,7 +28,7 @@ export class SearchService {
 
     // Elasticsearch 쿼리 실행
     const esResponse = await esClient.search<Record<string, any>>({
-      index: 'search_integration',
+      index: SEARCH_ALIAS,
       size: PAGE_SIZE + 1,
       query: {
         bool: {

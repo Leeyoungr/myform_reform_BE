@@ -83,6 +83,22 @@ describe('DB·ES 대조', () => {
     expect(redis.set).toHaveBeenCalled();
   });
 
+  test.each([
+    ['정하지 않으면 저장한 시각부터', undefined, true],
+    ['시각을 정하면 그 시각부터', '2026-12-27 00:30:00', false],
+    ['null이면 전체', null, false]
+  ])('%s 비교', async (_name, from, readsRedis) => {
+    redis.get.mockResolvedValue('2026-12-27 00:50:00');
+    await reconcileSearchIndex(from);
+    expect(redis.get).toHaveBeenCalledTimes(readsRedis ? 1 : 0);
+
+    // 바뀐 글 조회 조건
+    const values = JSON.stringify(prisma.$queryRaw.mock.calls[1].slice(1));
+    const since = from === undefined ? '2026-12-27 00:50:00' : from;
+    if (since) expect(values).toContain(since);
+    else expect(values).not.toContain('interval');
+  });
+
   test('실패 목록이 있으면 재시도', async () => {
     searchSyncQueue.getFailedCount.mockResolvedValue(3);
     await reconcileSearchIndex();
