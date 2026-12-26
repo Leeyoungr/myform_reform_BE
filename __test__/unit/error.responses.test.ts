@@ -221,6 +221,7 @@ describe('오류 응답에 내부 정보 없음', () => {
   };
 
   test.each<[string, () => unknown, number]>([
+    ['처리 안 된 잘못된 ID', () => prismaError('P2023'), 400],
     ['처리 안 된 Prisma 오류', () => prismaError('P1001'), 500],
     [
       'Prisma 오류를 담은 오류',

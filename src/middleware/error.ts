@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { Prisma } from '@prisma/client';
 import { ValidateError } from 'tsoa';
 
 const SERVER_ERROR = '서버 오류가 발생했습니다.';
@@ -69,6 +70,23 @@ export const errorHandler = (
         errorCode: `ERR-${status}`,
         reason: '요청 형식이 올바르지 않습니다.',
         data: null
+      },
+      success: null
+    });
+    return;
+  }
+
+  //잘못된 UUID (서비스에서 처리하지 않은 경우)
+  if (
+    err instanceof Prisma.PrismaClientKnownRequestError &&
+    err.code === 'P2023'
+  ) {
+    res.status(400).json({
+      resultType: 'FAIL',
+      error: {
+        errorCode: 'DB-P2023',
+        reason: '잘못된 요청입니다',
+        data: '올바르지 않은 ID 형식입니다.'
       },
       success: null
     });
