@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ApiError } from '../api/client.ts';
 import { deleteRequest } from '../api/requests.ts';
 
 interface Props {
@@ -35,6 +36,8 @@ export default function DeleteDialog({ requestId, onClose, onDeleted }: Props) {
       await deleteRequest(requestId);
       onDeleted();
     } catch (err) {
+      // 이미 지워진 글
+      if (err instanceof ApiError && err.status === 404) return onDeleted();
       setError(err instanceof Error ? err.message : '삭제하지 못했습니다.');
       setDeleting(false);
     }

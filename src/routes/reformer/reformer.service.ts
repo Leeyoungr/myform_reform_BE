@@ -63,7 +63,7 @@ export class ReformerService {
     const limit = 9;
     const searchKeyword = keyword!.trim();
 
-    const decodedCursor = CursorUtil.decode<SearchCursor>(cursor);
+    const decodedCursor = CursorUtil.decodeSearch(cursor);
 
     /*
      *  [정렬 우선순위] : 정확도(키워드 위치) > 신뢰도(평점) > 고유성(ID)

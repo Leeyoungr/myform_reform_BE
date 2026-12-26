@@ -1,13 +1,8 @@
 import { createClient } from 'redis';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import { redisClientOptions } from './redis.options.js';
 
 // Redis 클라이언트 인스턴스 생성
-const redisClient = createClient({
-  url: `redis://${process.env.REDIS_HOST || 'localhost'}:${process.env.REDIS_PORT || 6379}`,
-  password: process.env.REDIS_PASSWORD
-});
+const redisClient = createClient(redisClientOptions);
 
 // 연결 에러 및 성공 로깅
 redisClient.on('error', (err) =>

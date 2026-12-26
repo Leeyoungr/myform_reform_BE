@@ -5,7 +5,14 @@ import {
   ReformProposalResponseDto,
   ReformRequestResponseDto
 } from './dto/reform.res.dto.js';
-import { ReformError, ReformNotFoundError } from './reform.error.js';
+import {
+  ReformError,
+  ReformForbiddenError,
+  ReformInvalidIdError,
+  ReformNotFoundError
+} from './reform.error.js';
+import { BasicError } from '../../middleware/error.js';
+import { isUuid } from '../../utils/validators.js';
 import {
   ReformRequestFactory,
   ReformProposalFactory,
@@ -24,6 +31,14 @@ import { runInTransaction } from '../../config/prisma.config.js';
 import { ProfileService } from '../profile/profile.service.js';
 import { MarketService } from '../market/market.service.js';
 import { ReviewsRepository } from '../reviews/reviews.repository.js';
+
+const assertId = (id: string) => {
+  if (!isUuid(id)) throw new ReformInvalidIdError();
+};
+
+// 4xx는 그대로, 나머지는 500
+const toReformError = (err: any) =>
+  err instanceof BasicError && err.status < 500 ? err : new ReformError(err);
 
 export class ReformService {
   private reformRepository: ReformRepository;
@@ -66,6 +81,19 @@ export class ReformService {
       majorCategory.category_id,
       ...subCategories.map((c) => c.category_id)
     ];
+  }
+
+  // 없는 글 404, 남의 글 403
+  private async assertRequestOwner(
+    userId: string,
+    requestId: string,
+    message: string
+  ) {
+    if (await this.reformRepository.checkRequestOwner(userId, requestId))
+      return;
+    if (!(await this.reformRepository.selectReformRequestUser(requestId)))
+      throw new ReformNotFoundError('존재하지 않는 요청서입니다.');
+    throw new ReformForbiddenError(message);
   }
 
   async selectHomeReform(
@@ -225,6 +253,7 @@ export class ReformService {
     requestId: string
   ): Promise<ReformDetailRequestResponse> {
     try {
+      assertId(requestId);
       let isOwner = false;
       if (payload !== null) {
         isOwner = await this.reformRepository.checkRequestOwner(
@@ -256,22 +285,21 @@ export class ReformService {
         toDto: () => ({ ...dto.toDto(), isCompleted: paidIds.has(requestId) })
       } as ReformDetailRequestResponse;
     } catch (err: any) {
-      if (err instanceof ReformNotFoundError) throw err;
-      throw new ReformError(err);
+      throw toReformError(err);
     }
   }
 
   async modifyRequest(dto: ReformRequestUpdate): Promise<string> {
     try {
       const data = dto.toUpdateData();
+      assertId(data.requestId);
 
       // 소유자 확인
-      const isOwner = await this.reformRepository.checkRequestOwner(
+      await this.assertRequestOwner(
         data.userId,
-        data.requestId
+        data.requestId,
+        '본인의 요청서만 수정할 수 있습니다.'
       );
-      if (!isOwner)
-        throw new ReformError('본인의 요청서만 수정할 수 있습니다.');
 
       // 유효성 검사
       if (data.title !== undefined && data.title.length > 40)
@@ -311,18 +339,19 @@ export class ReformService {
 
       return ans;
     } catch (err: any) {
-      throw new ReformError(err);
+      throw toReformError(err);
     }
   }
 
   async deleteRequest(requestId: string, userId: string): Promise<string> {
-    const isOwner = await this.reformRepository.checkRequestOwner(
-      userId,
-      requestId
-    );
-    if (!isOwner) throw new ReformError('본인의 요청서만 삭제할 수 있습니다.');
-
     try {
+      assertId(requestId);
+      await this.assertRequestOwner(
+        userId,
+        requestId,
+        '본인의 요청서만 삭제할 수 있습니다.'
+      );
+
       // 자식 테이블 먼저 삭제 (FK)
       await runInTransaction(async () => {
         await this.reformRepository.deleteRequestPhotos(requestId);
@@ -338,6 +367,7 @@ export class ReformService {
       });
       return '요청글이 성공적으로 삭제되었습니다.';
     } catch (err: any) {
+      if (err instanceof BasicError) throw err;
       console.error(`[DeleteRequest Error] ID: ${requestId}`, err);
       throw new ReformError('요청글 삭제 중 오류가 발생했습니다.');
     }
@@ -420,6 +450,7 @@ export class ReformService {
     proposalId: string
   ): Promise<ReformDetailProposalResponse> {
     try {
+      assertId(proposalId);
       let isOwner = false;
       if (payload !== null) {
         isOwner = await this.reformRepository.checkProposalOwner(
@@ -431,7 +462,8 @@ export class ReformService {
       const detail = await runInTransaction(async () => {
         const { images, body } =
           await this.reformRepository.selectDetailProposal(proposalId);
-        if (body === null) throw new ReformError('존재하지 않는 제안서입니다.');
+        if (body === null)
+          throw new ReformNotFoundError('존재하지 않는 제안서입니다.');
 
         let isWished = false;
         if (payload?.role === 'user')
@@ -476,13 +508,14 @@ export class ReformService {
         })
       } as ReformDetailProposalResponse;
     } catch (err: any) {
-      throw new ReformError(err);
+      throw toReformError(err);
     }
   }
 
   async modifyProposal(dto: ReformProposalUpdate): Promise<string> {
     try {
       const data = dto.toUpdateData();
+      assertId(data.proposalId);
 
       // 소유자 확인
       const isOwner = await this.reformRepository.checkProposalOwner(
@@ -539,7 +572,7 @@ export class ReformService {
 
       return ans;
     } catch (err: any) {
-      throw new ReformError(err);
+      throw toReformError(err);
     }
   }
 

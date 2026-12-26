@@ -12,6 +12,18 @@ export class ReformDBError extends BasicError {
   }
 }
 
+export class ReformInvalidIdError extends BasicError {
+  constructor() {
+    super(400, 'err-reform-invalid-id', '잘못된 요청입니다', '올바르지 않은 ID 형식입니다.');
+  }
+}
+
+export class ReformForbiddenError extends BasicError {
+  constructor(des: string) {
+    super(403, 'err-reform-forbidden', '권한이 없습니다', des);
+  }
+}
+
 export class ReformNotFoundError extends BasicError {
   constructor(des: string) {
     super(404, 'err-reform-not-found', '리폼 글을 찾을 수 없습니다', des);

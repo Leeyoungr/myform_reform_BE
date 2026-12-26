@@ -2,15 +2,13 @@ import { Prisma } from '@prisma/client';
 import { BasicError } from '../middleware/error.js';
 
 export const handleDbError = (err: any): never => {
-  // 디버깅용 로그 (개발 환경에서만)
-  if (process.env.NODE_ENV !== 'production') {
-    console.error('DB Error Details:', {
-      name: err.name,
-      code: err.code,
-      message: err.message,
-      meta: err.meta,
-    });
-  }
+  // 상세 내용은 로그에만
+  console.error('DB Error Details:', {
+    name: err.name,
+    code: err.code,
+    message: err.message,
+    meta: err.meta,
+  });
 
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     switch (err.code) {
@@ -45,15 +43,12 @@ export const handleDbError = (err: any): never => {
 
     case 'P2025': {
       // Record not found
-      let message = '요청한 레코드를 찾을 수 없습니다.';
-      
-      if (err.meta?.cause && typeof err.meta.cause === 'string') {
-        message = err.meta.cause;
-      } else if (err.meta?.modelName && typeof err.meta.modelName === 'string') {
-        message = `${err.meta.modelName} 레코드를 찾을 수 없습니다.`;
-      }
-      
-      throw new DatabaseRecordNotFoundError(message);
+      throw new DatabaseRecordNotFoundError('요청한 레코드를 찾을 수 없습니다.');
+    }
+
+    case 'P2023': {
+      // UUID 형식 오류
+      throw new BasicError(400, 'DB-P2023', '잘못된 요청입니다', '올바르지 않은 ID 형식입니다.');
     }
 
     case 'P2014': {
@@ -69,14 +64,12 @@ export const handleDbError = (err: any): never => {
 
     case 'P2021': {
       // Table does not exist
-      const table = err.meta?.table ?? '테이블';
-      throw new BasicError(500, 'DB-P2021', '테이블 없음', `${table}이(가) 존재하지 않습니다.`);
+      throw new BasicError(500, 'DB-P2021', '테이블 없음', '테이블이 존재하지 않습니다.');
     }
 
     case 'P2022': {
       // Column does not exist
-      const column = err.meta?.column ?? '컬럼';
-      throw new BasicError(500, 'DB-P2022', '컬럼 없음', `${column}이(가) 존재하지 않습니다.`);
+      throw new BasicError(500, 'DB-P2022', '컬럼 없음', '컬럼이 존재하지 않습니다.');
     }
 
     default:
@@ -84,7 +77,7 @@ export const handleDbError = (err: any): never => {
         500, 
         `DB-${err.code}`, 
         '데이터베이스 작업 중 오류가 발생했습니다.', 
-        err.message || '알 수 없는 오류입니다.'
+        '잠시 후 다시 시도해주세요.'
       );
     }
   }
@@ -94,7 +87,7 @@ export const handleDbError = (err: any): never => {
   }
 
   if (err instanceof Prisma.PrismaClientValidationError) {
-    throw new BasicError(400, 'DB-VALIDATION', '데이터 검증 실패', err.message);
+    throw new BasicError(400, 'DB-VALIDATION', '데이터 검증 실패', '입력값이 올바르지 않습니다.');
   }
 
   // 일반 에러 처리

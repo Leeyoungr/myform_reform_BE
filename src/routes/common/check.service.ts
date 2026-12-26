@@ -64,10 +64,11 @@ export class CheckService {
         latency: Date.now() - startTime
       };
     } catch (error) {
+      console.error('[Health] DB 확인 실패:', error);
       return {
         status: 'down',
         latency: Date.now() - startTime,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: 'DB 연결 실패'
       };
     }
   }

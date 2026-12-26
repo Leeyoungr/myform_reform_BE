@@ -1,6 +1,17 @@
 import { Request, Response, NextFunction } from 'express';
 import { ValidateError } from 'tsoa';
 
+const SERVER_ERROR = '서버 오류가 발생했습니다.';
+
+// Prisma, SQL, 파일 경로
+const INTERNAL_INFO =
+  /prisma|pris\.ly|raw query failed|database server|node_modules|file:\/\/|\.[cm]?[jt]sx?:\d+/i;
+
+const hasInternalInfo = (value: unknown): boolean =>
+  INTERNAL_INFO.test(
+    typeof value === 'string' ? value : (JSON.stringify(value) ?? '')
+  );
+
 export const errorHandler = (
   err: Error,
   req: Request,
@@ -14,12 +25,16 @@ export const errorHandler = (
 
   //커스텀 에러 처리
   if (err instanceof BasicError) {
+    const hideReason = hasInternalInfo(err.message);
+    const hideData = hasInternalInfo(err.description);
+    if (hideReason || hideData) console.error(err);
+
     res.status(err.status).json({
       resultType: 'FAIL',
       error: {
         errorCode: err.code,
-        reason: err.message,
-        data: err.description
+        reason: hideReason ? SERVER_ERROR : err.message,
+        data: hideData ? SERVER_ERROR : err.description
       },
       success: null
     });
@@ -42,12 +57,31 @@ export const errorHandler = (
     return;
   }
 
-  //기본 에러 처리 (500)
+  //요청 본문 파싱 에러 처리 (깨진 JSON 등)
+  const { status, expose } = err as Error & {
+    status?: number;
+    expose?: boolean;
+  };
+  if (expose && status && status >= 400 && status < 500) {
+    res.status(status).json({
+      resultType: 'FAIL',
+      error: {
+        errorCode: `ERR-${status}`,
+        reason: '요청 형식이 올바르지 않습니다.',
+        data: null
+      },
+      success: null
+    });
+    return;
+  }
+
+  //기본 에러 처리 (500), 원인은 로그에만
+  console.error(err);
   res.status(500).json({
     resultType: 'FAIL',
     error: {
       errorCode: 'ERR-0',
-      reason: err.message || 'Unknown server error.',
+      reason: SERVER_ERROR,
       data: null
     },
     success: null

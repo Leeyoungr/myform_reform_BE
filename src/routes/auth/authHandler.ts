@@ -1,7 +1,33 @@
 import * as express from 'express';
 import jwt from 'jsonwebtoken';
-import { ForbiddenError, UnauthorizedError } from './auth.error.js';
+import { AuthUnavailableError, ForbiddenError, UnauthorizedError } from './auth.error.js';
 import { redisClient, REDIS_KEYS } from '../../config/redis.js';
+
+const REDIS_TIMEOUT_MS = 1000;
+
+// 로그아웃 토큰 확인 (확인 못 하면 503)
+async function isLoggedOut(token: string): Promise<boolean> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    const found = await Promise.race([
+      redisClient.get(REDIS_KEYS.BLACKLIST(token)),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('Redis 응답 시간 초과')),
+          REDIS_TIMEOUT_MS
+        );
+      })
+    ]);
+    return Boolean(found);
+  } catch (err) {
+    console.error('[Auth] 로그아웃 토큰 확인 실패:', err);
+    throw new AuthUnavailableError(
+      '로그인 상태를 확인할 수 없습니다. 잠시 후 다시 시도해주세요.'
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * TSOA 전용 인증 핸들러 함수
@@ -19,13 +45,11 @@ export async function expressAuthentication(
   if (securityName === 'jwt') {
     const authHeader = request.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
-    const isBlacklisted = await redisClient.get(REDIS_KEYS.BLACKLIST(token));
-    if (isBlacklisted) {
+    if (!token) throw new UnauthorizedError('토큰이 없습니다.');
+    if (await isLoggedOut(token)) {
       throw new UnauthorizedError('이미 로그아웃된 토큰입니다. 다시 로그인해주세요.');
     }
     return new Promise((resolve, reject) => {
-      if (!token) reject(new UnauthorizedError('토큰이 없습니다.'));     
-      
       // Access Token 검증
       jwt.verify(token as string, jwtSecret, (err: any, decoded: any) => {
         if (err) reject(new UnauthorizedError('토큰이 유효하지 않은 Access Token입니다. 재로그인이 필요합니다.'));

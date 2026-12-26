@@ -1,6 +1,9 @@
 import { InputValidationError, InvalidDescriptionLengthError, InvalidBusinessNumberError, InvalidPhotoNumberError } from '../routes/auth/auth.error.js';
 import { InvalidBioLengthError } from '../routes/users/users.error.js';
 
+export const isUuid = (id: string): boolean =>
+  /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+
 export const validatePhoneNumber = (phoneNumber: string): void => {
   //한국 전화번호 형식 (하이픈 포함 또는 미포함)
   const phoneNumberRegex = /^01[016789]-?\d{3,4}-?\d{4}$/;

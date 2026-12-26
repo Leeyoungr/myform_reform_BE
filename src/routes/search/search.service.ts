@@ -1,12 +1,15 @@
 import { esClient } from '../../config/elasticsearch.js';
 import prisma from '../../config/prisma.config.js';
-import { CursorUtil } from '../../utils/cursorUtil.js';
+import {
+  CursorUtil,
+  InvalidCursorError,
+  type SearchCursor
+} from '../../utils/cursorUtil.js';
 import { SearchResDTO, SearchListResDTO } from './search.res.dto.js';
 import type { target_type_enum } from '@prisma/client';
 import { Role } from '../auth/dto/auth.dto.js';
 
 type UserTargetType = Exclude<target_type_enum, 'REQUEST'>;
-type SearchCursor = [number, number, string]; // [score, createdAt, id]
 const PAGE_SIZE = 15;
 
 export class SearchService {
@@ -17,7 +20,10 @@ export class SearchService {
     role?: Role,
     cursor?: string
   ): Promise<SearchListResDTO> {
-    const searchAfter = CursorUtil.decode<SearchCursor>(cursor);
+    const searchAfter = CursorUtil.decodeSearch(cursor); // [score, createdAt, id]
+    // 날짜(ms)로 쓸 수 없는 숫자
+    if (searchAfter && !Number.isSafeInteger(searchAfter[1]))
+      throw new InvalidCursorError();
 
     // Elasticsearch 쿼리 실행
     const esResponse = await esClient.search<Record<string, any>>({

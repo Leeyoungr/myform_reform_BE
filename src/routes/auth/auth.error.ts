@@ -115,6 +115,12 @@ export class SmsProviderError extends BasicError {
   }
 }
   
+export class AuthUnavailableError extends BasicError {
+  constructor(description: string) {
+    super(503, 'Auth_505', '로그인 상태를 확인할 수 없습니다.', description);
+  }
+}
+
 export class RedisStorageError extends BasicError {
   constructor(description: string) {
     super(500, 'Auth_502', 'Redis에 인증 정보 저장 중 오류가 발생했습니다.', description);

@@ -7,6 +7,7 @@ const step = (name: string, value?: unknown) =>
 
 const reformRepository = {
   checkRequestOwner: jest.fn(),
+  selectReformRequestUser: jest.fn(async () => ({ user_id: 'u1' })),
   deleteRequestPhotos: step('사진 삭제'),
   deleteRequestWishList: step('찜 삭제'),
   deleteRequest: step('요청서 삭제')
@@ -47,6 +48,7 @@ jest.mock('../../src/routes/profile/profile.repository', () => ({
 import { ProfileService } from '../../src/routes/profile/profile.service';
 import { ReformService } from '../../src/routes/reform/reform.service';
 
+const requestId = '11111111-1111-1111-1111-111111111111';
 const option = [{ title: '색상', sortOrder: 1, content: [] }];
 
 beforeEach(() => {
@@ -57,20 +59,20 @@ beforeEach(() => {
 describe('쓰기 뒤 색인 작업 등록', () => {
   test('요청서 삭제: 커밋 후 등록', async () => {
     reformRepository.checkRequestOwner.mockResolvedValue(true);
-    await new ReformService().deleteRequest('r1', 'u1');
+    await new ReformService().deleteRequest(requestId, 'u1');
     expect(calls).toEqual([
       '사진 삭제',
       '찜 삭제',
       '요청서 삭제',
       '커밋',
-      '등록 DELETE REQUEST_r1'
+      `등록 DELETE REQUEST_${requestId}`
     ]);
   });
 
   test('남의 요청서: 삭제도 등록도 안 함', async () => {
     reformRepository.checkRequestOwner.mockResolvedValue(false);
     await expect(
-      new ReformService().deleteRequest('r1', 'u2')
+      new ReformService().deleteRequest(requestId, 'u2')
     ).rejects.toMatchObject({
       description: '본인의 요청서만 삭제할 수 있습니다.'
     });
