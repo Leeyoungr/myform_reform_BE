@@ -93,44 +93,37 @@ export async function addItemToCart(
   }
 }
 
+// 옵션까지 한 번에 저장 (Prisma가 트랜잭션으로 묶음)
 async function upsertCart(
   dto: AddToCartDTO,
   userId: string,
   itemId: string
 ): Promise<cart> {
-  const options_hash = computeOptionsHash(dto.optionItemIds || []) || '';
+  const optionItemIds = dto.optionItemIds || [];
+  const options_hash = computeOptionsHash(optionItemIds);
 
-  return prisma.$transaction(async (tx) => {
-    const data = (dto.optionItemIds || []).map((option_item_id) => ({
-      option_item_id
-    }));
-
-    const cart = await tx.cart.upsert({
-      where: {
-        user_id_item_id_options_hash: {
-          user_id: userId,
-          item_id: itemId,
-          options_hash: options_hash
-        }
-      },
-      create: (() => {
-        const createData: any = {
-          item_id: itemId,
-          user_id: userId,
-          quantity: dto.quantity,
-          options_hash: options_hash
-        };
-        if (data && data.length > 0) {
-          createData.cart_option = { createMany: { data } };
-        }
-        return createData;
-      })(),
-      update: {
-        quantity: { increment: dto.quantity }
+  return prisma.cart.upsert({
+    where: {
+      user_id_item_id_options_hash: {
+        user_id: userId,
+        item_id: itemId,
+        options_hash
       }
-    });
-
-    return cart;
+    },
+    create: {
+      item_id: itemId,
+      user_id: userId,
+      quantity: dto.quantity,
+      options_hash,
+      cart_option: {
+        createMany: {
+          data: optionItemIds.map((option_item_id) => ({ option_item_id }))
+        }
+      }
+    },
+    update: {
+      quantity: { increment: dto.quantity }
+    }
   });
 }
 

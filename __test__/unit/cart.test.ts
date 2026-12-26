@@ -11,7 +11,7 @@ const upsert = jest.fn();
 jest.mock('../../src/config/prisma.config', () => ({
   prisma: {
     ...db,
-    $transaction: (fn: (tx: unknown) => unknown) => fn({ cart: { upsert } })
+    cart: { upsert }
   }
 }));
 

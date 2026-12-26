@@ -8,6 +8,7 @@ const LEAK =
   /prisma|invocation|node_modules|\/Users\/|\/app\/|\.[jt]s:\d|SELECT |INSERT |UPDATE |DELETE FROM/i;
 
 let seq = 0;
+let log = ''; // 실패 원인 확인용
 
 // 매번 다른 토큰
 export const signToken = (payload: object) =>
@@ -27,8 +28,7 @@ export async function startServer(env: Record<string, string> = {}) {
     env: { ...process.env, PORT: String(PORT), ...env },
     stdio: ['ignore', 'pipe', 'pipe']
   });
-  // 실패 원인 확인용
-  let log = '';
+  log = '';
   const keep = (chunk: Buffer) => (log = (log + chunk).slice(-3000));
   server.stdout.on('data', keep);
   server.stderr.on('data', keep);
@@ -74,6 +74,7 @@ export async function api(
   const text = await res.text();
   // 모든 오류 응답 공통 확인
   if (!res.ok) expect(text).not.toMatch(LEAK);
+  if (res.status === 500) console.error(`500: ${method} ${path}\n${log}`);
   return {
     status: res.status,
     cookie: res.headers.get('set-cookie') ?? '',

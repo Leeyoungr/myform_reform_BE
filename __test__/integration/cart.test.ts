@@ -4,7 +4,7 @@
  */
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
-import { api, signToken, startServer } from './apiServer';
+import { api, signToken, sleep, startServer } from './apiServer';
 
 jest.setTimeout(60_000);
 dotenv.config({ quiet: true });
@@ -84,6 +84,29 @@ test.each([1, 2, 3, 4, 5])(
     expect(saved[0].cart_option).toHaveLength(options.length);
   }
 );
+
+test('담을 행이 6초 잠겨도 동시에 담은 50건 모두 성공', async () => {
+  const options = x.groups.map((g) => g[0]);
+  expect((await add(x.id, options)).status).toBe(201);
+
+  // 담을 행을 잠가 둠 (Prisma 트랜잭션 제한 시간 5초보다 길게)
+  const lock = prisma.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM cart
+        WHERE user_id = ${userId}::uuid FOR UPDATE`;
+      await sleep(6000);
+    },
+    { timeout: 20_000 }
+  );
+  await sleep(200);
+  const results = await Promise.all(
+    Array.from({ length: 50 }, () => add(x.id, options))
+  );
+  await lock;
+
+  expect(results.map((r) => r.status)).toEqual(Array(50).fill(201));
+  expect((await rows()).map((r) => r.quantity)).toEqual([51]);
+});
 
 test('옵션이 다르면 다른 행', async () => {
   const [size, marking] = x.groups;
