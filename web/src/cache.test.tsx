@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { StrictMode } from 'react';
-import { MemoryRouter } from 'react-router';
+import { StrictMode, useEffect } from 'react';
+import { MemoryRouter, useNavigate, type NavigateFunction } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -20,6 +20,7 @@ let indexDelayed: boolean; // 색인 반영 지연
 let detailStatus: number | null; // 상세 오류
 let holdSearch: ((query: string, cursor: string | null) => boolean) | null;
 let held: (() => void)[];
+let holdDelete: boolean;
 let seq = 0;
 
 const ok = (success: unknown) =>
@@ -70,6 +71,7 @@ async function fakeFetch(input: RequestInfo | URL, init?: RequestInit) {
 
   const id = url.pathname.split('/').at(-1)!;
   if (init?.method === 'DELETE') {
+    if (holdDelete) await new Promise<void>((resolve) => held.push(resolve));
     removePost(id);
     return ok('삭제');
   }
@@ -108,6 +110,28 @@ async function open(title: string) {
 }
 const backToList = () =>
   userEvent.click(page.getByRole('link', { name: '목록으로' }));
+// 브라우저 뒤로 가기, 주소 이동
+let go: NavigateFunction;
+function BackControl() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    go = navigate;
+  });
+  return null;
+}
+// 삭제 응답을 기다리는 중에 뒤로 가기
+async function leaveWhileDeleting() {
+  holdDelete = true;
+  await userEvent.click(button('삭제'));
+  await userEvent.click(page.getByRole('dialog').getByRole('button').last());
+  await expect.poll(() => held.length).toBe(1);
+  go(-1);
+  await expect.element(count).toHaveTextContent('40');
+}
+async function loadMore(title: string) {
+  await userEvent.click(button('더 보기'));
+  await expect.element(post(title)).toBeVisible();
+}
 async function deleteOpened() {
   await userEvent.click(button('삭제'));
   await userEvent.click(page.getByRole('dialog').getByRole('button').last());
@@ -121,6 +145,7 @@ beforeEach(async () => {
   indexDelayed = false;
   detailStatus = null;
   holdSearch = null;
+  holdDelete = false;
   held = [];
   seq++;
   // 40건: 유니폼, 앞의 2건은 토트넘도 포함
@@ -139,6 +164,7 @@ beforeEach(async () => {
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={['/search?q=유니폼&type=REQUEST']}>
           <App />
+          <BackControl />
         </MemoryRouter>
       </QueryClientProvider>
     </StrictMode>
@@ -196,6 +222,134 @@ test('색인 반영이 늦어도 지운 글이 다시 나오지 않음', async (
   await expect.element(post('유니폼 02 토트넘')).toBeVisible();
   await expect.element(count).toHaveTextContent('1');
   await expect.element(post('유니폼 01 토트넘')).not.toBeInTheDocument();
+});
+
+test.for([
+  { pages: 2, title: '유니폼 03' },
+  { pages: 2, title: '유니폼 20' },
+  { pages: 3, title: '유니폼 03' },
+  { pages: 3, title: '유니폼 20' },
+  { pages: 3, title: '유니폼 35' }
+])(
+  '색인 반영이 늦어도 $pages 쪽을 본 뒤 $title 삭제: 건수 39',
+  async ({ pages, title }) => {
+    indexDelayed = true;
+    await loadMore('유니폼 20');
+    if (pages === 3) await loadMore('유니폼 35');
+    await open(title);
+    await deleteOpened();
+
+    // 캐시, 다시 받은 목록 모두
+    await expect.element(count).toHaveTextContent('39');
+    await expect.poll(() => queryClient.isFetching()).toBe(0);
+    await new Promise((r) => setTimeout(r, 50));
+    await expect.element(count).toHaveTextContent('39');
+    await expect.element(post(title)).not.toBeInTheDocument();
+  }
+);
+
+test('여러 쪽의 글을 지우고 색인이 차례로 반영돼도 건수가 맞음', async () => {
+  indexDelayed = true;
+  await loadMore('유니폼 20');
+  for (const title of ['유니폼 03', '유니폼 20']) {
+    await open(title);
+    await deleteOpened();
+  }
+  await expect.poll(() => queryClient.isFetching()).toBe(0);
+  await expect.element(count).toHaveTextContent('38');
+
+  // 첫 글만 반영된 뒤 다음 쪽
+  index = index.filter((p) => !p.title.endsWith('03'));
+  await loadMore('유니폼 35');
+  await expect.element(count).toHaveTextContent('38');
+});
+
+test('다시 받는 도중에 색인이 반영돼도 건수가 맞음', async () => {
+  indexDelayed = true;
+  await loadMore('유니폼 20');
+  await open('유니폼 03');
+  holdSearch = (_query, cursor) => cursor === null;
+  await deleteOpened();
+  await expect.poll(() => held.length).toBe(1);
+  // 첫 쪽은 반영 전, 둘째 쪽은 반영 후
+  index = db;
+  held[0]();
+  await expect.poll(() => queryClient.isFetching()).toBe(0);
+  await new Promise((r) => setTimeout(r, 50));
+  await expect.element(count).toHaveTextContent('39');
+});
+
+test('삭제를 기다리다 다른 글을 열면 그대로 있고, 목록에서는 빠짐', async () => {
+  await open('유니폼 03');
+  await leaveWhileDeleting();
+  await open('유니폼 05');
+
+  held[0]();
+  await expect.poll(() => db.length).toBe(39);
+  await new Promise((r) => setTimeout(r, 100));
+  await expect.element(page.getByText('본문 유니폼 05')).toBeVisible();
+
+  await backToList();
+  await expect.element(count).toHaveTextContent('39');
+  await expect.element(post('유니폼 03')).not.toBeInTheDocument();
+});
+
+test('삭제를 기다리다 상세에서 바로 다른 글로 옮겨도 그대로 있음', async () => {
+  // 본문이 캐시에 있어 바로 바뀌는 경우
+  await open('유니폼 05');
+  await backToList();
+  await open('유니폼 03');
+  holdDelete = true;
+  await userEvent.click(button('삭제'));
+  await userEvent.click(page.getByRole('dialog').getByRole('button').last());
+  await expect.poll(() => held.length).toBe(1);
+  go(`/requests/${db[4].id}`);
+  await expect.element(page.getByText('본문 유니폼 05')).toBeVisible();
+  await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+
+  held[0]();
+  await expect.poll(() => db.length).toBe(39);
+  await new Promise((r) => setTimeout(r, 100));
+  await expect.element(page.getByText('본문 유니폼 05')).toBeVisible();
+});
+
+test('삭제를 기다리다 목록으로 가면, 응답이 온 뒤 글과 건수가 빠짐', async () => {
+  indexDelayed = true;
+  await open('유니폼 03');
+  await leaveWhileDeleting();
+  await expect.element(post('유니폼 03')).toBeVisible();
+
+  held[0]();
+  await expect.element(post('유니폼 03')).not.toBeInTheDocument();
+  await expect.element(count).toHaveTextContent('39');
+  await expect.element(post('유니폼 04')).toBeVisible();
+});
+
+test('삭제를 기다리다 새 검색을 해도 그 결과가 나옴', async () => {
+  await open('유니폼 03');
+  await leaveWhileDeleting();
+  holdSearch = (query) => query === '토트넘';
+  await searchFor('토트넘');
+  await expect.poll(() => held.length).toBe(2);
+
+  held[0]();
+  await expect.poll(() => db.length).toBe(39);
+  await new Promise((r) => setTimeout(r, 50));
+  held[1]();
+  await expect.element(post('유니폼 02 토트넘')).toBeVisible();
+  await expect.element(count).toHaveTextContent('2');
+});
+
+test('삭제를 기다리다 같은 글을 다시 열면 삭제 안내가 나옴', async () => {
+  await open('유니폼 03');
+  await leaveWhileDeleting();
+  await open('유니폼 03');
+  // 상세를 다시 받은 뒤 삭제 완료
+  await new Promise((r) => setTimeout(r, 100));
+  await expect.poll(() => queryClient.isFetching()).toBe(0);
+
+  held[0]();
+  await expect.element(notFound).toBeVisible();
 });
 
 test("'더 보기' 응답이 삭제보다 늦게 와도 지운 글이 다시 나오지 않음", async () => {
