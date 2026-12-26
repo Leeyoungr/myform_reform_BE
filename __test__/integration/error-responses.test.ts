@@ -2,21 +2,16 @@
  * 오류 응답 통합 테스트 (실제 서버 프로세스에 HTTP 요청)
  * PostgreSQL·Redis·ES 필요 (npm run local:setup), API 서버는 끄고 실행
  */
-import { ChildProcess, spawn } from 'child_process';
 import dotenv from 'dotenv';
-import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
+import { api, signToken as sign, sleep, startServer } from './apiServer';
 import { TcpProxy } from './tcpProxy';
 
 jest.setTimeout(60_000);
 dotenv.config({ quiet: true });
 
-const PORT = 3105;
-const BASE = `http://localhost:${PORT}/myform_reform/api/v1`;
 const TAG = `오류응답${Date.now().toString(36)}`;
 const MISSING_ID = '00000000-0000-4000-8000-000000000000';
-const LEAK =
-  /prisma|invocation|node_modules|\/Users\/|\/app\/|\.[jt]s:\d|SELECT |INSERT |UPDATE |DELETE FROM/i;
 
 const prisma = new PrismaClient();
 // 서버의 Redis 연결만 프록시 경유
@@ -25,7 +20,7 @@ const redis = new TcpProxy(
     `redis://${process.env.REDIS_HOST || 'localhost'}:${process.env.REDIS_PORT || 6379}`
   )
 );
-let server: ChildProcess;
+let stopServer: (() => Promise<void>) | undefined;
 let userId: string;
 let user: string;
 let other: string;
@@ -34,39 +29,8 @@ let item: { item_id: string; title: string | null };
 let optionItemIds: string[];
 
 let seq = 0;
-const sign = (payload: object) =>
-  jwt.sign({ ...payload, seq: ++seq }, process.env.JWT_SECRET!, {
-    expiresIn: '1h'
-  });
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const encode = (value: unknown) =>
   Buffer.from(JSON.stringify(value)).toString('base64');
-
-async function api(
-  method: string,
-  path: string,
-  token?: string,
-  body?: unknown
-) {
-  const started = Date.now();
-  const res = await fetch(BASE + path, {
-    method,
-    headers: {
-      ...(token && { authorization: `Bearer ${token}` }),
-      ...(body !== undefined && { 'content-type': 'application/json' })
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(10_000)
-  });
-  const text = await res.text();
-  // 모든 오류 응답 공통 확인
-  if (!res.ok) expect(text).not.toMatch(LEAK);
-  return {
-    status: res.status,
-    json: JSON.parse(text),
-    ms: Date.now() - started
-  };
-}
 
 const requestBody = (title: string) => ({
   images: ['https://example.com/a.jpg'],
@@ -106,14 +70,9 @@ async function waitLogin() {
 
 beforeAll(async () => {
   await redis.start();
-  server = spawn(process.execPath, ['--import', 'tsx', 'src/app.ts'], {
-    env: {
-      ...process.env,
-      PORT: String(PORT),
-      REDIS_HOST: 'localhost',
-      REDIS_PORT: String(redis.port)
-    },
-    stdio: 'ignore'
+  stopServer = await startServer({
+    REDIS_HOST: 'localhost',
+    REDIS_PORT: String(redis.port)
   });
 
   const [first, second] = await prisma.user.findMany({ take: 2 });
@@ -134,19 +93,6 @@ beforeAll(async () => {
     role: 'reformer',
     auth_status: 'APPROVED'
   });
-
-  const end = Date.now() + 30_000;
-  while (Date.now() < end) {
-    if (
-      await fetch(`${BASE}/`).then(
-        (r) => r.ok,
-        () => false
-      )
-    )
-      return;
-    await sleep(200);
-  }
-  throw new Error('서버가 켜지지 않음');
 }, 60_000);
 
 afterAll(async () => {
@@ -158,9 +104,7 @@ afterAll(async () => {
   });
   await prisma.reform_request.deleteMany({ where });
   await prisma.$disconnect();
-  const closed = new Promise((r) => server.once('exit', r));
-  server.kill('SIGKILL');
-  await closed;
+  await stopServer?.();
   await redis.stop();
 });
 
