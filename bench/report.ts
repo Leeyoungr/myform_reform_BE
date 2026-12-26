@@ -135,13 +135,13 @@ const ROWS: Row[] = [
   },
   {
     metric: 'M3',
-    item: '전부 반영되기까지 걸린 시간',
+    item: '전부 반영되기까지 걸린 시간 (각 1회 측정, 30초마다 확인)',
     value: (r) => {
       const t = (x: any) => (x.allReflectedAfterSec === null ? `안 됨 (${x.watchSec / 60}분 관찰)` : sec(x.allReflectedAfterSec));
       return [
         r?.M3_stop_60s && `몰림 1분: ${t(r.M3_stop_60s)}`,
         r?.M3_stop_300s && `몰림 5분: ${t(r.M3_stop_300s)}`,
-        sparseOf(r) && `30초 간격: ${t(sparseOf(r))}`
+        sparseOf(r) && `30초 간격 (${sparseOf(r).downSec}초 중단): ${t(sparseOf(r))}`
       ]
         .filter(Boolean)
         .join(' / ');
