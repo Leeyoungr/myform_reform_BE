@@ -17,7 +17,7 @@ import {
   ReformQuoteFactory
 } from './reform.model.js';
 import { ReformRepository } from './reform.repository.js';
-import { addSearchSyncJob } from '../../worker/search.queue.js';
+import { enqueueSearchSync } from '../../worker/search.queue.js';
 import { CustomJwt } from '../../@types/expreees.js';
 import { Category } from '../../@types/item.js';
 import { runInTransaction } from '../../config/prisma.config.js';
@@ -209,7 +209,7 @@ export class ReformService {
 
       const ans = await this.reformRepository.insertRequest(dto, categoryId[0]);
 
-      await addSearchSyncJob({
+      await enqueueSearchSync({
         type: 'REQUEST',
         id: ans,
         action: 'UPSERT'
@@ -303,7 +303,7 @@ export class ReformService {
 
       const ans = await this.reformRepository.updateRequest(dto, categoryId);
 
-      await addSearchSyncJob({
+      await enqueueSearchSync({
         type: 'REQUEST',
         id: ans,
         action: 'UPSERT'
@@ -331,7 +331,7 @@ export class ReformService {
       });
 
       // 커밋 후 큐 등록
-      await addSearchSyncJob({
+      await enqueueSearchSync({
         type: 'REQUEST',
         id: requestId,
         action: 'DELETE'
@@ -531,7 +531,7 @@ export class ReformService {
 
       const ans = await this.reformRepository.updateProposal(dto, categoryId);
 
-      await addSearchSyncJob({
+      await enqueueSearchSync({
         type: 'PROPOSAL',
         id: ans,
         action: 'UPSERT'

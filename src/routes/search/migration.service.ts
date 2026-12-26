@@ -15,10 +15,15 @@ const PK_MAP: Record<string, string> = {
   request: 'reform_request_id'
 };
 
+const FIRST_PHOTO = { take: 1, orderBy: { photo_order: 'asc' } };
+
 const INCLUDE_MAP: Record<string, () => any> = {
-  item: () => ({ ['item_photo']: { take: 1 }, owner: true }),
-  proposal: () => ({ ['reform_proposal_photo']: { take: 1 }, owner: true }),
-  request: () => ({ ['reform_request_photo']: { take: 1 }, user: true })
+  item: () => ({ ['item_photo']: FIRST_PHOTO, owner: true }),
+  proposal: () => ({
+    ['reform_proposal_photo']: FIRST_PHOTO,
+    owner: true
+  }),
+  request: () => ({ ['reform_request_photo']: FIRST_PHOTO, user: true })
 };
 
 function normalizeDoc(doc: RecordLike, pkField: string) {
@@ -40,21 +45,23 @@ async function fetchBatch<T extends RecordLike>(
   });
 }
 
-async function bulkIndex(operations: any[]) {
-  try {
-    const raw = await esClient.bulk({ refresh: true, operations });
-    const body = raw;
-    if ((body as any)?.errors) {
-      ((body as any).items || []).forEach((item: any) => {
-        const action = item.index || item.create || item.update || item.delete;
-        if (action?.error) {
-          console.error('Bulk item failed:', action.error, 'id:', action._id);
-        }
-      });
+// 실패 건수 반환
+async function runBulk(operations: any[]): Promise<number> {
+  const body = await esClient.bulk(
+    { refresh: true, operations },
+    { requestTimeout: 30_000 }
+  );
+  if (!body.errors) return 0;
+
+  let failed = 0;
+  for (const item of body.items) {
+    const action = item.index ?? item.delete;
+    if (action?.error) {
+      failed++;
+      console.error('Bulk item failed:', action.error, 'id:', action._id);
     }
-  } catch (err) {
-    throw err;
   }
+  return failed;
 }
 
 export const migrationService = {
@@ -64,11 +71,28 @@ export const migrationService = {
     console.log('🚀 데이터 마이그레이션 시작...');
 
     // 각 도메인별 마이그레이션 실행
-    await this.migrateDomain('ITEM', prisma.item, BATCH_SIZE);
-    await this.migrateDomain('PROPOSAL', prisma.reform_proposal, BATCH_SIZE);
-    await this.migrateDomain('REQUEST', prisma.reform_request, BATCH_SIZE);
+    const failed =
+      (await this.migrateDomain('ITEM', prisma.item, BATCH_SIZE)) +
+      (await this.migrateDomain(
+        'PROPOSAL',
+        prisma.reform_proposal,
+        BATCH_SIZE
+      )) +
+      (await this.migrateDomain('REQUEST', prisma.reform_request, BATCH_SIZE));
+    if (failed > 0) throw new Error(`색인 실패 ${failed}건`);
 
     console.log('✅ 모든 데이터 동기화 완료!');
+  },
+
+  // DB에 없는 문서 삭제
+  async deleteDocuments(docs: { type: string; id: string }[]) {
+    if (docs.length === 0) return;
+    const failed = await runBulk(
+      docs.map(({ type, id }) => ({
+        delete: { ['_index']: INDEX_NAME, ['_id']: `${type}_${id}` }
+      }))
+    );
+    if (failed > 0) throw new Error(`색인 삭제 실패 ${failed}건`);
   },
 
   buildDocument(type: string, doc: RecordLike) {
@@ -106,12 +130,13 @@ export const migrationService = {
     type: string,
     model: ModelDelegate<RecordLike>,
     batchSize = 100
-  ) {
+  ): Promise<number> {
     console.log(`📦 [${type}] 동기화 시작...`);
 
     let lastId: string | null = null;
     const total = await model.count();
     let processed = 0;
+    let failed = 0;
 
     const key = String(type).toLowerCase();
     const pkField = PK_MAP[key] ?? 'id';
@@ -141,8 +166,9 @@ export const migrationService = {
       });
 
       try {
-        await bulkIndex(operations);
+        failed += await runBulk(operations);
       } catch (err) {
+        failed += records.length;
         console.error(
           'Bulk request failed for batch starting at id',
           lastId,
@@ -156,5 +182,6 @@ export const migrationService = {
       );
       console.log(`   -> ${processed}/${total}개 처리 완료...`);
     }
+    return failed;
   }
 };

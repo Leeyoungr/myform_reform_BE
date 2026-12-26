@@ -1022,9 +1022,10 @@ export class ProfileRepository {
       category_id?: string;
     }
   ) {
+    // 사진만 바꿔도 수정 시각 갱신
     return await prisma.item.update({
       where: { item_id: itemId },
-      data: updateData
+      data: { ...updateData, updated_at: new Date() }
     });
   }
 

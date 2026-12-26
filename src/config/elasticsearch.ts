@@ -17,6 +17,7 @@ if (!ELASTIC_PASSWORD || !ELASTIC_NODE) {
 
 export const esClient = new Client({
   node: ELASTIC_NODE,
+  requestTimeout: 5000, // 무한 대기 방지
   auth: {
     username: 'elastic',
     password: ELASTIC_PASSWORD

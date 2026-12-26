@@ -40,7 +40,7 @@ export class ReformRepository {
       },
       take: 3,
       orderBy: {
-        updated_at: { sort: 'desc' }
+        created_at: { sort: 'desc' }
       }
     });
   }
@@ -68,7 +68,7 @@ export class ReformRepository {
       },
       take: 3,
       orderBy: {
-        updated_at: { sort: 'desc' }
+        created_at: { sort: 'desc' }
       }
     });
   }
@@ -444,9 +444,10 @@ export class ReformRepository {
       if (data.dueDate !== undefined) updateData.due_date = data.dueDate;
       if (categoryId !== undefined) updateData.category_id = categoryId;
 
+      // 사진만 바꿔도 수정 시각 갱신
       await tx.reform_request.update({
         where: { reform_request_id: data.requestId },
-        data: updateData
+        data: { ...updateData, updated_at: new Date() }
       });
 
       // 이미지가 있으면 기존 이미지 삭제 후 새 이미지 추가
@@ -519,9 +520,10 @@ export class ReformRepository {
         updateData.expected_working = data.expectedWorking;
       if (categoryId !== undefined) updateData.category_id = categoryId;
 
+      // 사진만 바꿔도 수정 시각 갱신
       await tx.reform_proposal.update({
         where: { reform_proposal_id: data.proposalId },
-        data: updateData
+        data: { ...updateData, updated_at: new Date() }
       });
 
       // 이미지가 있으면 기존 이미지 삭제 후 새 이미지 추가

@@ -13,6 +13,7 @@
     "dev": "npm run eslint && npm run build && npm run dev:start",
     "docker:build": "docker buildx build   --platform linux/amd64   -t seoki/myform_reform:develop   --push   .",
     "es:sync": "tsx ./scripts/es-sync.ts",
+    "es:reconcile": "tsx ./scripts/es-reconcile.ts",
     "local:up": "docker compose -f docker-compose.local.yml up -d --build --wait",
     "local:down": "docker compose -f docker-compose.local.yml down",
     "db:migrate": "bash scripts/db-migrate.sh",
@@ -31,7 +32,9 @@
     "bench:report": "tsx bench/report.ts",
     "bench:all": "bash bench/run-all.sh",
     "eval:build": "tsx eval/build-queries.ts",
-    "eval:validate": "tsx eval/validate-queries.ts"
+    "eval:validate": "tsx eval/validate-queries.ts",
+    "test:unit": "jest __test__/unit",
+    "test:integration": "jest __test__/integration --runInBand --forceExit"
   },
   "keywords": [],
   "author": "",

@@ -38,6 +38,9 @@ import type {
 } from './dto/profile.res.dto.js';
 import { MarketService } from '../market/market.service.js';
 import { ReviewsRepository } from '../reviews/reviews.repository.js';
+import { runInTransaction } from '../../config/prisma.config.js';
+import { enqueueSearchSync } from '../../worker/search.queue.js';
+
 export class ProfileService {
   private profileRepository: ProfileRepository;
   private marketService: MarketService;
@@ -62,21 +65,40 @@ export class ProfileService {
       switch (mode) {
         case 'ITEM': {
           const itemDto = data as ItemDto;
-          const item = await this.profileRepository.addItem(
-            itemDto,
-            categoryId
-          );
-          if (itemDto.option && itemDto.option.length > 0) {
-            await this.profileRepository.addOption(
-              item.item_id,
-              itemDto.option
+          const itemId = await runInTransaction(async () => {
+            const item = await this.profileRepository.addItem(
+              itemDto,
+              categoryId
             );
-          }
+            if (itemDto.option && itemDto.option.length > 0) {
+              await this.profileRepository.addOption(
+                item.item_id,
+                itemDto.option
+              );
+            }
+            return item.item_id;
+          });
+
+          // 커밋 후 큐 등록
+          await enqueueSearchSync({
+            type: 'ITEM',
+            id: itemId,
+            action: 'UPSERT'
+          });
           break;
         }
-        case 'REFORM':
-          await this.profileRepository.addReform(data as ReformDto, categoryId);
+        case 'REFORM': {
+          const proposal = await this.profileRepository.addReform(
+            data as ReformDto,
+            categoryId
+          );
+          await enqueueSearchSync({
+            type: 'PROPOSAL',
+            id: proposal.reform_proposal_id,
+            action: 'UPSERT'
+          });
           break;
+        }
       }
     } catch (err: unknown) {
       if (err instanceof CategoryNotExist) throw err;
@@ -899,21 +921,33 @@ export class ProfileService {
       if (data.delivery !== undefined) updateData.delivery = data.delivery;
       if (categoryId !== undefined) updateData.category_id = categoryId;
 
-      await this.profileRepository.updateItem(data.itemId, updateData);
+      await runInTransaction(async () => {
+        await this.profileRepository.updateItem(data.itemId, updateData);
 
-      // 이미지 수정
-      if (data.images !== undefined && data.images.length > 0) {
-        await this.profileRepository.deleteItemPhotos(data.itemId);
-        await this.profileRepository.createItemPhotos(data.itemId, data.images);
-      }
-
-      // 옵션 수정
-      if (data.option !== undefined) {
-        await this.profileRepository.deleteOptionsByItemId(data.itemId);
-        if (data.option.length > 0) {
-          await this.profileRepository.addOption(data.itemId, data.option);
+        // 이미지 수정
+        if (data.images !== undefined && data.images.length > 0) {
+          await this.profileRepository.deleteItemPhotos(data.itemId);
+          await this.profileRepository.createItemPhotos(
+            data.itemId,
+            data.images
+          );
         }
-      }
+
+        // 옵션 수정
+        if (data.option !== undefined) {
+          await this.profileRepository.deleteOptionsByItemId(data.itemId);
+          if (data.option.length > 0) {
+            await this.profileRepository.addOption(data.itemId, data.option);
+          }
+        }
+      });
+
+      // 커밋 후 큐 등록
+      await enqueueSearchSync({
+        type: 'ITEM',
+        id: data.itemId,
+        action: 'UPSERT'
+      });
 
       return data.itemId;
     } catch (err: unknown) {
