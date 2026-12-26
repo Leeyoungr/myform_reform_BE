@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ApiError } from '../api/client.ts';
 import { deleteRequest } from '../api/requests.ts';
 
@@ -22,8 +22,8 @@ export default function DeleteDialog({ requestId, onClose, onDeleted }: Props) {
     return () => dialog?.close();
   }, []);
 
-  // 실패 이유 표시, 다시 삭제 준비
-  useEffect(() => {
+  // 실패 이유 표시, 다시 삭제 준비 (닫힘 이벤트보다 먼저)
+  useLayoutEffect(() => {
     if (!error) return;
     if (!ref.current?.open) ref.current?.showModal();
     confirmRef.current?.focus();

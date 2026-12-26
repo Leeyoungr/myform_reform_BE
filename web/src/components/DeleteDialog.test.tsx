@@ -143,6 +143,26 @@ test('강제로 닫힌 직후 실패해도 이유가 보임', async () => {
   await expect.element(dialog.getByRole('alert')).toBeVisible();
 });
 
+test('실패 이유가 그려지는 순간 닫힘 이벤트가 와도 창이 남음', async () => {
+  await confirmByKeyboard();
+  const element = dialog.element() as HTMLDialogElement;
+
+  // 닫힘 이벤트를 이유가 그려진 직후로 미룸
+  const hold = (e: Event) => e.stopImmediatePropagation();
+  document.addEventListener('close', hold, { capture: true, once: true });
+  const observer = new MutationObserver(() => {
+    if (!element.querySelector('[role=alert]')) return;
+    observer.disconnect();
+    element.dispatchEvent(new Event('close'));
+  });
+  observer.observe(element, { childList: true, subtree: true });
+
+  element.close();
+  await new Promise((r) => setTimeout(r, 50));
+  respond(failure());
+  await expect.element(dialog.getByRole('alert')).toBeVisible();
+});
+
 test('삭제 버튼을 빠르게 두 번 눌러도 요청 1건', async () => {
   await userEvent.dblClick(confirmButton);
   await expect.poll(() => deleteCount).toBe(1);
