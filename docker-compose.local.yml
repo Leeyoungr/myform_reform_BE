@@ -109,8 +109,6 @@ services:
       ]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
-    # 6379에서 바꾸지 마세요. search.worker.ts가 ioredis에 node-redis 옵션을 넘겨
-    # 호스트·포트가 무시되고 127.0.0.1:6379로 접속합니다 (5단계에서 수정 예정).
     ports:
       - '6379:6379'
     healthcheck:

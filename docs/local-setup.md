@@ -36,7 +36,7 @@ npm run local:down   # 중지 (볼륨은 유지)
 - **ES 8.19**: 4단계에서 쓰는 Synonyms API가 8.10부터 있습니다. 변경 전·후를 모두 이 버전으로 재므로 원래 8.9와 달라도 비교에는 문제가 없습니다.
 - **TLS 인증서**: `es-certs` 컨테이너가 처음 한 번 `elasticsearch-certutil`로 CA와 노드 인증서를 만들어 `./certs`에 둡니다. `src/config/elasticsearch.ts`가 읽는 `certs/ca/ca.crt`가 이 파일이라 코드를 고칠 필요가 없습니다. 컨테이너를 다시 만들어도 인증서가 그대로라 `docker cp`로 다시 복사할 일이 없습니다. `certs/`는 `.gitignore`에 들어 있습니다.
 - **PostgreSQL 54312 포트**: 5432는 다른 로컬 DB와 겹치기 쉬워서, 원래 `tunnel.sh`가 쓰던 포트를 씁니다.
-- **Redis는 6379에서 바꾸면 안 됩니다**: `search.worker.ts`가 `redisClient.options`(node-redis 형식)를 BullMQ(ioredis)에 넘깁니다. ioredis는 이 안의 `url`을 읽지 않아 `REDIS_HOST`·`REDIS_PORT`와 관계없이 `127.0.0.1:6379`로 접속합니다. 5단계 '워커 Redis 연결 통일'에서 고칠 문제입니다.
+- **Redis 6379 포트**: API·Queue·검색 워커가 모두 `src/config/redis.options.ts`의 `REDIS_HOST`·`REDIS_PORT`로 접속합니다.
 - **Redis `noeviction`**: BullMQ가 요구하는 정책입니다. M4 측정(`maxmemory`로 쓰기만 거부)도 이 정책을 전제로 합니다.
 - **ES 디스크 임계치 끔**: 노트북 디스크가 90% 넘게 차 있으면 ES가 샤드 배치를 막아서 로컬에서는 끕니다.
 - **Kibana는 넣지 않았습니다**: 메모리를 많이 쓰고, 측정과 확인은 `curl`과 스크립트로 충분합니다.
@@ -68,7 +68,7 @@ npx tsx src/app.ts       # http://localhost:3001/docs, API는 /myform_reform/api
 
 ### 스키마는 SQL 파일로 관리합니다
 
-`prisma db push` 대신 `db/migrations/*.sql`을 순서대로 적용합니다. 이후 3단계의 `updated_at` 트리거도 같은 방식으로 추가합니다.
+`prisma db push` 대신 `db/migrations/*.sql`을 순서대로 적용합니다.
 `npm run dev:prisma`는 `db pull`이라 DB 기준으로 `schema.prisma`를 덮어쓰므로 쓰지 않습니다.
 
 | 파일                          | 내용                                                                   |
@@ -76,8 +76,19 @@ npx tsx src/app.ts       # http://localhost:3001/docs, API는 /myform_reform/api
 | `000_extensions.sql`          | `uuid-ossp`, `uuid_generate_v7()` 함수                                 |
 | `001_init.sql`                | `prisma migrate diff --from-empty`로 `schema.prisma`에서 만든 초기 스키마 |
 | `002_owner_search_vector.sql` | `owner.search_vector`를 닉네임·소개·키워드로 만드는 생성 컬럼           |
+| `003_updated_at_triggers.sql` | 상품·제안서·요청서를 고칠 때 `updated_at`을 갱신하는 트리거. 기존 행은 바꾸지 않음 |
 
 적용 기록은 `meta.schema_migrations`에 남습니다. `public` 밖에 두어 `prisma db pull`이 끌어오지 않게 했습니다.
+
+`003`을 되돌리려면 다음을 실행합니다. 데이터는 바뀌지 않습니다.
+
+```sql
+DROP TRIGGER trg_item_updated_at ON item;
+DROP TRIGGER trg_reform_request_updated_at ON reform_request;
+DROP TRIGGER trg_reform_proposal_updated_at ON reform_proposal;
+DROP FUNCTION set_updated_at();
+DELETE FROM meta.schema_migrations WHERE filename = '003_updated_at_triggers.sql';
+```
 
 원본 DB에 접근할 수 없어 재구성한 부분:
 
@@ -146,6 +157,20 @@ curl -H "Authorization: Bearer <token>" http://localhost:3001/myform_reform/api/
 npm run es:create-index -- --recreate   # db/es/search_integration.baseline.json으로 인덱스 생성
 npm run es:sync                          # DB의 상품·제안서·요청서를 색인
 curl "http://localhost:3001/myform_reform/api/v1/search?type=ITEM&query=%EC%9C%A0%EB%8B%88%ED%8F%BC"
+```
+
+### DB와 색인 맞추기
+
+- 글을 쓰면 커밋한 뒤 `search-sync-queue`에 작업을 넣습니다. 등록에 실패하면 로그만 남기고 API는 성공합니다.
+- 서버가 5분마다 DB와 색인을 비교합니다. 바뀐 글은 다시 색인하고, DB에 없는 글은 색인에서 지우고, 실패한 작업은 다시 시도합니다.
+- 기다리지 않고 비교하려면 서버를 켠 채로 `npm run es:reconcile`을 실행합니다.
+- `es:sync`는 전체를 다시 색인하고 DB에 없는 문서를 지웁니다.
+
+### 테스트
+
+```bash
+npm run test:unit          # DB·Redis·ES 없이 실행
+npm run test:integration   # local:setup 뒤, API 서버를 끄고 실행
 ```
 
 ### 인덱스를 먼저 만들어야 하는 이유
