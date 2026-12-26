@@ -123,7 +123,7 @@ export class AuthUnavailableError extends BasicError {
 
 export class RedisStorageError extends BasicError {
   constructor(description: string) {
-    super(500, 'Auth_502', 'Redis에 인증 정보 저장 중 오류가 발생했습니다.', description);
+    super(503, 'Auth_502', '인증 정보를 처리할 수 없습니다.', description);
   }
 }
 

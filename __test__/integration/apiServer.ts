@@ -1,4 +1,5 @@
 import { spawn } from 'child_process';
+import fs from 'fs';
 import jwt from 'jsonwebtoken';
 
 const PORT = 3105;
@@ -18,10 +19,20 @@ export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // 실제 서버 프로세스 실행
 export async function startServer(env: Record<string, string> = {}) {
+  // git에 없는 생성 파일
+  if (!fs.existsSync('src/routes/tsoaRoutes.ts'))
+    throw new Error('라우트 파일이 없음: npm run build 먼저 실행');
+
   const server = spawn(process.execPath, ['--import', 'tsx', 'src/app.ts'], {
     env: { ...process.env, PORT: String(PORT), ...env },
-    stdio: 'ignore'
+    stdio: ['ignore', 'pipe', 'pipe']
   });
+  // 실패 원인 확인용
+  let log = '';
+  const keep = (chunk: Buffer) => (log = (log + chunk).slice(-3000));
+  server.stdout.on('data', keep);
+  server.stderr.on('data', keep);
+
   const stop = async () => {
     if (server.exitCode !== null) return;
     const closed = new Promise((r) => server.once('exit', r));
@@ -39,19 +50,21 @@ export async function startServer(env: Record<string, string> = {}) {
     await sleep(200);
   }
   await stop();
-  throw new Error('서버가 켜지지 않음');
+  throw new Error(`서버가 켜지지 않음\n${log}`);
 }
 
 export async function api(
   method: string,
   path: string,
   token?: string,
-  body?: unknown
+  body?: unknown,
+  headers: Record<string, string> = {}
 ) {
   const started = Date.now();
   const res = await fetch(BASE + path, {
     method,
     headers: {
+      ...headers,
       ...(token && { authorization: `Bearer ${token}` }),
       ...(body !== undefined && { 'content-type': 'application/json' })
     },
@@ -63,6 +76,7 @@ export async function api(
   if (!res.ok) expect(text).not.toMatch(LEAK);
   return {
     status: res.status,
+    cookie: res.headers.get('set-cookie') ?? '',
     json: JSON.parse(text),
     ms: Date.now() - started
   };

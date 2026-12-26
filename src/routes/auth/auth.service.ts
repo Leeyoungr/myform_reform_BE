@@ -1,6 +1,5 @@
 import { 
   SmsProviderError, 
-  RedisStorageError, 
   TooManyCodeAttemptsError, 
   InvalidCodeError, 
   CodeMismatchError, 
@@ -17,7 +16,7 @@ import {
   reformerRejectedError
 } from './auth.error.js';
 import { SolapiMessageService} from 'solapi';
-import { redisClient } from '../../config/redis.js';
+import { readRedis, writeRedis } from '../../config/redis.command.js';
 import { 
   validatePhoneNumber, 
   validateCode, 
@@ -100,12 +99,8 @@ export class AuthService {
     const textMessage = `[내폼리폼] 본인 확인 인증번호 [${authCode}]입니다.`;
     
     // Redis에 인증 코드 저장
-    try {
-      await redisClient.set(authKey, authData, { EX: 180 });
-      console.log(`${cleanPhoneNumber} 번호로 ${authCode} 인증 코드를 Redis에 저장했습니다.`);
-    } catch (error: any){
-      throw new RedisStorageError(`Redis 인증 코드 저장 실패 - ${cleanPhoneNumber} 번호로 인증 코드를 저장하지 못했습니다.`);
-    }
+    await writeRedis(['SET', authKey, authData, 'EX', '180']);
+    console.log(`${cleanPhoneNumber} 번호로 ${authCode} 인증 코드를 Redis에 저장했습니다.`);
     
     // SMS 전송 로직
     try {
@@ -117,7 +112,7 @@ export class AuthService {
       console.log(`${cleanPhoneNumber} 번호로 ${authCode} 인증 코드를 전송했습니다.`);
     } catch (error: any){
       //SMS 전송 실패 시 Redis에서 인증 코드 삭제
-      await redisClient.del(authKey);
+      await writeRedis(['DEL', authKey]);
       console.log(`SMS 전송 실패로 ${cleanPhoneNumber} 번호로 ${authCode} 인증 코드를 Redis에서 삭제했습니다.`);
       throw new SmsProviderError(`SMS API 요청 실패 : ${error.message}`);
     } 
@@ -133,7 +128,7 @@ export class AuthService {
 
     
     // auth:${cleanPhoneNumber} 키가 존재하면 인증 코드 검증.
-    const authData = await redisClient.get(authKey);
+    const authData = await readRedis(authKey);
     if (!authData){
       throw new InvalidCodeError('인증 코드가 만료되었거나 존재하지 않습니다.');
     }
@@ -144,20 +139,24 @@ export class AuthService {
       // 인증 코드 입력 시도 횟수가 5회 이상이면 30분 간 인증 시도 제한.
       if (parsedAuthData.attempts >= 5){
         const now = Date.now();
-        await redisClient.set(blockKey, JSON.stringify({ generatedAt: now }), { EX: 1800 });
-        await redisClient.del(authKey);
+        await writeRedis(
+          ['SET', blockKey, JSON.stringify({ generatedAt: now }), 'EX', '1800'],
+          ['DEL', authKey]
+        );
         throw new TooManyCodeAttemptsError({
           blockedAt: new Date(now).toISOString(),
           availableAt: new Date(now + 1800000).toISOString(),
           leftTime: 30
         });
       }
-      await redisClient.set(authKey, JSON.stringify(parsedAuthData), { KEEPTTL: true });
+      await writeRedis(['SET', authKey, JSON.stringify(parsedAuthData), 'KEEPTTL']);
       throw new CodeMismatchError('인증 코드가 일치하지 않습니다.');
     }
     // 인증 코드 일치 시 Redis에서 인증 코드 삭제 후 20분 간 인증 상태 유지하고 true로 redis에 저장.
-    await redisClient.set(REDIS_KEYS.VERIFIED(cleanPhoneNumber), 'true', { EX: 1200 });
-    await redisClient.del(authKey);
+    await writeRedis(
+      ['SET', REDIS_KEYS.VERIFIED(cleanPhoneNumber), 'true', 'EX', '1200'],
+      ['DEL', authKey]
+    );
     return true;
   }
 
@@ -207,13 +206,8 @@ export class AuthService {
 
   // 로그아웃 처리 : Redis에서 Refresh Token 삭제
   async logout(userId: string, accessToken: string): Promise<void> {
-    try {
-      await redisClient.del(REDIS_KEYS.REFRESH_TOKEN(userId));  
-      await this.registerAccessTokenToBlacklist(accessToken)    
-    } catch (error) {
-      console.error(`[Logout] Redis refreshToken 삭제 실패 - userId: ${userId}`, error);
-    }
-  };
+    await this.revokeTokens(userId, accessToken);
+  }
 
   // 일반 회원가입 처리
   async signupUser(requestBody: UserSignupRequestDto): Promise<AuthLoginResponse> {
@@ -330,10 +324,10 @@ export class AuthService {
     const decoded = jwt.verify(refreshToken, process.env.JWT_SECRET!);
     const userId = (decoded as CustomJwt).id;
     const role = (decoded as CustomJwt).role;
-    const savedRefreshToken = await redisClient.get(REDIS_KEYS.REFRESH_TOKEN(userId));
+    const savedRefreshToken = await readRedis(REDIS_KEYS.REFRESH_TOKEN(userId));
     
     if (!savedRefreshToken || savedRefreshToken !== refreshToken){
-      await redisClient.del(REDIS_KEYS.REFRESH_TOKEN(userId));
+      await writeRedis(['DEL', REDIS_KEYS.REFRESH_TOKEN(userId)]);
       throw new InvalidCodeError('리프레시 토큰이 만료되었거나 일치하지 않습니다.');
     }
     
@@ -382,37 +376,27 @@ export class AuthService {
       }
 
       try {
-        await redisClient.del(REDIS_KEYS.REFRESH_TOKEN(accountId));
-        await this.registerAccessTokenToBlacklist(accessToken);      
+        await this.revokeTokens(accountId, accessToken);
       } catch (error) {
         console.error(`[Logout] Redis refreshToken 삭제 실패 - userId: ${accountId}`, error);
       }
     })
   }
 
-  async registerAccessTokenToBlacklist(accessToken: string): Promise<void>{
-    try {
-      const decoded = jwt.decode(accessToken) as { exp?: number };
-      const now = Math.floor(Date.now() / 1000);
-      const exp = decoded?.exp || (now + 3600);
-      const remainingTime = exp - now;
-
-      if (remainingTime > 0) {
-        await redisClient.set(
-          REDIS_KEYS.BLACKLIST(accessToken),
-          'true',
-          { EX : remainingTime }
-        )
-      }
-    } catch (error) {
-      console.error('액세스 토큰 블랙리스트 추가에 실패했습니다.', error);
-    }
+  // Refresh Token 삭제, Access Token 차단
+  private async revokeTokens(userId: string, accessToken: string): Promise<void> {
+    const commands = [['DEL', REDIS_KEYS.REFRESH_TOKEN(userId)]];
+    const now = Math.floor(Date.now() / 1000);
+    const exp = (jwt.decode(accessToken) as CustomJwt & { exp?: number })?.exp || now + 3600;
+    if (exp > now)
+      commands.push(['SET', REDIS_KEYS.BLACKLIST(accessToken), 'true', 'EX', String(exp - now)]);
+    await writeRedis(...commands);
   }
 
   // 인증 코드 제한 처리 : Redis에서 인증 코드 제한 처리
   private async checkBlockStatus(phoneNumber: string): Promise<void>{
     // Redis에 block:${phoneNumber} 키가 존재하면 인증 코드 제한 처리
-    const blockData = await redisClient.get(`block:${phoneNumber}`);
+    const blockData = await readRedis(REDIS_KEYS.BLOCK(phoneNumber));
     if (blockData){
       const parsed = JSON.parse(blockData);
       const now = Date.now();
@@ -434,12 +418,13 @@ export class AuthService {
     const accessToken = jwt.sign(payload, process.env.JWT_SECRET!, { expiresIn: '1h' });
     const refreshToken = jwt.sign({id: payload.id, role: payload.role}, process.env.JWT_SECRET!, { expiresIn: '14d' });
     // Refresh Token Redis에 저장
-    try {
-      await redisClient.set(REDIS_KEYS.REFRESH_TOKEN(payload.id), refreshToken, { EX: 60 * 60 * 24 * 14 });
-    } catch (error) {
-      console.error(`[Refresh Token Storage] Redis 저장 실패 - userId: ${payload.id}`, error);
-      throw new RedisStorageError(`Redis refreshToken 저장 실패 - userId: ${payload.id}의 리프레시 토큰을 저장하지 못했습니다.`);
-    }
+    await writeRedis([
+      'SET',
+      REDIS_KEYS.REFRESH_TOKEN(payload.id),
+      refreshToken,
+      'EX',
+      String(60 * 60 * 24 * 14)
+    ]);
     // JWT 토큰 반환
     return { accessToken, refreshToken };
   }
@@ -518,7 +503,7 @@ export class AuthService {
 
   // 휴대폰 인증 확인
   private async ensurePhoneVerified(phoneNumber: string): Promise<void> {
-    const verified = await redisClient.get(`verified:${phoneNumber}`);
+    const verified = await readRedis(REDIS_KEYS.VERIFIED(phoneNumber));
     if (!verified){
       throw new VerificationRequiredError('휴대폰 인증이 완료되지 않았거나 만료되었습니다.');
     }
