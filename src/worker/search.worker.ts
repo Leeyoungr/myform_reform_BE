@@ -47,7 +47,19 @@ searchReconcileWorker.on('error', (err) =>
   console.error('[Reconcile] Redis 오류:', err.message)
 );
 
-// 주기 등록
-searchReconcileQueue
-  .upsertJobScheduler('search-reconcile', { every: RECONCILE_INTERVAL })
-  .catch((err) => console.error('[Reconcile] 주기 등록 실패:', err));
+// 주기 등록 (여러 번 해도 같은 주기 하나)
+const registerReconcile = () =>
+  searchReconcileQueue
+    .upsertJobScheduler('search-reconcile', { every: RECONCILE_INTERVAL })
+    .catch((err) => console.error('[Reconcile] 주기 등록 실패:', err));
+
+// Redis에 다시 연결될 때마다 등록
+searchReconcileQueue.client
+  .then((client) => {
+    client.on('ready', registerReconcile);
+    return registerReconcile();
+  })
+  .catch((err) => console.error('[Reconcile] Redis 연결 실패:', err));
+
+// 연결은 그대로인데 주기만 사라진 경우
+setInterval(registerReconcile, RECONCILE_INTERVAL).unref();
