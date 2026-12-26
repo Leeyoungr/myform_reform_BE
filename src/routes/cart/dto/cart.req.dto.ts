@@ -12,8 +12,8 @@ export class AddToCartDTO {
   @Min(1)
   quantity!: number;
 
+  // 옵션 없는 상품은 빈 배열
   @IsArray()
-  @ArrayNotEmpty()
   @IsUUID('4', { each: true })
   optionItemIds!: string[];
 }

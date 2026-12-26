@@ -79,7 +79,21 @@ export function computeOptionsHash(optionItemIds: string[] = []) {
   return crypto.createHash('sha256').update(payload).digest('hex');
 }
 
+// 동시에 담아 중복 오류(P2002)가 나면 수량 증가로 한 번 더
 export async function addItemToCart(
+  dto: AddToCartDTO,
+  userId: string,
+  itemId: string
+): Promise<cart> {
+  try {
+    return await upsertCart(dto, userId, itemId);
+  } catch (err) {
+    if ((err as { code?: string }).code !== 'P2002') throw err;
+    return upsertCart(dto, userId, itemId);
+  }
+}
+
+async function upsertCart(
   dto: AddToCartDTO,
   userId: string,
   itemId: string

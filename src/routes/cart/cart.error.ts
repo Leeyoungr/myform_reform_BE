@@ -61,6 +61,17 @@ export class PartialOptionItemNotFoundError extends BasicError {
   }
 }
 
+export class OptionNotInItemError extends BasicError {
+  constructor(optionItemIds: string[]) {
+    super(
+      400,
+      'OPTION_ITEM-400',
+      'Option does not belong to the item',
+      `${optionItemIds.join(',')}은(는) 이 상품의 옵션이 아닙니다.`
+    );
+  }
+}
+
 export class IncompleteOptionSelectionError extends BasicError {
   constructor(description: any) {
     super(

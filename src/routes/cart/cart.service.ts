@@ -14,6 +14,7 @@ import {
   ItemNotFoundError,
   PartialOptionItemNotFoundError,
   IncompleteOptionSelectionError,
+  OptionNotInItemError,
   UnauthorizedCartAccessError
 } from '../../routes/cart/cart.error.js';
 
@@ -112,17 +113,24 @@ export class CartService {
   ): Promise<void> {
     if (optionItemIds && optionItemIds.length > 0) {
       const existing = await cartModel.findExistingOptionItemIds(optionItemIds);
-      if (existing.length !== optionItemIds.length) {
-        const missing = optionItemIds.filter((id) => !existing.includes(id));
+      const missing = optionItemIds.filter((id) => !existing.includes(id));
+      if (missing.length > 0) {
         throw new PartialOptionItemNotFoundError(missing);
       }
     }
 
     // option_group별로 모든 옵션이 하나씩 선택되었는지 검증
     const groups = await cartModel.findOptionGroupsByItemId(itemId);
+
+    // 다른 상품의 옵션 (옵션 없는 상품 포함)
+    const itemOptionIds = new Set(
+      groups.flatMap((g) => g.option_item.map((oi) => oi.option_item_id))
+    );
+    const foreign = optionItemIds.filter((id) => !itemOptionIds.has(id));
+    if (foreign.length > 0) throw new OptionNotInItemError(foreign);
+
     if (groups && groups.length > 0) {
       const provided = optionItemIds || [];
-      const providedSet = new Set(provided);
       const missingGroups: any[] = [];
       const multiSelectedGroups: any[] = [];
 
@@ -130,7 +138,8 @@ export class CartService {
         const optionIds = (g.option_item || []).map(
           (oi: any) => oi.option_item_id
         );
-        const matches = optionIds.filter((oid: string) => providedSet.has(oid));
+        // 같은 옵션을 두 번 보낸 경우도 중복
+        const matches = provided.filter((id) => optionIds.includes(id));
         if (matches.length === 0) {
           missingGroups.push({
             groupId: g.option_group_id,
