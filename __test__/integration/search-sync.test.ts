@@ -34,6 +34,7 @@ let worker: typeof import('../../src/worker/search.worker');
 let reconcile: typeof import('../../src/worker/search.reconcile').reconcileSearchIndex;
 let reform: import('../../src/routes/reform/reform.service').ReformService;
 let profile: import('../../src/routes/profile/profile.service').ProfileService;
+let ReformRepository: typeof import('../../src/routes/reform/reform.repository').ReformRepository;
 let userId: string;
 let ownerId: string;
 let seq = 0;
@@ -133,6 +134,8 @@ beforeAll(async () => {
     await import('../../src/routes/reform/reform.service');
   const { ProfileService } =
     await import('../../src/routes/profile/profile.service');
+  ({ ReformRepository } =
+    await import('../../src/routes/reform/reform.repository'));
   reform = new ReformService();
   profile = new ProfileService();
   userId = (await prisma.user.findFirstOrThrow()).user_id;
@@ -426,6 +429,21 @@ describe('대조', () => {
     const [scheduler] = await queue.searchReconcileQueue.getJobSchedulers();
     expect(Number(scheduler.every)).toBe(5 * 60 * 1000);
   });
+
+  test('Redis에 다시 연결되면 사라진 주기를 다시 등록', async () => {
+    const { searchReconcileQueue } = queue;
+    await searchReconcileQueue.removeJobScheduler('search-reconcile');
+    expect(await searchReconcileQueue.getJobSchedulers()).toEqual([]);
+
+    // 끊고 재연결 (끊긴 동안의 조회는 실패)
+    (await searchReconcileQueue.client).disconnect(true);
+    await waitFor(() =>
+      searchReconcileQueue.getJobSchedulers().then(
+        (schedulers) => schedulers.length === 1,
+        () => false
+      )
+    );
+  });
 });
 
 test('같은 작업을 두 번 처리해도 최신 문서 하나', async () => {
@@ -441,4 +459,45 @@ test('같은 작업을 두 번 처리해도 최신 문서 하나', async () => {
     query: { term: { id } }
   });
   expect(res.hits.hits.map((h: any) => h._source.title)).toEqual([title]);
+});
+
+describe('홈 최신순', () => {
+  test('요청서: 예전 글을 고쳐도 등록순 유지', async () => {
+    const ids: string[] = [];
+    for (let i = 0; i < 4; i++) ids.push(await addRequest(newTitle()));
+    await editRequest(ids[0], { title: newTitle() });
+
+    const latest = await new ReformRepository().selectRequestLatest();
+    expect(latest.map((r) => r.reform_request_id)).toEqual([
+      ids[3],
+      ids[2],
+      ids[1]
+    ]);
+  });
+
+  test('제안서: 예전 글을 고쳐도 등록순 유지', async () => {
+    const titles = [newTitle(), newTitle(), newTitle(), newTitle()];
+    for (const title of titles)
+      await profile.addProduct(
+        'REFORM',
+        product(title, { expectedWorking: 3 })
+      );
+    const oldest = await prisma.reform_proposal.findFirstOrThrow({
+      where: { title: titles[0] }
+    });
+    await reform.modifyProposal({
+      toUpdateData: () => ({
+        ownerId,
+        proposalId: oldest.reform_proposal_id,
+        title: newTitle()
+      })
+    } as any);
+
+    const latest = await new ReformRepository().selectProposalLatest();
+    expect(latest.map((r) => r.title)).toEqual([
+      titles[3],
+      titles[2],
+      titles[1]
+    ]);
+  });
 });
