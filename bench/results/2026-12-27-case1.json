@@ -1,0 +1,212 @@
+{
+  "meta": {
+    "date": "2026-12-27",
+    "branch": "case1",
+    "commit": "815a515",
+    "dirtySrc": false,
+    "updatedAt": "2026-12-26T17:06:08.812Z"
+  },
+  "M2": {
+    "measuredAt": "2026-12-26T16:52:21.701Z",
+    "commit": "815a515",
+    "reflected": 7,
+    "total": 7,
+    "waitMs": 10000,
+    "tag": "0784dc",
+    "scenarios": [
+      {
+        "scenario": "상품 등록",
+        "endpoint": "POST /profile/add/item",
+        "api": {
+          "status": 200,
+          "ms": 28.8
+        },
+        "reflected": true,
+        "waitedMs": 17.2
+      },
+      {
+        "scenario": "상품 수정",
+        "endpoint": "PATCH /profile/item/{id}",
+        "api": {
+          "status": 200,
+          "ms": 10.1
+        },
+        "reflected": true,
+        "waitedMs": 106
+      },
+      {
+        "scenario": "제안서 등록",
+        "endpoint": "POST /profile/add/reform",
+        "api": {
+          "status": 200,
+          "ms": 10.4
+        },
+        "reflected": true,
+        "waitedMs": 105.4
+      },
+      {
+        "scenario": "제안서 수정",
+        "endpoint": "PATCH /reform/proposal/{id}",
+        "api": {
+          "status": 200,
+          "ms": 14.2
+        },
+        "reflected": true,
+        "waitedMs": 105.9
+      },
+      {
+        "scenario": "요청서 등록",
+        "endpoint": "POST /reform/request",
+        "api": {
+          "status": 200,
+          "ms": 19.1
+        },
+        "reflected": true,
+        "waitedMs": 111.2
+      },
+      {
+        "scenario": "요청서 수정",
+        "endpoint": "PATCH /reform/request/{id}",
+        "api": {
+          "status": 200,
+          "ms": 23.7
+        },
+        "reflected": true,
+        "waitedMs": 109
+      },
+      {
+        "scenario": "요청서 삭제",
+        "endpoint": "DELETE /reform/request/{id}",
+        "api": {
+          "status": 200,
+          "ms": 13.2
+        },
+        "reflected": true,
+        "waitedMs": 105.2
+      }
+    ]
+  },
+  "M5": {
+    "measuredAt": "2026-12-26T16:52:25.264Z",
+    "commit": "815a515",
+    "count": 100,
+    "pollIntervalMs": 20,
+    "reflected": 100,
+    "api": {
+      "p50": 10.2,
+      "p95": 15.3,
+      "max": 17.4
+    },
+    "afterResponse": {
+      "p50": 24,
+      "p95": 25.2,
+      "max": 26.9
+    },
+    "fromRequest": {
+      "p50": 34,
+      "p95": 40.3,
+      "max": 41.6
+    },
+    "job": {
+      "count": 100,
+      "enqueueToFinish": {
+        "p50": 12,
+        "p95": 18,
+        "max": 25
+      },
+      "enqueueToStart": {
+        "p50": 1,
+        "p95": 2,
+        "max": 2
+      }
+    }
+  },
+  "M4_A": {
+    "measuredAt": "2026-12-26T16:59:07.924Z",
+    "commit": "815a515",
+    "method": "A: maxmemory로 쓰기만 거부",
+    "tag": "a843e7",
+    "redis": {
+      "usedMemory": 2588560,
+      "limit": 2329704,
+      "original": "0"
+    },
+    "requests": 20,
+    "statusCounts": {
+      "200": 20
+    },
+    "sampleError": null,
+    "savedInDb": 20,
+    "errorButSavedInDb": 0,
+    "esReflectedImmediately": 0,
+    "waitAfterRestoreSec": 360,
+    "esReflectedAfterWait": 20,
+    "esNotReflectedAfterWait": 0
+  },
+  "M3_stop_sparse": {
+    "measuredAt": "2026-12-26T17:06:08.812Z",
+    "commit": "815a515",
+    "mode": "stop",
+    "pattern": "sparse",
+    "everySec": 30,
+    "tailSec": 60,
+    "downSec": 330,
+    "watchSec": 900,
+    "intervalSec": 30,
+    "tag": "749e37",
+    "precondition": {
+      "deleteTargetsIndexedBeforeOutage": true
+    },
+    "writes": {
+      "total": 10,
+      "ok": 10,
+      "successRate": 1,
+      "doneWithinSec": 270,
+      "byKind": {
+        "요청서 등록": {
+          "total": 10,
+          "ok": 10
+        }
+      },
+      "failures": []
+    },
+    "esHealthyAfterRestoreSec": 17.3,
+    "appliedInDb": 10,
+    "autoReflected": 10,
+    "autoReflectRate": 1,
+    "reflectedByKind": {
+      "요청서 등록": 10
+    },
+    "enqueue": {
+      "enqueued": 10,
+      "notEnqueued": 0,
+      "byKind": {
+        "요청서 등록": {
+          "total": 10,
+          "enqueued": 10
+        }
+      },
+      "reflectedOfEnqueued": 10,
+      "reflectRateOfEnqueued": 1
+    },
+    "allReflectedAfterSec": 47.4,
+    "timeline": [
+      {
+        "sec": 17.4,
+        "reflected": 0
+      },
+      {
+        "sec": 47.4,
+        "reflected": 10
+      }
+    ],
+    "finalDbEsMismatch": {
+      "db": 820,
+      "es": 820,
+      "missingInEs": 0,
+      "titleMismatch": 0,
+      "orphanInEs": 0,
+      "total": 0
+    }
+  }
+}
