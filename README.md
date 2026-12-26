@@ -1,66 +1,128 @@
 # MyForm Reform
 
-UMC 9기 내폼리폼의 백엔드 리포지토리입니다.
+리폼 상품을 사고팔고 리폼 제작을 요청·제안하는 서비스 '내폼리폼'의 백엔드 저장소입니다.
+
+- **원본**: UMC 9기 팀 프로젝트 ([UMC-9th-project/myform_reform_BE](https://github.com/UMC-9th-project/myform_reform_BE), 2025.12~2026.02). 이 저장소의 `v0-original` 태그가 fork한 시점의 코드입니다.
+- **이후**: 프로젝트가 끝난 뒤 혼자 진행한 개선 작업입니다. 아래 표와 `v0-original` 뒤의 커밋이 여기에 해당합니다.
+
+## 프로젝트 종료 후 개선 (2026.11~)
+
+같은 데이터와 같은 환경에서 변경 전을 먼저 재고, 고친 뒤 다시 재는 순서로 진행했습니다.
+
+| 문제                                                              | 고친 방법                                               | 변경 전                      | 변경 후                |
+| ----------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------- | ---------------------- |
+| 글을 써도 검색에 반영되지 않는 경로가 있음                        | 커밋한 뒤 색인 작업 등록, 5분마다 DB와 색인 비교        | 쓰기 7가지 중 3가지 반영     | 재측정 예정            |
+| ES가 멈춘 동안 쓴 글이 복구 뒤에도 검색에 안 나옴                 | 재시도 10회, ES 제한 시간 5초, 실패한 작업 다시 등록    | 30초마다 쓴 10건 중 0건 반영 | 재측정 예정            |
+| 큐 등록에 실패하면 저장된 글도 오류로 응답                        | 등록 실패는 로그만 남기고, 빠진 색인은 비교 작업이 채움 | 20건 중 20건이 오류 응답     | 재측정 예정            |
+| '저지'로 찾으면 '유니폼' 글이 안 나옴                             | 사용자 사전과 동의어, 인덱스 정의 코드화, 무중단 재색인 | 동의어 유형 Recall@10 0.378  | 재측정 예정            |
+| 장바구니에 동시에 담으면 실패, 다른 상품의 옵션도 담김            | 중복 오류는 한 번 더 시도, 옵션 검증 추가               | 동시 50회 중 16회 실패       | 재측정 예정            |
+| 남의 글 삭제나 잘못된 ID에 500으로 응답, Redis가 꺼지면 응답 없음 | 상황별 400·403·404, 로그인 확인을 못 하면 503           | -                            | 통합 테스트로 확인     |
+| 색인과 삭제 기능에 자동 테스트가 없음                             | 단위·통합·화면 테스트와 CI 추가                         | -                            | [테스트](#테스트) 참고 |
+
+요청서 검색·상세 화면(React)도 추가했습니다. 삭제한 글이 목록에 남던 문제의 전후 녹화와 화면 이동 성능은 [`web/README.md`](web/README.md)에 있습니다.
+
+변경 전 수치의 전체 기록은 [`bench/RESULTS.md`](bench/RESULTS.md)에 있습니다. 그 문서의 '변경 후' 칸은 작업 중간에 잰 값이라, 코드를 고정한 뒤 모두 다시 재서 바꿉니다.
+
+### 측정 조건
+
+- Apple M2 8코어, 메모리 8GB인 Mac 한 대에서 API 서버와 Docker(PostgreSQL·Redis·ES)를 함께 실행
+- 시드 데이터: 상품 300, 요청서 300, 제안서 200건. 난수 시드를 고정해 항상 같은 데이터
+- ES 8.19.25 단일 노드, 힙 512MB
+- 검색 품질: 검색어 40개. 검색 결과가 아니라 시드의 속성으로 정답을 정함 ([`eval/README.md`](eval/README.md))
+- 응답 시간: 다른 컨테이너를 끄고 3회 실행한 중앙값
+
+측정 방법과 명령은 [`bench/README.md`](bench/README.md)에 있습니다.
+
+### 남은 한계
+
+- **운영 환경의 수치가 아닙니다.** 원래 서버와 데이터에 접근할 수 없어 로컬에서 재구성했습니다. 원래 ES 매핑도 확인할 수 없어, 변경 전 인덱스는 코드가 동작하는 조건으로 추정했습니다.
+- **검색 반영이 늦을 수 있습니다.** 큐 등록에 실패한 글은 다음 비교 때(5분 주기) 채워집니다.
+- **검색 순위**: 동의어로 찾은 글이 검색한 단어를 그대로 쓴 글보다 위에 올 수 있습니다. 오타는 교정하지 않습니다. 자세한 내용은 [`docs/search-quality.md`](docs/search-quality.md)에 있습니다.
+- **평가셋 40개는 사전을 만들 때 본 검색어입니다.** 처음 보는 검색어의 점수는 따로 잽니다.
+- **Redis가 꺼지면 로그인이 필요한 API는 모두 503입니다.** 로그아웃한 토큰인지 Redis에서 확인하기 때문입니다.
+- **작성자 닉네임을 바꿔도 검색 결과에는 예전 이름이 남을 수 있습니다.** 글을 다시 색인할 때 바뀝니다.
+- 검색 색인 워커가 API 서버와 같은 프로세스에서 실행됩니다.
+
+## 실행 순서
+
+Node.js 24와 Docker가 필요합니다. 로그인(카카오·SMS), 이미지 업로드, 결제는 외부 서비스를 쓰므로 로컬에서 동작하지 않습니다.
+
+```bash
+# 1. 설치와 로컬 환경 (PostgreSQL·Redis·ES, 시드 데이터, 검색 색인)
+npm ci
+cp -n .env.example .env
+npm run local:setup
+
+# 2. API 서버 → http://localhost:3001/docs
+npx tsx src/app.ts
+```
+
+화면은 다른 터미널에서 실행합니다. 내 글 삭제까지 해 보려면 [`web/README.md`](web/README.md)의 토큰 설정이 필요합니다.
+
+```bash
+cd web && npm ci && npm run dev   # http://localhost:5173
+```
+
+> `local:setup`은 로컬 DB·Redis·검색 색인을 비우고 처음 상태로 되돌립니다.
+
+환경 변수, 스키마, 재색인 방법은 [`docs/local-setup.md`](docs/local-setup.md)에 있습니다.
+
+## 테스트
+
+```bash
+npm test                         # 백엔드 단위 테스트 (DB·Redis·ES 없이 실행)
+npm run test:integration         # 통합 테스트 (local:setup 뒤, API 서버는 끄고 실행)
+(cd web && npm ci && npm test)   # 화면 테스트 (설치된 Chrome 필요)
+```
+
+push와 PR마다 실행하는 GitHub Actions 설정은 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)에 있습니다.
+
+| 위치                    | 내용                                                      |
+| ----------------------- | --------------------------------------------------------- |
+| `__test__/unit`         | 외부 서버 없이 실행하는 테스트                            |
+| `__test__/integration`  | 실제 DB·Redis·ES를 쓰는 테스트. 서버 중단과 무응답도 포함 |
+| `web/src/**/*.test.tsx` | 실제 브라우저에서 실행하는 화면 테스트                    |
+
+## 문서
+
+| 문서                                                     | 내용                                      |
+| -------------------------------------------------------- | ----------------------------------------- |
+| [`docs/local-setup.md`](docs/local-setup.md)             | 로컬 환경, 시드, 토큰, 색인 비교와 재색인 |
+| [`docs/search-dictionary.md`](docs/search-dictionary.md) | 사용자 사전과 동의어를 고른 기준          |
+| [`docs/search-quality.md`](docs/search-quality.md)       | 검색 품질 전후 비교와 찾지 못한 원인      |
+| [`bench/RESULTS.md`](bench/RESULTS.md)                   | 측정 결과                                 |
+| [`web/README.md`](web/README.md)                         | 화면 실행 방법과 성능 측정                |
 
 ## 기술 스택
 
-- **Runtime**: Node.js(v23.9.0)
-- **Language**: TypeScript(tsc version 5.8.3)
-- **Framework**: Express (v5.2.0)
-- **API Documentation**: TSOA + Swagger UI (v11.6.4)
-- **Testing**: Jest + ts-jest
-- **Linting**: ESLint + Prettier
-- **Logging**: Morgan
+- **백엔드**: Node.js, TypeScript 5.8, Express 5, TSOA + Swagger UI, Prisma 6
+- **저장소·검색**: PostgreSQL 17, Redis 7.4 (BullMQ), Elasticsearch 8.19 + nori
+- **화면**: React 19, Vite, TanStack Query, React Router
+- **테스트**: Jest, Vitest (브라우저 모드), GitHub Actions
+- **정적 검사**: ESLint, Prettier, Oxlint
 
-## 프로젝트 구조(DDD/ Domain Driven Design)
+## 프로젝트 구조
 
 ```text
 myform_reform/
 ├── src/
-│   ├── app.ts                 # Express 애플리케이션 진입점
-│   ├── config/                # 설정 파일
-│   │   ├── swagger.json       # Swagger 문서
-│   │   └── tsoaResponse.ts    # TSOA 응답 설정
-│   └── routes/                # API 라우트
-│       ├── tsoaRoutes.ts      # TSOA 생성 라우트
-│       └── user/              # 각 도메인 라우트 라우트
-│           ├── user.controller.ts
-│           ├── user.service.ts
-│           └── user.model.ts
-├── __test__/                  # 단위·통합 테스트
-├── web/                       # 화면 (React)
-├── jest.config.js             # Jest 테스트 설정
-├── tsconfig.json              # TypeScript 설정
-└── package.json
+│   ├── app.ts          # 서버 시작
+│   ├── config/         # DB·Redis·ES·S3 연결
+│   ├── routes/         # 도메인별 controller·service·repository
+│   ├── search/         # 인덱스 정의, 사용자 사전, 동의어, 재색인
+│   ├── worker/         # 색인 큐, 워커, DB·색인 비교
+│   └── middleware/     # 오류 응답
+├── web/                # 요청서 검색·상세 화면
+├── __test__/           # 백엔드 테스트
+├── db/                 # SQL 마이그레이션, 변경 전 인덱스 정의
+├── scripts/            # 로컬 환경, 시드, 색인 명령
+├── eval/               # 검색 평가셋
+└── bench/              # 측정 스크립트와 결과
 ```
 
-## 테스팅
+# 팀 개발 규칙
 
-Node.js 24에서 실행합니다. 화면 테스트 도구(Vitest)가 23을 지원하지 않습니다.
-
-```bash
-npm ci
-npm test                         # 백엔드 단위 테스트 (DB·Redis·ES 없이 실행)
-(cd web && npm ci && npm test)   # 화면 테스트 (설치된 Chrome 필요)
-```
-
-통합 테스트는 Docker로 PostgreSQL·Redis·ES를 띄워 실행합니다. `local:setup`은 로컬 DB를 비우고 시드를 다시 넣습니다.
-
-```bash
-cp -n .env.example .env
-npm run local:setup
-npm run test:integration   # API 서버는 끄고 실행
-```
-
-push와 PR마다 GitHub Actions(`.github/workflows/ci.yml`)가 위 세 가지를 모두 실행합니다.
-
-테스트 파일은 다음 위치에 작성합니다:
-
-- `__test__/unit/*.test.ts`: 외부 서버 없이 실행하는 테스트
-- `__test__/integration/*.test.ts`: 실제 DB·Redis·ES를 쓰는 테스트
-- `web/src/**/*.test.tsx`: 화면 테스트
-
----
+원본 팀 프로젝트에서 정한 규칙입니다.
 
 ## 커밋 컨벤션
 

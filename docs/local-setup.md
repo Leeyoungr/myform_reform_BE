@@ -3,8 +3,7 @@
 원래 개발 서버(SSH 터널)에 붙던 PostgreSQL·Redis·Elasticsearch를 로컬 Docker로 띄우는 방법입니다.
 변경 전(`v0-original`)과 변경 후 코드를 같은 환경에서 측정하는 데 씁니다.
 
-이 환경에 들어가는 파일은 compose, 스크립트, 마이그레이션, 문서뿐이고 `src/`의 앱 로직은 바꾸지 않습니다.
-그래야 `baseline` 브랜치에서 잰 값이 원본 코드의 값이 됩니다.
+변경 전 값은 `baseline` 브랜치에서 쟀습니다. 원본 코드(`v0-original`)의 `src/`는 그대로 두고 로컬 환경과 측정 도구만 더한 브랜치입니다.
 
 ## 빠른 시작
 
@@ -33,7 +32,7 @@ npm run local:down   # 중지 (볼륨은 유지)
 
 정해 둔 값과 이유:
 
-- **ES 8.19**: 4단계에서 쓰는 Synonyms API가 8.10부터 있습니다. 변경 전·후를 모두 이 버전으로 재므로 원래 8.9와 달라도 비교에는 문제가 없습니다.
+- **ES 8.19**: 동의어에 쓰는 Synonyms API가 8.10부터 있습니다. 변경 전·후를 모두 이 버전으로 재므로 원래 8.9와 달라도 비교에는 문제가 없습니다.
 - **TLS 인증서**: `es-certs` 컨테이너가 처음 한 번 `elasticsearch-certutil`로 CA와 노드 인증서를 만들어 `./certs`에 둡니다. `src/config/elasticsearch.ts`가 읽는 `certs/ca/ca.crt`가 이 파일이라 코드를 고칠 필요가 없습니다. 컨테이너를 다시 만들어도 인증서가 그대로라 `docker cp`로 다시 복사할 일이 없습니다. `certs/`는 `.gitignore`에 들어 있습니다.
 - **PostgreSQL 54312 포트**: 5432는 다른 로컬 DB와 겹치기 쉬워서, 원래 `tunnel.sh`가 쓰던 포트를 씁니다.
 - **Redis 6379 포트**: API·Queue·검색 워커가 모두 `src/config/redis.options.ts`의 `REDIS_HOST`·`REDIS_PORT`로 접속합니다.
@@ -149,7 +148,7 @@ curl -H "Authorization: Bearer <token>" http://localhost:3001/myform_reform/api/
 | `POST /profile/add/item`                           | reformer01 (승인)    | 200  |
 | `PATCH /users/reformer/me/profile` (승인 리폼러 전용) | reformer23 (대기) | 403  |
 
-인증 미들웨어는 요청마다 Redis에서 로그아웃 토큰을 조회합니다. 그래서 Redis가 멈추면 토큰이 있어도 인증이 필요한 API가 모두 실패합니다 (M4 방법 B).
+인증 미들웨어는 요청마다 Redis에서 로그아웃 토큰을 조회합니다. 그래서 Redis가 꺼지거나 응답하지 않으면 토큰이 있어도 인증이 필요한 API는 모두 503으로 응답합니다. 이때 거절한 요청은 Redis가 돌아온 뒤에도 실행되지 않습니다.
 
 ## 5. 검색 인덱스와 초기 색인
 
@@ -164,7 +163,7 @@ curl "http://localhost:3001/myform_reform/api/v1/search?type=ITEM&query=%EC%9C%A
 - 글을 쓰면 커밋한 뒤 `search-sync-queue`에 작업을 넣습니다. 등록에 실패하면 로그만 남기고 API는 성공합니다.
 - 서버가 5분마다 DB와 색인을 비교합니다. 바뀐 글은 다시 색인하고, DB에 없는 글은 색인에서 지우고, 실패한 작업은 다시 시도합니다.
 - 비교 주기는 Redis에 저장됩니다. Redis에 다시 연결될 때마다, 그리고 5분마다 다시 등록하므로 Redis가 빈 상태로 다시 켜져도 서버를 재시작할 필요가 없습니다.
-- ES 복구 뒤 전부 반영되는 시간은 정해져 있지 않습니다. 재시도 간격이 점점 늘어나 멈춘 시간에 따라 달라집니다. 330초 중단에 10건을 썼을 때 47.4초였습니다 (30초마다 확인, 1회 측정).
+- ES 복구 뒤 전부 반영되는 시간은 정해져 있지 않습니다. 재시도 간격이 점점 늘어나 멈춘 시간에 따라 달라집니다. 걸린 시간은 코드를 고정한 뒤 재측정 예정입니다.
 - 기다리지 않고 비교하려면 서버를 켠 채로 `npm run es:reconcile`을 실행합니다.
 - `es:sync`는 전체를 다시 색인하고 DB에 없는 문서를 지웁니다.
 
@@ -219,9 +218,8 @@ npm run es:sync
 | 나머지             | 동적 매핑 | 검색·정렬에 쓰지 않고 `_source`로만 돌려줌                             |
 
 - 샤드 1개, 레플리카 0개(단일 노드라 green). 점수(BM25)가 샤드별로 계산되므로 샤드 수도 고정합니다.
-- **내장 `nori` 분석기**는 `nori_tokenizer`(`decompound_mode: discard`) + `nori_part_of_speech`(조사·어미 제거) + `nori_readingform` + `lowercase`입니다. 그래서 변경 전 기준에서도 조사는 이미 빠집니다. 4단계 개선은 사용자 사전, 복합어 분해 모드, 동의어가 중심이 됩니다.
-- 3-6(매핑 코드화)에서 커스텀 분석기를 만들 때 이 필터 구성을 그대로 따르면 M1 '3단계 후' 값이 변경 전과 같아야 합니다.
-- **한계**: 원래 인덱스가 정말 내장 `nori`를 썼는지, 커스텀 분석기였는지는 알 수 없습니다. 포트폴리오에는 '로컬에서 재구성한 기준 인덱스'라고 밝히세요. 분석기에 따른 차이를 보고 싶으면 `npm run es:create-index -- --recreate --file db/es/search_integration.baseline.json --analyzer standard`로 바꿔 같은 평가셋을 돌릴 수 있습니다.
+- **내장 `nori` 분석기**는 `nori_tokenizer`(`decompound_mode: discard`) + `nori_part_of_speech`(조사·어미 제거) + `nori_readingform` + `lowercase`입니다. 그래서 변경 전 기준에서도 조사는 이미 빠집니다. 개선은 사용자 사전과 동의어가 중심입니다.
+- **한계**: 원래 인덱스가 정말 내장 `nori`를 썼는지, 커스텀 분석기였는지는 알 수 없습니다. 변경 전 수치는 로컬에서 재구성한 인덱스로 잰 값입니다. 분석기에 따른 차이를 보고 싶으면 `npm run es:create-index -- --recreate --file db/es/search_integration.baseline.json --analyzer standard`로 바꿔 같은 평가셋을 돌릴 수 있습니다.
 
 ### 확인한 결과
 
