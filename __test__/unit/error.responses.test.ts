@@ -324,6 +324,16 @@ describe('오류 응답에 내부 정보 없음', () => {
     }
   };
 
+  test('DB 오류 문구에 원문 없음', () => {
+    const error = fromDbHandler('P2010') as {
+      message: string;
+      description: unknown;
+    };
+    expect(JSON.stringify([error.message, error.description])).not.toMatch(
+      LEAK
+    );
+  });
+
   test.each<[string, () => unknown, number]>([
     ['처리 안 된 잘못된 ID', () => prismaError('P2023'), 400],
     ['처리 안 된 Prisma 오류', () => prismaError('P1001'), 500],

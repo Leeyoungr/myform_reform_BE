@@ -358,23 +358,87 @@ describe('대조', () => {
     await waitTitle(`REQUEST_${id}`, title);
   });
 
-  test('사진만 바꾼 수정도 찾음', async () => {
+  // 글 종류별 등록·사진만 수정·수정 시각 되돌리기
+  const photoCases = {
+    REQUEST: {
+      add: () => addRequest(newTitle()),
+      edit: (id: string, image: string) => editRequest(id, { images: [image] }),
+      makeOld: (id: string) =>
+        prisma.$executeRaw`UPDATE reform_request SET updated_at = '2020-01-01'
+          WHERE reform_request_id = ${id}::uuid`
+    },
+    ITEM: {
+      add: async () => {
+        const title = newTitle();
+        await profile.addProduct('ITEM', product(title));
+        return (await prisma.item.findFirstOrThrow({ where: { title } }))
+          .item_id;
+      },
+      edit: (id: string, image: string) =>
+        profile.updateItem({
+          toUpdateData: () => ({ ownerId, itemId: id, images: [image] })
+        } as any),
+      makeOld: (id: string) =>
+        prisma.$executeRaw`UPDATE item SET updated_at = '2020-01-01'
+          WHERE item_id = ${id}::uuid`
+    },
+    PROPOSAL: {
+      add: async () => {
+        const title = newTitle();
+        await profile.addProduct(
+          'REFORM',
+          product(title, { expectedWorking: 3 })
+        );
+        return (
+          await prisma.reform_proposal.findFirstOrThrow({ where: { title } })
+        ).reform_proposal_id;
+      },
+      edit: (id: string, image: string) =>
+        reform.modifyProposal({
+          toUpdateData: () => ({ ownerId, proposalId: id, images: [image] })
+        } as any),
+      makeOld: (id: string) =>
+        prisma.$executeRaw`UPDATE reform_proposal SET updated_at = '2020-01-01'
+          WHERE reform_proposal_id = ${id}::uuid`
+    }
+  };
+
+  test.each(['REQUEST', 'ITEM', 'PROPOSAL'] as const)(
+    '%s: 사진만 바꾼 수정도 찾음',
+    async (type) => {
+      const { add, edit, makeOld } = photoCases[type];
+      const id = await add();
+      await waitIdle();
+      await prisma.$transaction([
+        prisma.$executeRaw`SET LOCAL session_replication_role = replica`,
+        makeOld(id)
+      ]);
+
+      const image = 'https://example.com/new.jpg';
+      await withRedisWriteRefused(async () => {
+        await edit(id, image);
+      });
+      await reconcile();
+      await waitFor(
+        async () => (await getDoc(`${type}_${id}`))?.imageUrl === image
+      );
+    }
+  );
+
+  test('지난 대조 직전에 커밋된 수정도 찾음 (1분 겹침)', async () => {
     const id = await addRequest(newTitle());
+    await reconcile();
     await waitIdle();
+
+    const title = newTitle();
     await prisma.$transaction([
       prisma.$executeRaw`SET LOCAL session_replication_role = replica`,
-      prisma.$executeRaw`UPDATE reform_request SET updated_at = '2020-01-01'
+      prisma.$executeRaw`UPDATE reform_request SET title = ${title},
+        updated_at = (now() AT TIME ZONE 'UTC') - interval '30 seconds'
         WHERE reform_request_id = ${id}::uuid`
     ]);
-
-    const image = 'https://example.com/new.jpg';
-    await withRedisWriteRefused(async () => {
-      await editRequest(id, { images: [image] });
-    });
     await reconcile();
-    await waitFor(
-      async () => (await getDoc(`REQUEST_${id}`))?.imageUrl === image
-    );
+    await waitTitle(`REQUEST_${id}`, title);
   });
 
   test('DB에 있는 글은 지우지 않음', async () => {
