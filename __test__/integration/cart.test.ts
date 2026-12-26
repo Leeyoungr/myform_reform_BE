@@ -76,7 +76,7 @@ test.each([1, 2, 3, 4, 5])(
         add(x.id, i % 2 ? options : [...options].reverse())
       )
     );
-    expect(results.filter((r) => r.status !== 200)).toEqual([]);
+    expect(results.map((r) => r.status)).toEqual(Array(50).fill(201));
 
     const saved = await rows();
     expect(saved).toHaveLength(1);
@@ -87,8 +87,8 @@ test.each([1, 2, 3, 4, 5])(
 
 test('옵션이 다르면 다른 행', async () => {
   const [size, marking] = x.groups;
-  expect((await add(x.id, [size[0], marking[0]], 2)).status).toBe(200);
-  expect((await add(x.id, [size[1], marking[0]])).status).toBe(200);
+  expect((await add(x.id, [size[0], marking[0]], 2)).status).toBe(201);
+  expect((await add(x.id, [size[1], marking[0]])).status).toBe(201);
   expect((await rows()).map((r) => r.quantity).sort()).toEqual([1, 2]);
 });
 
@@ -108,8 +108,8 @@ test('잘못된 옵션은 거절하고 행을 남기지 않음', async () => {
 });
 
 test('옵션 없는 상품은 빈 배열로 담김', async () => {
-  expect((await add(z, [])).status).toBe(200);
-  expect((await add(z, [])).status).toBe(200);
+  expect((await add(z, [])).status).toBe(201);
+  expect((await add(z, [])).status).toBe(201);
   const saved = await rows();
   expect(saved).toHaveLength(1);
   expect(saved[0]).toMatchObject({ item_id: z, quantity: 2, cart_option: [] });
