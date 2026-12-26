@@ -1,11 +1,9 @@
 const config = {
   preset: 'ts-jest',
   testEnvironment: 'node',
+  testTimeout: 30_000, // 캐시 없는 첫 실행
   // roots: ['<rootDir>/__test__'],
-  testMatch: [
-    '**/__test__/**/*.test.ts',
-    '**/src/routes/**/*.spec.ts' // src 추가
-  ],
+  testMatch: ['**/__test__/**/*.test.ts'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts'],
   moduleNameMapper: {

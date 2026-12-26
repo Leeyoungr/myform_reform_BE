@@ -53,9 +53,9 @@ describe('색인 워커 설정', () => {
     expect(upsertJobScheduler).toHaveBeenCalledTimes(1);
   });
 
-  test('연결이 끊기지 않아도 5분마다 다시 등록', async () => {
+  test('연결이 끊기지 않아도 5분마다 다시 등록', () => {
     upsertJobScheduler.mockClear();
-    await jest.advanceTimersByTimeAsync(FIVE_MINUTES);
+    jest.advanceTimersByTime(FIVE_MINUTES);
     expect(upsertJobScheduler).toHaveBeenCalledTimes(1);
   });
 });

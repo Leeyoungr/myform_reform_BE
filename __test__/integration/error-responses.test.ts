@@ -102,6 +102,10 @@ afterAll(async () => {
   await prisma.reform_request_photo.deleteMany({
     where: { reform_request_id: { in: ids } }
   });
+  await prisma.user_wish.deleteMany({ where: { target_id: { in: ids } } });
+  await prisma.owner_wish.deleteMany({
+    where: { reform_request_id: { in: ids } }
+  });
   await prisma.reform_request.deleteMany({ where });
   await prisma.$disconnect();
   await stopServer?.();
@@ -124,6 +128,21 @@ describe('요청서 삭제·상세', () => {
     expect((await removeRequest(id, user)).status).toBe(200);
     expect(await requestExists(id)).toBe(false);
     expect((await removeRequest(id, user)).status).toBe(404);
+  });
+
+  test('찜한 글도 삭제되고 찜 기록도 사라짐', async () => {
+    const id = await addRequest();
+    const { owner_id } = await prisma.owner.findFirstOrThrow();
+    await prisma.user_wish.create({
+      data: { user_id: userId, target_type: 'REQUEST', target_id: id }
+    });
+    await prisma.owner_wish.create({
+      data: { owner_id, reform_request_id: id }
+    });
+
+    expect((await removeRequest(id, user)).status).toBe(200);
+    expect(await requestExists(id)).toBe(false);
+    expect(await prisma.user_wish.count({ where: { target_id: id } })).toBe(0);
   });
 
   test('상세: 200, 404, 400', async () => {
