@@ -2,6 +2,9 @@ import { prisma } from '../../config/prisma.config.js';
 import { redisClient } from '../../config/redis.js';
 import { esClient } from '../../config/elasticsearch.js';
 import { searchSyncQueue } from '../../worker/search.queue.js';
+import { withTimeout } from '../../utils/withTimeout.js';
+
+const CHECK_TIMEOUT_MS = 2000;
 
 export interface HealthCheckResult {
   status: 'healthy' | 'unhealthy';
@@ -30,10 +33,10 @@ export class CheckService {
 
   async healthCheck(): Promise<HealthCheckResult> {
     const [dbStatus, redisStatus, esStatus, bullmqStatus] = await Promise.all([
-      this.checkPrisma(),
-      this.checkRedis(),
-      this.checkElasticsearch(),
-      this.checkBullMQ()
+      this.check('DB', () => prisma.$queryRaw`SELECT 1`),
+      this.check('Redis', () => redisClient.ping()),
+      this.check('검색 서버', () => esClient.ping()),
+      this.check('작업 큐', () => searchSyncQueue.getJobCounts())
     ]);
 
     const allHealthy =
@@ -55,71 +58,21 @@ export class CheckService {
     };
   }
 
-  private async checkPrisma(): Promise<ServiceStatus> {
+  // 오류 원문은 로그에만
+  private async check(
+    name: string,
+    run: () => Promise<unknown>
+  ): Promise<ServiceStatus> {
     const startTime = Date.now();
     try {
-      await prisma.$queryRaw`SELECT 1`;
-      return {
-        status: 'up',
-        latency: Date.now() - startTime
-      };
+      await withTimeout(run, CHECK_TIMEOUT_MS);
+      return { status: 'up', latency: Date.now() - startTime };
     } catch (error) {
-      console.error('[Health] DB 확인 실패:', error);
+      console.error(`[Health] ${name} 확인 실패:`, error);
       return {
         status: 'down',
         latency: Date.now() - startTime,
-        error: 'DB 연결 실패'
-      };
-    }
-  }
-
-  private async checkRedis(): Promise<ServiceStatus> {
-    const startTime = Date.now();
-    try {
-      await redisClient.ping();
-      return {
-        status: 'up',
-        latency: Date.now() - startTime
-      };
-    } catch (error) {
-      return {
-        status: 'down',
-        latency: Date.now() - startTime,
-        error: error instanceof Error ? error.message : 'Unknown error'
-      };
-    }
-  }
-
-  private async checkElasticsearch(): Promise<ServiceStatus> {
-    const startTime = Date.now();
-    try {
-      await esClient.ping();
-      return {
-        status: 'up',
-        latency: Date.now() - startTime
-      };
-    } catch (error) {
-      return {
-        status: 'down',
-        latency: Date.now() - startTime,
-        error: error instanceof Error ? error.message : 'Unknown error'
-      };
-    }
-  }
-
-  private async checkBullMQ(): Promise<ServiceStatus> {
-    const startTime = Date.now();
-    try {
-      await searchSyncQueue.getJobCounts();
-      return {
-        status: 'up',
-        latency: Date.now() - startTime
-      };
-    } catch (error) {
-      return {
-        status: 'down',
-        latency: Date.now() - startTime,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: `${name} 연결 실패`
       };
     }
   }
