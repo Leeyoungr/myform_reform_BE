@@ -154,8 +154,8 @@ curl -H "Authorization: Bearer <token>" http://localhost:3001/myform_reform/api/
 ## 5. 검색 인덱스와 초기 색인
 
 ```bash
-npm run es:create-index -- --recreate   # db/es/search_integration.baseline.json으로 인덱스 생성
-npm run es:sync                          # DB의 상품·제안서·요청서를 색인
+npm run es:sync                          # 인덱스가 없으면 만들고, DB의 상품·제안서·요청서를 색인
+npm run es:create-index -- --recreate    # 인덱스를 지우고 다시 만들 때 (문서도 삭제)
 curl "http://localhost:3001/myform_reform/api/v1/search?type=ITEM&query=%EC%9C%A0%EB%8B%88%ED%8F%BC"
 ```
 
@@ -175,9 +175,34 @@ npm run test:unit          # DB·Redis·ES 없이 실행
 npm run test:integration   # local:setup 뒤, API 서버를 끄고 실행
 ```
 
+### 인덱스 정의와 무중단 재색인
+
+- 정의는 `src/search/indexDefinition.ts`에 있습니다. 실제 인덱스는 `search_integration_v1`, `v2`처럼 번호가 붙고, 코드는 별칭 `search_integration`으로 읽고 씁니다.
+- 사용자 사전과 동의어를 고른 기준은 [`docs/search-dictionary.md`](search-dictionary.md)에 있습니다.
+
+```bash
+npm run es:reindex                                      # 새 인덱스를 채운 뒤 별칭 전환
+npm run es:reindex -- --rollback search_integration_v1  # 이전 인덱스로 되돌리기
+npm run es:reindex -- --delete search_integration_v1    # 이전 인덱스 삭제
+npm run es:synonyms                                     # 동의어만 반영
+```
+
+- 색인에 실패하거나 문서 수가 다르면 새 인덱스를 지우고 별칭은 그대로 둡니다.
+- 재색인하는 동안 바뀐 글은 이전 인덱스에만 들어가므로, 전환한 뒤 비교 작업으로 다시 색인합니다. 서버가 켜져 있어야 처리됩니다. 그 사이 몇 초 동안은 바뀌기 전 내용이 검색될 수 있습니다.
+- 별칭을 쓰기 전에 만든 인덱스가 있으면 `es:sync`는 멈추고 `es:reindex`를 안내합니다. 이때 이전 인덱스는 이름이 별칭과 같아서 전환할 때 지워지고, `--rollback`으로 되돌릴 수 없습니다.
+
+### 변경 전 기준 정의
+
+변경 전 수치는 `db/es/search_integration.baseline.json`으로 만든 인덱스에서 쟀습니다. 다시 재려면 이 정의로 인덱스를 만듭니다.
+
+```bash
+npm run es:create-index -- --recreate --file db/es/search_integration.baseline.json
+npm run es:sync
+```
+
 ### 인덱스를 먼저 만들어야 하는 이유
 
-저장소에는 인덱스를 만드는 코드가 없습니다. 워커와 `migration.service.ts`는 `search_integration`에 바로 씁니다. 인덱스가 없는 채로 `es:sync`를 돌리면 ES가 동적 매핑으로 만들고, 이때 `id`·`type`이 text 필드가 됩니다. 검색 API의 쿼리를 동적 매핑 인덱스에 그대로 보내 보면 다음과 같습니다.
+원래 저장소에는 인덱스를 만드는 코드가 없었습니다. 워커와 `migration.service.ts`는 `search_integration`에 바로 씁니다. 인덱스가 없는 채로 `es:sync`를 돌리면 ES가 동적 매핑으로 만들고, 이때 `id`·`type`이 text 필드가 됩니다. 검색 API의 쿼리를 동적 매핑 인덱스에 그대로 보내 보면 다음과 같습니다.
 
 - `sort: [{ id: 'asc' }]` → 400 오류 (`Fielddata is disabled on [id]`)
 - `filter: [{ term: { type: 'ITEM' } }]` → 0건 (text 필드라 `item`으로 소문자화되어 저장됨)
@@ -196,7 +221,7 @@ npm run test:integration   # local:setup 뒤, API 서버를 끄고 실행
 - 샤드 1개, 레플리카 0개(단일 노드라 green). 점수(BM25)가 샤드별로 계산되므로 샤드 수도 고정합니다.
 - **내장 `nori` 분석기**는 `nori_tokenizer`(`decompound_mode: discard`) + `nori_part_of_speech`(조사·어미 제거) + `nori_readingform` + `lowercase`입니다. 그래서 변경 전 기준에서도 조사는 이미 빠집니다. 4단계 개선은 사용자 사전, 복합어 분해 모드, 동의어가 중심이 됩니다.
 - 3-6(매핑 코드화)에서 커스텀 분석기를 만들 때 이 필터 구성을 그대로 따르면 M1 '3단계 후' 값이 변경 전과 같아야 합니다.
-- **한계**: 원래 인덱스가 정말 내장 `nori`를 썼는지, 커스텀 분석기였는지는 알 수 없습니다. 포트폴리오에는 '로컬에서 재구성한 기준 인덱스'라고 밝히세요. 분석기에 따른 차이를 보고 싶으면 `npm run es:create-index -- --recreate --analyzer standard`로 바꿔 같은 평가셋을 돌릴 수 있습니다.
+- **한계**: 원래 인덱스가 정말 내장 `nori`를 썼는지, 커스텀 분석기였는지는 알 수 없습니다. 포트폴리오에는 '로컬에서 재구성한 기준 인덱스'라고 밝히세요. 분석기에 따른 차이를 보고 싶으면 `npm run es:create-index -- --recreate --file db/es/search_integration.baseline.json --analyzer standard`로 바꿔 같은 평가셋을 돌릴 수 있습니다.
 
 ### 확인한 결과
 
