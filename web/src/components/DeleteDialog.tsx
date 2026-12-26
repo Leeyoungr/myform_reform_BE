@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { deleteRequest } from '../api/requests.ts';
 
 interface Props {
@@ -10,14 +10,23 @@ interface Props {
 // 삭제 확인 창
 export default function DeleteDialog({ requestId, onClose, onDeleted }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // 화면에서 빠지기 전에 닫아야 포커스 복귀
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
+
+  // 실패 이유 표시, 다시 삭제 준비
+  useEffect(() => {
+    if (!error) return;
+    if (!ref.current?.open) ref.current?.showModal();
+    confirmRef.current?.focus();
+  }, [error]);
 
   async function handleDelete() {
     setDeleting(true);
@@ -40,6 +49,12 @@ export default function DeleteDialog({ requestId, onClose, onDeleted }: Props) {
         // 삭제 중 닫기 방지
         e.preventDefault();
         if (!deleting) onClose();
+      }}
+      onClose={() => {
+        // Esc 연속 입력은 브라우저가 강제로 닫음
+        if (ref.current?.open) return;
+        if (deleting) ref.current?.showModal();
+        else onClose();
       }}>
       <h2 id='delete-title'>요청서를 삭제할까요?</h2>
       <p>삭제한 요청서는 되돌릴 수 없습니다.</p>
@@ -53,6 +68,7 @@ export default function DeleteDialog({ requestId, onClose, onDeleted }: Props) {
           취소
         </button>
         <button
+          ref={confirmRef}
           type='button'
           className='danger'
           disabled={deleting}
