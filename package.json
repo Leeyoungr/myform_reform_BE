@@ -35,6 +35,8 @@
     "bench:all": "bash bench/run-all.sh",
     "eval:build": "tsx eval/build-queries.ts",
     "eval:validate": "tsx eval/validate-queries.ts",
+    "pretest": "prisma generate",
+    "test": "npm run test:unit",
     "test:unit": "jest __test__/unit",
     "test:integration": "jest __test__/integration --runInBand --forceExit"
   },

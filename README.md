@@ -26,8 +26,9 @@ myform_reform/
 │       └── user/              # 각 도메인 라우트 라우트
 │           ├── user.controller.ts
 │           ├── user.service.ts
-│           ├── user.model.ts
-│           └── user.spec.ts
+│           └── user.model.ts
+├── __test__/                  # 단위·통합 테스트
+├── web/                       # 화면 (React)
 ├── jest.config.js             # Jest 테스트 설정
 ├── tsconfig.json              # TypeScript 설정
 └── package.json
@@ -35,14 +36,29 @@ myform_reform/
 
 ## 테스팅
 
+Node.js 24에서 실행합니다. 화면 테스트 도구(Vitest)가 23을 지원하지 않습니다.
+
 ```bash
-npm test
+npm ci
+npm test                         # 백엔드 단위 테스트 (DB·Redis·ES 없이 실행)
+(cd web && npm ci && npm test)   # 화면 테스트 (설치된 Chrome 필요)
 ```
+
+통합 테스트는 Docker로 PostgreSQL·Redis·ES를 띄워 실행합니다. `local:setup`은 로컬 DB를 비우고 시드를 다시 넣습니다.
+
+```bash
+cp -n .env.example .env
+npm run local:setup
+npm run test:integration   # API 서버는 끄고 실행
+```
+
+push와 PR마다 GitHub Actions(`.github/workflows/ci.yml`)가 위 세 가지를 모두 실행합니다.
 
 테스트 파일은 다음 위치에 작성합니다:
 
-- `**/__test__/*.test.ts`
-- `**/src/routes/**/*.spec.ts`
+- `__test__/unit/*.test.ts`: 외부 서버 없이 실행하는 테스트
+- `__test__/integration/*.test.ts`: 실제 DB·Redis·ES를 쓰는 테스트
+- `web/src/**/*.test.tsx`: 화면 테스트
 
 ---
 

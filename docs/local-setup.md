@@ -171,7 +171,7 @@ curl "http://localhost:3001/myform_reform/api/v1/search?type=ITEM&query=%EC%9C%A
 ### 테스트
 
 ```bash
-npm run test:unit          # DB·Redis·ES 없이 실행
+npm test                   # DB·Redis·ES 없이 실행
 npm run test:integration   # local:setup 뒤, API 서버를 끄고 실행
 ```
 
