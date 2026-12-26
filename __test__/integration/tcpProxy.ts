@@ -1,10 +1,10 @@
 import net from 'net';
 
-// ES 장애 흉내용 TCP 프록시
-export class EsProxy {
+// ES·Redis 장애 흉내용 TCP 프록시
+export class TcpProxy {
   private server?: net.Server;
   private sockets = new Set<net.Socket>();
-  private port = 0;
+  port = 0;
   private frozen = false;
 
   constructor(private readonly target: URL) {}

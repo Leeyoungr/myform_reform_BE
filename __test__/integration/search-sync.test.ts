@@ -5,7 +5,7 @@
 import { readFileSync } from 'fs';
 import dotenv from 'dotenv';
 import { Client } from '@elastic/elasticsearch';
-import { EsProxy } from './esProxy';
+import { TcpProxy } from './tcpProxy';
 
 jest.mock('uuid', () => ({ v4: () => 'test-uuid' }));
 jest.setTimeout(60_000);
@@ -17,7 +17,7 @@ const CATEGORY = { major: '의류', sub: '상의' };
 
 // 앱의 ES 연결만 프록시 경유
 const directNode = process.env.ELASTIC_NODE!;
-const proxy = new EsProxy(new URL(directNode));
+const proxy = new TcpProxy(new URL(directNode));
 const es = new Client({
   node: directNode,
   auth: { username: 'elastic', password: process.env.ELASTIC_PASSWORD! },

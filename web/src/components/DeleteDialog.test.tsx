@@ -28,10 +28,10 @@ let seq = 0;
 
 const success = () =>
   Response.json({ resultType: 'SUCCESS', error: null, success: '삭제' });
-const failure = () =>
+const failure = (status = 403, data = REASON) =>
   Response.json(
-    { resultType: 'FAIL', error: { data: REASON }, success: null },
-    { status: 500 }
+    { resultType: 'FAIL', error: { data }, success: null },
+    { status }
   );
 const respond = (res: Response) => pending.shift()!(res);
 
@@ -153,6 +153,25 @@ test('삭제 버튼을 빠르게 두 번 눌러도 요청 1건', async () => {
 test('삭제 중 Esc를 눌러도 성공하면 목록으로 이동', async () => {
   await confirmByKeyboard();
   await userEvent.keyboard('{Escape}{Escape}');
+  respond(success());
+  await expect.element(page.getByText('검색 목록')).toBeVisible();
+});
+
+test('이미 지워진 글(404)이면 목록으로 이동', async () => {
+  await confirmByKeyboard();
+  respond(failure(404, '존재하지 않는 요청서입니다.'));
+  await expect.element(page.getByText('검색 목록')).toBeVisible();
+});
+
+test('503이면 이유가 보이고, 다시 누르면 삭제됨', async () => {
+  const reason = '로그인 상태를 확인할 수 없습니다. 잠시 후 다시 시도해주세요.';
+  await confirmByKeyboard();
+  respond(failure(503, reason));
+  await expect.element(dialog.getByRole('alert')).toHaveTextContent(reason);
+  await expect.element(page.getByText('본문')).toBeVisible();
+
+  await userEvent.click(confirmButton);
+  await expect.poll(() => deleteCount).toBe(2);
   respond(success());
   await expect.element(page.getByText('검색 목록')).toBeVisible();
 });
