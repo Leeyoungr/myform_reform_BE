@@ -12,6 +12,12 @@ export class ReformDBError extends BasicError {
   }
 }
 
+export class ReformInputError extends BasicError {
+  constructor(des: string) {
+    super(400, 'err-reform-input', '입력값이 올바르지 않습니다', des);
+  }
+}
+
 export class ReformInvalidIdError extends BasicError {
   constructor() {
     super(400, 'err-reform-invalid-id', '잘못된 요청입니다', '올바르지 않은 ID 형식입니다.');

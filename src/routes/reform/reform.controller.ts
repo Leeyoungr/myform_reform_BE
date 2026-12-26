@@ -35,7 +35,7 @@ import {
   ReformDetailRequestResponseDto,
   ReformHomeResponse
 } from './dto/reform.res.dto.js';
-import { ReformError } from './reform.error.js';
+import { ReformForbiddenError } from './reform.error.js';
 import { CustomJwt } from '../../@types/expreees.js';
 import { ReformProposalFactory, ReformRequestFactory } from './reform.model.js';
 
@@ -106,7 +106,7 @@ export class ReformController extends Controller {
   ): Promise<TsoaResponse<string>> {
     const payload = req.user;
     if (payload.role !== 'user')
-      throw new ReformError('일반 유저만 요청서를 작성 할 수 있습니다.');
+      throw new ReformForbiddenError('일반 유저만 요청서를 작성 할 수 있습니다.');
 
     const userId = req.user.id;
     const dto = ReformRequestFactory.createFromRequest(body, userId);
@@ -171,7 +171,7 @@ export class ReformController extends Controller {
   ): Promise<TsoaResponse<string>> {
     const payload = req.user;
     if (payload.role !== 'user')
-      throw new ReformError('일반 유저만 요청서를 수정할 수 있습니다.');
+      throw new ReformForbiddenError('일반 유저만 요청서를 수정할 수 있습니다.');
 
     const userId = req.user.id;
     const dto = ReformRequestFactory.createFromModifyRequest(
@@ -261,7 +261,7 @@ export class ReformController extends Controller {
   ): Promise<TsoaResponse<string>> {
     const payload = req.user;
     if (payload.role !== 'reformer')
-      throw new ReformError('리폼러만 제안서를 수정할 수 있습니다.');
+      throw new ReformForbiddenError('리폼러만 제안서를 수정할 수 있습니다.');
 
     const ownerId = req.user.id;
     const dto = ReformProposalFactory.createFromModifyRequest(

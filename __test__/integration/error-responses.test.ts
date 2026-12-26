@@ -25,6 +25,7 @@ let userId: string;
 let user: string;
 let other: string;
 let owner: string;
+let ownerId: string;
 let item: { item_id: string; title: string | null };
 let optionItemIds: string[];
 
@@ -88,8 +89,9 @@ beforeAll(async () => {
   optionItemIds = found.option_group.map(
     (g) => g.option_item[0].option_item_id
   );
+  ownerId = found.owner_id;
   owner = sign({
-    id: found.owner_id,
+    id: ownerId,
     role: 'reformer',
     auth_status: 'APPROVED'
   });
@@ -153,6 +155,46 @@ describe('요청서 삭제·상세', () => {
     for (const token of [undefined, user]) {
       expect((await detail(MISSING_ID, token)).status).toBe(404);
       expect((await detail('abc', token)).status).toBe(400);
+    }
+  });
+});
+
+describe('제안서 수정', () => {
+  const modify = (id: string, body: object, token = owner) =>
+    api('PATCH', `/reform/proposal/${id}`, token, body);
+
+  test('남의 글 403, 없는 글 404, 잘못된 ID 400, 글은 그대로', async () => {
+    const others = await prisma.reform_proposal.findFirstOrThrow({
+      where: { owner_id: { not: ownerId } }
+    });
+    const where = { reform_proposal_id: others.reform_proposal_id };
+    const res = await modify(others.reform_proposal_id, { title: TAG });
+    expect(res.status).toBe(403);
+    expect((await modify(MISSING_ID, { title: TAG })).status).toBe(404);
+    expect((await modify('abc', { title: TAG })).status).toBe(400);
+    expect(
+      (await prisma.reform_proposal.findUniqueOrThrow({ where })).title
+    ).toBe(others.title);
+  });
+});
+
+describe('입력값 오류', () => {
+  test('요청서 등록·수정, 제안서 수정: 400과 이유', async () => {
+    const id = await addRequest();
+    const { reform_proposal_id } =
+      await prisma.reform_proposal.findFirstOrThrow({
+        where: { owner_id: ownerId }
+      });
+    const title = `${TAG}${'가'.repeat(41)}`;
+    for (const res of [
+      await api('POST', '/reform/request', user, requestBody(title)),
+      await api('PATCH', `/reform/request/${id}`, user, { title }),
+      await api('PATCH', `/reform/proposal/${reform_proposal_id}`, owner, {
+        title
+      })
+    ]) {
+      expect(res.status).toBe(400);
+      expect(res.json.error.data).toBe('제목은 40자를 넘길 수 없습니다');
     }
   });
 });

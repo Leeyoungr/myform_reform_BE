@@ -8,6 +8,7 @@ import {
 import {
   ReformError,
   ReformForbiddenError,
+  ReformInputError,
   ReformInvalidIdError,
   ReformNotFoundError
 } from './reform.error.js';
@@ -36,9 +37,12 @@ const assertId = (id: string) => {
   if (!isUuid(id)) throw new ReformInvalidIdError();
 };
 
-// 4xx는 그대로, 나머지는 500
-const toReformError = (err: any) =>
-  err instanceof BasicError && err.status < 500 ? err : new ReformError(err);
+// 정한 오류는 그대로, 나머지는 500
+const toReformError = (err: unknown) => {
+  if (err instanceof BasicError) return err;
+  console.error(err);
+  return new ReformError('요청을 처리하는 중 오류가 발생했습니다.');
+};
 
 export class ReformService {
   private reformRepository: ReformRepository;
@@ -94,6 +98,16 @@ export class ReformService {
     if (!(await this.reformRepository.selectReformRequestUser(requestId)))
       throw new ReformNotFoundError('존재하지 않는 요청서입니다.');
     throw new ReformForbiddenError(message);
+  }
+
+  private async assertProposalOwner(ownerId: string, proposalId: string) {
+    if (await this.reformRepository.checkProposalOwner(ownerId, proposalId))
+      return;
+    const { body } =
+      await this.reformRepository.selectDetailProposal(proposalId);
+    if (body === null)
+      throw new ReformNotFoundError('존재하지 않는 제안서입니다.');
+    throw new ReformForbiddenError('본인의 제안서만 수정할 수 있습니다.');
   }
 
   async selectHomeReform(
@@ -216,24 +230,24 @@ export class ReformService {
     try {
       const data = dto.toCreateData();
       if (data.title.length > 40)
-        throw new ReformError('제목은 40자를 넘길 수 없습니다');
+        throw new ReformInputError('제목은 40자를 넘길 수 없습니다');
 
       if (data.contents.length > 1000)
-        throw new ReformError('내용은 1000자를 넘길 수 없습니다');
+        throw new ReformInputError('내용은 1000자를 넘길 수 없습니다');
 
       if (data.images.length > 10)
-        throw new ReformError('이미지는 최대 10장 까지 첨부 가능합니다');
+        throw new ReformInputError('이미지는 최대 10장 까지 첨부 가능합니다');
 
       if (data.minBudget < 0 || data.maxBudget > 999999999)
-        throw new ReformError('예상 예산은 0원~999999999원 까지입니다.');
+        throw new ReformInputError('예상 예산은 0원~999999999원 까지입니다.');
 
       if (data.minBudget > data.maxBudget)
-        throw new ReformError('예산 범위가 잘못 설정 되었습니다.');
+        throw new ReformInputError('예산 범위가 잘못 설정 되었습니다.');
 
       const categoryId = await this.getCategoryIds(data.category);
 
       if (categoryId.length === 0)
-        throw new ReformError('존재하지 않는 카테고리입니다');
+        throw new ReformInputError('존재하지 않는 카테고리입니다');
 
       const ans = await this.reformRepository.insertRequest(dto, categoryId[0]);
 
@@ -244,7 +258,7 @@ export class ReformService {
       });
       return ans;
     } catch (err: any) {
-      throw new ReformError(err);
+      throw toReformError(err);
     }
   }
 
@@ -303,21 +317,21 @@ export class ReformService {
 
       // 유효성 검사
       if (data.title !== undefined && data.title.length > 40)
-        throw new ReformError('제목은 40자를 넘길 수 없습니다');
+        throw new ReformInputError('제목은 40자를 넘길 수 없습니다');
 
       if (data.contents !== undefined && data.contents.length > 1000)
-        throw new ReformError('내용은 1000자를 넘길 수 없습니다');
+        throw new ReformInputError('내용은 1000자를 넘길 수 없습니다');
 
       if (data.images !== undefined && data.images.length > 10)
-        throw new ReformError('이미지는 최대 10장 까지 첨부 가능합니다');
+        throw new ReformInputError('이미지는 최대 10장 까지 첨부 가능합니다');
 
       if (data.minBudget !== undefined || data.maxBudget !== undefined) {
         const minBudget = data.minBudget ?? 0;
         const maxBudget = data.maxBudget ?? 999999999;
         if (minBudget < 0 || maxBudget > 999999999)
-          throw new ReformError('예상 예산은 0원~999999999원 까지입니다.');
+          throw new ReformInputError('예상 예산은 0원~999999999원 까지입니다.');
         if (minBudget > maxBudget)
-          throw new ReformError('예산 범위가 잘못 설정 되었습니다.');
+          throw new ReformInputError('예산 범위가 잘못 설정 되었습니다.');
       }
 
       // 카테고리 ID 조회
@@ -325,7 +339,7 @@ export class ReformService {
       if (data.category !== undefined) {
         const categoryIds = await this.getCategoryIds(data.category);
         if (categoryIds.length === 0)
-          throw new ReformError('존재하지 않는 카테고리입니다');
+          throw new ReformInputError('존재하지 않는 카테고리입니다');
         categoryId = categoryIds[0];
       }
 
@@ -518,47 +532,42 @@ export class ReformService {
       assertId(data.proposalId);
 
       // 소유자 확인
-      const isOwner = await this.reformRepository.checkProposalOwner(
-        data.ownerId,
-        data.proposalId
-      );
-      if (!isOwner)
-        throw new ReformError('본인의 제안서만 수정할 수 있습니다.');
+      await this.assertProposalOwner(data.ownerId, data.proposalId);
 
       // 유효성 검사
       if (data.title !== undefined && data.title.length > 40)
-        throw new ReformError('제목은 40자를 넘길 수 없습니다');
+        throw new ReformInputError('제목은 40자를 넘길 수 없습니다');
 
       if (data.contents !== undefined && data.contents.length > 1000)
-        throw new ReformError('내용은 1000자를 넘길 수 없습니다');
+        throw new ReformInputError('내용은 1000자를 넘길 수 없습니다');
 
       if (data.images !== undefined && data.images.length > 10)
-        throw new ReformError('이미지는 최대 10장 까지 첨부 가능합니다');
+        throw new ReformInputError('이미지는 최대 10장 까지 첨부 가능합니다');
 
       if (
         data.price !== undefined &&
         (data.price < 0 || data.price > 999999999)
       )
-        throw new ReformError('가격은 0원~999999999원 까지입니다.');
+        throw new ReformInputError('가격은 0원~999999999원 까지입니다.');
 
       if (
         data.delivery !== undefined &&
         (data.delivery < 0 || data.delivery > 999999999)
       )
-        throw new ReformError('배송비는 0원~999999999원 까지입니다.');
+        throw new ReformInputError('배송비는 0원~999999999원 까지입니다.');
 
       if (
         data.expectedWorking !== undefined &&
         (data.expectedWorking < 0 || data.expectedWorking > 365)
       )
-        throw new ReformError('예상 작업일은 0일~365일 까지입니다.');
+        throw new ReformInputError('예상 작업일은 0일~365일 까지입니다.');
 
       // 카테고리 ID 조회
       let categoryId: string | undefined;
       if (data.category !== undefined) {
         const categoryIds = await this.getCategoryIds(data.category);
         if (categoryIds.length === 0)
-          throw new ReformError('존재하지 않는 카테고리입니다');
+          throw new ReformInputError('존재하지 않는 카테고리입니다');
         categoryId = categoryIds[0];
       }
 
@@ -578,37 +587,38 @@ export class ReformService {
 
   async addReformQuote(data: ReformQuoteRequest, ownerId: string) {
     try {
+      assertId(data.targetId);
       return await runInTransaction(async () => {
         const check = await this.reformRepository.selectReformRequestUser(
           data.targetId
         );
 
         if (check === null)
-          throw new ReformError('요청서가 존재하지 않습니다.');
+          throw new ReformNotFoundError('존재하지 않는 요청서입니다.');
 
         if (data.contents !== undefined && data.contents.length > 1000)
-          throw new ReformError('내용은 1000자를 넘길 수 없습니다');
+          throw new ReformInputError('내용은 1000자를 넘길 수 없습니다');
 
         if (data.images !== undefined && data.images.length > 10)
-          throw new ReformError('이미지는 최대 10장 까지 첨부 가능합니다');
+          throw new ReformInputError('이미지는 최대 10장 까지 첨부 가능합니다');
 
         if (
           data.price !== undefined &&
           (data.price < 0 || data.price > 999999999)
         )
-          throw new ReformError('가격은 0원~999999999원 까지입니다.');
+          throw new ReformInputError('가격은 0원~999999999원 까지입니다.');
 
         if (
           data.delivery !== undefined &&
           (data.delivery < 0 || data.delivery > 999999999)
         )
-          throw new ReformError('배송비는 0원~999999999원 까지입니다.');
+          throw new ReformInputError('배송비는 0원~999999999원 까지입니다.');
 
         if (
           data.expectedWorking !== undefined &&
           (data.expectedWorking < 0 || data.expectedWorking > 365)
         )
-          throw new ReformError('예상 작업일은 0일~365일 까지입니다.');
+          throw new ReformInputError('예상 작업일은 0일~365일 까지입니다.');
 
         const userId = check.user_id;
         const dto = ReformQuoteFactory.create(data, userId, ownerId);
@@ -620,7 +630,7 @@ export class ReformService {
         return ans;
       });
     } catch (err: any) {
-      throw new ReformError(err);
+      throw toReformError(err);
     }
   }
 }

@@ -16,7 +16,11 @@ const repository = {
   deleteRequestPhotos: jest.fn(),
   deleteRequestWishList: jest.fn(),
   deleteRequest: jest.fn(),
-  updateRequest: jest.fn()
+  updateRequest: jest.fn(),
+  updateProposal: jest.fn(),
+  insertRequest: jest.fn(),
+  insertReformQuote: jest.fn(),
+  findMajorCategory: jest.fn()
 };
 const esSearch = jest.fn();
 const findReformers = jest.fn();
@@ -122,10 +126,110 @@ describe('요청서 삭제·상세의 상태 코드', () => {
     }
   });
 
-  test('제안서 수정: 잘못된 ID 400', async () => {
-    const dto = { toUpdateData: () => ({ ownerId: 'o1', proposalId: 'abc' }) };
-    await expect(reform.modifyProposal(dto as any)).rejects.toMatchObject({
-      status: 400
+  test('제안서 수정: 남의 글 403, 없는 글 404, 잘못된 ID 400', async () => {
+    const modify = (proposalId: string) =>
+      reform.modifyProposal({
+        toUpdateData: () => ({ ownerId: 'o2', proposalId })
+      } as any);
+    repository.checkProposalOwner.mockResolvedValue(false);
+    repository.selectDetailProposal.mockResolvedValue({ images: [], body: {} });
+    await expect(modify(ID)).rejects.toMatchObject({ status: 403 });
+    repository.selectDetailProposal.mockResolvedValue({
+      images: [],
+      body: null
+    });
+    await expect(modify(ID)).rejects.toMatchObject({ status: 404 });
+    await expect(modify('abc')).rejects.toMatchObject({ status: 400 });
+    expect(repository.updateProposal).not.toHaveBeenCalled();
+  });
+});
+
+describe('입력값 오류는 400과 이유', () => {
+  const valid = {
+    title: '제목',
+    contents: '내용',
+    images: ['a'],
+    minBudget: 1,
+    maxBudget: 2,
+    category: { major: '의류', sub: '' }
+  };
+  const add = (data: object) =>
+    reform.addRequest({ toCreateData: () => ({ ...valid, ...data }) } as any);
+  const modifyRequest = (data: object) =>
+    reform.modifyRequest({
+      toUpdateData: () => ({ userId: 'u1', requestId: ID, ...data })
+    } as any);
+  const modifyProposal = (data: object) =>
+    reform.modifyProposal({
+      toUpdateData: () => ({ ownerId: 'o1', proposalId: ID, ...data })
+    } as any);
+  const quote = (data: object) =>
+    reform.addReformQuote({ targetId: ID, ...data } as any, 'o1');
+
+  const text = { title: '가'.repeat(41) };
+  const contents = { contents: '가'.repeat(1001) };
+  const images = { images: Array(11).fill('a') };
+  const category = { category: { major: '없음', sub: '' } };
+  const MAX = 999999999;
+
+  beforeEach(() => {
+    repository.checkRequestOwner.mockResolvedValue(true);
+    repository.checkProposalOwner.mockResolvedValue(true);
+    repository.selectReformRequestUser.mockResolvedValue({ user_id: 'u1' });
+    repository.findMajorCategory.mockResolvedValue(null);
+  });
+
+  test.each<[string, (data: object) => Promise<unknown>, object, string]>([
+    ['요청서 등록', add, text, '제목은 40자'],
+    ['요청서 등록', add, contents, '내용은 1000자'],
+    ['요청서 등록', add, images, '이미지는 최대 10장'],
+    ['요청서 등록', add, { minBudget: -1 }, '예상 예산은'],
+    ['요청서 등록', add, { maxBudget: MAX + 1 }, '예상 예산은'],
+    ['요청서 등록', add, { minBudget: 3 }, '예산 범위가'],
+    ['요청서 등록', add, category, '존재하지 않는 카테고리'],
+    ['요청서 수정', modifyRequest, text, '제목은 40자'],
+    ['요청서 수정', modifyRequest, contents, '내용은 1000자'],
+    ['요청서 수정', modifyRequest, images, '이미지는 최대 10장'],
+    ['요청서 수정', modifyRequest, { minBudget: -1 }, '예상 예산은'],
+    ['요청서 수정', modifyRequest, { minBudget: 3, maxBudget: 2 }, '예산 범위'],
+    ['요청서 수정', modifyRequest, category, '존재하지 않는 카테고리'],
+    ['제안서 수정', modifyProposal, text, '제목은 40자'],
+    ['제안서 수정', modifyProposal, contents, '내용은 1000자'],
+    ['제안서 수정', modifyProposal, images, '이미지는 최대 10장'],
+    ['제안서 수정', modifyProposal, { price: MAX + 1 }, '가격은'],
+    ['제안서 수정', modifyProposal, { delivery: -1 }, '배송비는'],
+    ['제안서 수정', modifyProposal, { expectedWorking: 366 }, '예상 작업일은'],
+    ['제안서 수정', modifyProposal, category, '존재하지 않는 카테고리'],
+    ['견적서', quote, contents, '내용은 1000자'],
+    ['견적서', quote, images, '이미지는 최대 10장'],
+    ['견적서', quote, { price: -1 }, '가격은'],
+    ['견적서', quote, { delivery: MAX + 1 }, '배송비는'],
+    ['견적서', quote, { expectedWorking: -1 }, '예상 작업일은'],
+    ['견적서', quote, { targetId: 'abc' }, '올바르지 않은 ID']
+  ])('%s %#', async (_name, run, data, reason) => {
+    await expect(run(data)).rejects.toMatchObject({
+      status: 400,
+      description: expect.stringContaining(reason)
+    });
+    for (const write of [
+      repository.insertRequest,
+      repository.updateRequest,
+      repository.updateProposal,
+      repository.insertReformQuote
+    ])
+      expect(write).not.toHaveBeenCalled();
+  });
+
+  test('견적서: 없는 요청서 404', async () => {
+    repository.selectReformRequestUser.mockResolvedValue(null);
+    await expect(quote({})).rejects.toMatchObject({ status: 404 });
+  });
+
+  test('저장 중 오류는 500, 이유는 문자열', async () => {
+    repository.findMajorCategory.mockRejectedValue(prismaError('P1001'));
+    await expect(add({})).rejects.toMatchObject({
+      status: 500,
+      description: '요청을 처리하는 중 오류가 발생했습니다.'
     });
   });
 });
