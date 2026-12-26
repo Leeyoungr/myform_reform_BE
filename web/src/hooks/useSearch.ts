@@ -1,9 +1,10 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { search } from '../api/requests.ts';
 import type { SearchType } from '../api/types.ts';
-import { withoutDeleted } from '../deletedRequests.ts';
+import { useDeletedIds, withoutDeleted } from '../deletedRequests.ts';
 
 export function useSearch(type: SearchType, query: string) {
+  const deletedIds = useDeletedIds();
   const {
     data,
     isFetching,
@@ -12,8 +13,7 @@ export function useSearch(type: SearchType, query: string) {
     ...rest
   } = useInfiniteQuery({
     queryKey: ['search', type, query],
-    queryFn: async ({ pageParam }) =>
-      withoutDeleted(await search(type, query, pageParam)),
+    queryFn: ({ pageParam }) => search(type, query, pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) =>
       last.hasNextPage ? (last.nextCursor ?? undefined) : undefined
@@ -22,8 +22,7 @@ export function useSearch(type: SearchType, query: string) {
   return {
     loading: !data && isFetching,
     page: data && {
-      results: data.pages.flatMap((page) => page.results),
-      totalCount: data.pages.at(-1)?.totalCount ?? 0,
+      ...withoutDeleted(data.pages, deletedIds),
       hasNextPage: rest.hasNextPage
     },
     more: isFetchingNextPage

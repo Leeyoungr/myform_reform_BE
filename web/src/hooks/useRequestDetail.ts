@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { ApiError } from '../api/client.ts';
 import { getRequest } from '../api/requests.ts';
-import { isDeleted, refreshSearchLater } from '../deletedRequests.ts';
+import { refreshSearchLater, useDeletedIds } from '../deletedRequests.ts';
 
 const isNotFound = (error: unknown) =>
   error instanceof ApiError && error.status === 404;
@@ -21,7 +21,7 @@ export const requestDetailQuery = (id: string) =>
   });
 
 export function useRequestDetail(id: string) {
-  const deleted = isDeleted(id);
+  const deleted = useDeletedIds().has(id);
   const { data, error, isFetching } = useQuery({
     ...requestDetailQuery(id),
     enabled: !deleted,

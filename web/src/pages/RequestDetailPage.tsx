@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { RequestDetail } from '../api/types.ts';
 import DeleteDialog from '../components/DeleteDialog.tsx';
@@ -45,7 +45,9 @@ export default function RequestDetailPage() {
       </div>
     );
   }
-  return <Detail detail={detail} listPath={listPath} />;
+  return (
+    <Detail key={detail.reformRequestId} detail={detail} listPath={listPath} />
+  );
 }
 
 interface HeaderProps {
@@ -80,9 +82,17 @@ function Detail({ detail, listPath }: DetailProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
+  const articleRef = useRef<HTMLElement>(null);
+
+  function handleDeleted() {
+    // 기다리는 동안 다른 화면으로 옮겼으면 이동 안 함
+    const left = !articleRef.current;
+    markDeleted(queryClient, detail.reformRequestId);
+    if (!left) navigate(listPath, { replace: true });
+  }
 
   return (
-    <article className='detail'>
+    <article ref={articleRef} className='detail'>
       <DetailHeader {...detail} />
 
       <dl className='detail-info'>
@@ -128,10 +138,7 @@ function Detail({ detail, listPath }: DetailProps) {
         <DeleteDialog
           requestId={detail.reformRequestId}
           onClose={() => setConfirming(false)}
-          onDeleted={async () => {
-            await markDeleted(queryClient, detail.reformRequestId);
-            navigate(listPath, { replace: true });
-          }}
+          onDeleted={handleDeleted}
         />
       )}
     </article>
