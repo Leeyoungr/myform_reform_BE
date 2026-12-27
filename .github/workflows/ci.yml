@@ -24,7 +24,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npx eslint src --quiet
+      - run: npx eslint --quiet
+      - run: npx tsc -p tsconfig.scripts.json # scripts·bench·eval 타입 검사
 
   web:
     name: 화면 테스트
