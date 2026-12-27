@@ -355,7 +355,7 @@ function main() {
     const x = after.M8;
     out.push('## M8 무중단 재색인 (변경 후)', '');
     out.push(`가상 사용자 ${x.config.vus}명이 검색하고 요청서를 ${x.config.writeEveryMs}ms마다 등록하는 동안 재색인했습니다. 재색인 시간은 ${x.config.runs}회의 중앙값, 나머지는 합계입니다.`, '');
-    out.push(`- 검색 ${x.searches}회 (재색인 중 ${x.searchesDuringReindex}회): 오류 ${x.searchErrors}, 빈 결과 ${x.emptyResults}`);
+    out.push(`- 검색 ${x.searches}회 (재색인 앞뒤 5초씩 포함, 재색인 중 ${x.searchesDuringReindex}회는 스크립트가 켜지는 시간 포함): 오류 ${x.searchErrors}, 빈 결과 ${x.emptyResults}`);
     out.push(`- 쓰기 실패 ${x.writeFailures}, 쓰기를 멈춘 뒤 DB·ES 불일치 ${x.lostWrites}건`);
     out.push(`- 회차별: ${x.runs.map((r: any) => `${r.docs}건 ${r.reindexSec}초, 검색 p95 ${r.before.p95}ms → 재색인 중 ${r.during.p95}ms`).join(' · ')}`, '');
   }
