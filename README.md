@@ -25,13 +25,13 @@
 
 ### 측정 조건
 
-- Apple M2 8코어, 메모리 8GB인 Mac 한 대에서 API 서버와 Docker(PostgreSQL·Redis·ES)를 함께 실행. macOS 27.2.1, Node.js 24.23.0
+- Apple M2 8코어, 메모리 8GB인 Mac 한 대에서 API 서버와 Docker(PostgreSQL·Redis·ES)를 함께 실행. macOS 27.2.1, Node.js 24.23.0, Docker 메모리 한도 5.9GB
 - 시드 데이터: 상품 300, 요청서 300, 제안서 200건. 난수 시드를 고정해 항상 같은 데이터
 - ES 8.19.25 단일 노드, 힙 512MB
 - 검색 품질: 검색어 40개. 검색 결과가 아니라 시드의 속성으로 정답을 정함 ([`eval/README.md`](eval/README.md))
 - 위 표의 동의어 점수: 사전을 확정한 뒤 따로 만든 검색어 48개로 잰 값. 이 검색어와 결과 파일은 저장소에 없음 ([`docs/search-quality.md`](docs/search-quality.md))
 - 응답 시간: 3회 실행한 중앙값. 다른 프로젝트의 PostgreSQL 컨테이너 1개를 켜 둔 상태로 변경 전과 후를 이어서 측정
-- 장애 복구, 큐 등록 실패, 장바구니의 변경 전 값은 2026년 11월에 같은 Mac에서 잰 값 (macOS 27.0.1, Node.js 23.9.0)
+- 장애 복구, 큐 등록 실패, 장바구니의 변경 전 값은 2026년 11월에 같은 Mac에서 잰 값 (macOS 27.0.1, Node.js 23.9.0, Docker 메모리 한도 7.8GB)
 - 2026-12-27 측정은 변경 전과 후 모두 전원 어댑터 없이 배터리로 실행
 
 측정 방법과 명령은 [`bench/README.md`](bench/README.md)에 있습니다.

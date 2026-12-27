@@ -237,7 +237,7 @@ function main() {
     out.push(`| OS | ${byDate(envs, (e) => e.machine.os)} |`);
     out.push(`| Node | ${byDate(envs, (e) => e.versions.node)} |`);
     out.push(`| Docker | ${byDate(envs, (e) => e.docker.version)} |`);
-    out.push(`| Docker 자원 한도 | CPU ${env.docker.cpus} · 메모리 ${env.docker.memoryGB}GB, ES 컨테이너 ${Math.round((env.docker.containerLimits['myform-es'].memoryBytes ?? 0) / 1024 / 1024)}MB |`);
+    out.push(`| Docker 자원 한도 | ${byDate(envs, (e) => `CPU ${e.docker.cpus} · 메모리 ${e.docker.memoryGB}GB, ES 컨테이너 ${Math.round((e.docker.containerLimits['myform-es'].memoryBytes ?? 0) / 1024 / 1024)}MB`)} |`);
     out.push(`| Elasticsearch · PostgreSQL · Redis 버전 | ${byDate(envs, (e) => `${e.versions.elasticsearch} · ${e.versions.postgres} · ${e.versions.redis}`)} |`);
     out.push(`| ES 힙 | ${env.esHeapMaxMB}MB |`);
     out.push(`| 데이터 건수 (상품 / 요청서 / 제안서) | ${env.data.items} / ${env.data.requests} / ${env.data.proposals} (리폼러 ${env.data.reformers}, 사용자 ${env.data.users}) |`);
