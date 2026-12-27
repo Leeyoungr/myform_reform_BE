@@ -11,25 +11,30 @@
 
 | 항목 | 값 |
 | --- | --- |
-| CPU · 메모리 · OS | Apple M2 8코어 · 8GB · macOS 27.2.1 (arm64) |
-| Docker 자원 한도 | Docker 29.8.2, CPU 8 · 메모리 5.9GB, ES 컨테이너 1536MB |
-| Elasticsearch · PostgreSQL · Redis · Node 버전 | 8.19.25 · PostgreSQL 17.12 · 7.4.12 · v24.23.0 |
+| CPU · 메모리 | Apple M2 8코어 · 8GB |
+| OS | macOS 27.0.1 (arm64) (2026-11-14, 2026-11-17 측정) / macOS 27.2.1 (arm64) (2026-12-27 측정) |
+| Node | v23.9.0 (2026-11-14, 2026-11-17 측정) / v24.23.0 (2026-12-27 측정) |
+| Docker | 28.5.2 (2026-11-14, 2026-11-17 측정) / 29.8.2 (2026-12-27 측정) |
+| Docker 자원 한도 | CPU 8 · 메모리 5.9GB, ES 컨테이너 1536MB |
+| Elasticsearch · PostgreSQL · Redis 버전 | 8.19.25 · PostgreSQL 17.12 · 7.4.12 |
 | ES 힙 | 512MB |
 | 데이터 건수 (상품 / 요청서 / 제안서) | 300 / 300 / 200 (리폼러 24, 사용자 60) |
 | 평가셋 검색어 수 | 40 (v2) |
 
 ## 측정 조건
 
-응답 시간(M5·M6)은 다른 부하에 민감합니다. 변경 후 측정도 아래와 같은 조건에서 합니다.
+응답 시간(M5·M6)은 다른 부하에 민감합니다. 그래서 변경 전과 후를 같은 조건에서 잽니다. 나머지 지표는 측정일에 따라 OS와 Node 버전이 다를 수 있어 파일마다 적습니다.
 
 ### 변경 전 · `bench/results/2026-11-14-baseline.json` (2026-11-14 측정 시작 시점)
 
 - 이 조건에서 잰 지표: M3_pause_300s, M3_pause_60s, M3_stop_300s, M3_stop_60s, M4_A, M4_B, M7
+- 실행 환경: macOS 27.0.1 (arm64) · Node v23.9.0 · Docker 28.5.2
 - 측정과 무관한 실행 중 컨테이너: 8개 (load average와 docker ps는 기록하지 않은 측정)
 
 ### 변경 전 · `bench/results/2026-11-17-baseline.json` (2026-11-17 측정 시작 시점)
 
 - 이 조건에서 잰 지표: M3_stop_sparse
+- 실행 환경: macOS 27.0.1 (arm64) · Node v23.9.0 · Docker 28.5.2
 - load average (1분 / 5분 / 15분): 7.01 / 4.75 / 4.09
 - 여유 메모리: 1324MB (전체 8GB)
 - 측정과 무관한 실행 중 컨테이너: 0개
@@ -45,6 +50,7 @@ myform-redis      redis:7.4-alpine                           Up About a minute (
 ### 변경 전 · `bench/results/2026-12-27-baseline.json` (2026-12-27 측정 시작 시점)
 
 - 이 조건에서 잰 지표: M1, M1_LIKE, M2, M5, M6, M9
+- 실행 환경: macOS 27.2.1 (arm64) · Node v24.23.0 · Docker 29.8.2
 - load average (1분 / 5분 / 15분): 3.37 / 6.65 / 5.61
 - 여유 메모리: 1958MB (전체 8GB)
 - 측정과 무관한 실행 중 컨테이너: 1개 (innerlog-db)
@@ -61,6 +67,7 @@ innerlog-db        postgres:16-alpine                         Up 4 days (healthy
 ### 변경 후 · `bench/results/2026-12-27-final.json` (2026-12-27 측정 시작 시점)
 
 - 이 조건에서 잰 지표: M1, M1_LIKE, M2, M3_pause_300s, M3_pause_60s, M3_stop_300s, M3_stop_60s, M3_stop_sparse, M4_A, M4_B, M5, M6, M7, M8, M9
+- 실행 환경: macOS 27.2.1 (arm64) · Node v24.23.0 · Docker 29.8.2
 - load average (1분 / 5분 / 15분): 2.31 / 5.17 / 5.56
 - 여유 메모리: 1990MB (전체 8GB)
 - 측정과 무관한 실행 중 컨테이너: 1개 (innerlog-db)

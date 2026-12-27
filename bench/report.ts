@@ -172,6 +172,21 @@ const ROWS: Row[] = [
   { metric: 'M9', item: '힙 최대 사용률 / 브레이커 작동', value: (r) => (r?.M9 ? `${r.M9.heapUsedPercentMax}% / ${r.M9.breakersTripped}회` : ''), keys: () => ['M9'] }
 ];
 
+/** 표에 값을 쓴 파일들의 환경 */
+const usedEnvs = (r: R): any[] =>
+  (r?.envs ?? []).filter(({ file }: any) => Object.keys(r!).some((k) => /^M\d/.test(k) && r![k]?.sourceFile === file)).map(({ env }: any) => env);
+
+/** 환경 값, 다르면 측정일별 표시 */
+function byDate(envs: any[], get: (env: any) => string) {
+  const found = new Map<string, Set<string>>();
+  for (const env of envs) {
+    const v = get(env);
+    found.set(v, (found.get(v) ?? new Set()).add(kstDate(env.measuredAt)));
+  }
+  if (found.size <= 1) return [...found.keys()].join('');
+  return [...found].map(([v, d]) => `${v} (${[...d].join(', ')} 측정)`).join(' / ');
+}
+
 function conditions(title: string, r: R, out: string[]) {
   for (const { file, env } of r?.envs ?? []) {
     // 이 파일에서 온 지표 (지표별로 가장 나중 파일의 값을 쓰므로, 다른 파일에 덮인 지표는 빠짐)
@@ -185,6 +200,7 @@ function conditions(title: string, r: R, out: string[]) {
 
 function envConditions(title: string, env: any, metrics: string[], out: string[]) {
   out.push(`### ${title}`, '', `- 이 조건에서 잰 지표: ${metrics.join(', ')}`);
+  out.push(`- 실행 환경: ${env.machine.os} · Node ${env.versions.node} · Docker ${env.docker.version}`);
   if (env.conditions) {
     const c = env.conditions;
     out.push(`- load average (1분 / 5분 / 15분): ${c.loadAverage.join(' / ')}`);
@@ -214,18 +230,22 @@ function main() {
 
   // 측정 환경
   const env = before.env;
+  const envs = [...usedEnvs(before), ...usedEnvs(after)];
   if (env) {
     out.push('## 측정 환경', '', '| 항목 | 값 |', '| --- | --- |');
-    out.push(`| CPU · 메모리 · OS | ${env.machine.cpu} ${env.machine.cores}코어 · ${env.machine.memoryGB}GB · ${env.machine.os} |`);
-    out.push(`| Docker 자원 한도 | Docker ${env.docker.version}, CPU ${env.docker.cpus} · 메모리 ${env.docker.memoryGB}GB, ES 컨테이너 ${Math.round((env.docker.containerLimits['myform-es'].memoryBytes ?? 0) / 1024 / 1024)}MB |`);
-    out.push(`| Elasticsearch · PostgreSQL · Redis · Node 버전 | ${env.versions.elasticsearch} · ${env.versions.postgres} · ${env.versions.redis} · ${env.versions.node} |`);
+    out.push(`| CPU · 메모리 | ${env.machine.cpu} ${env.machine.cores}코어 · ${env.machine.memoryGB}GB |`);
+    out.push(`| OS | ${byDate(envs, (e) => e.machine.os)} |`);
+    out.push(`| Node | ${byDate(envs, (e) => e.versions.node)} |`);
+    out.push(`| Docker | ${byDate(envs, (e) => e.docker.version)} |`);
+    out.push(`| Docker 자원 한도 | CPU ${env.docker.cpus} · 메모리 ${env.docker.memoryGB}GB, ES 컨테이너 ${Math.round((env.docker.containerLimits['myform-es'].memoryBytes ?? 0) / 1024 / 1024)}MB |`);
+    out.push(`| Elasticsearch · PostgreSQL · Redis 버전 | ${byDate(envs, (e) => `${e.versions.elasticsearch} · ${e.versions.postgres} · ${e.versions.redis}`)} |`);
     out.push(`| ES 힙 | ${env.esHeapMaxMB}MB |`);
     out.push(`| 데이터 건수 (상품 / 요청서 / 제안서) | ${env.data.items} / ${env.data.requests} / ${env.data.proposals} (리폼러 ${env.data.reformers}, 사용자 ${env.data.users}) |`);
     out.push(`| 평가셋 검색어 수 | ${env.evalQueries}${before.M1?.evalVersion ? ` (v${before.M1.evalVersion})` : ''} |`, '');
   }
 
   out.push('## 측정 조건', '');
-  out.push('응답 시간(M5·M6)은 다른 부하에 민감합니다. 변경 후 측정도 아래와 같은 조건에서 합니다.', '');
+  out.push('응답 시간(M5·M6)은 다른 부하에 민감합니다. 그래서 변경 전과 후를 같은 조건에서 잽니다. 나머지 지표는 측정일에 따라 OS와 Node 버전이 다를 수 있어 파일마다 적습니다.', '');
   conditions('변경 전', before, out);
   if (after) conditions('변경 후', after, out);
 
