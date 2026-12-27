@@ -52,6 +52,7 @@ import { errorHandler } from '../../src/middleware/error';
 import { handleDbError } from '../../src/utils/dbErrorHandler';
 import { ReformError } from '../../src/routes/reform/reform.error';
 import { MarketError } from '../../src/routes/market/market.error';
+import { ReformController } from '../../src/routes/reform/reform.controller';
 import { ReformService } from '../../src/routes/reform/reform.service';
 import { ReformerService } from '../../src/routes/reformer/reformer.service';
 import { SearchService } from '../../src/routes/search/search.service';
@@ -141,6 +142,47 @@ describe('요청서 삭제·상세의 상태 코드', () => {
     await expect(modify(ID)).rejects.toMatchObject({ status: 404 });
     await expect(modify('abc')).rejects.toMatchObject({ status: 400 });
     expect(repository.updateProposal).not.toHaveBeenCalled();
+  });
+});
+
+describe('역할이 다르면 403, 서비스 호출 안 함', () => {
+  const controller = new ReformController();
+  const as = (role: string) => ({ user: { id: 'u1', role } }) as any;
+  const body = {} as any;
+
+  test.each<[string, keyof ReformService, string, string, Function]>([
+    [
+      '요청서 등록',
+      'addRequest',
+      'user',
+      'reformer',
+      (req: any) => controller.addRequest(body, req)
+    ],
+    [
+      '요청서 수정',
+      'modifyRequest',
+      'user',
+      'reformer',
+      (req: any) => controller.modifyRequest(ID, body, req)
+    ],
+    [
+      '제안서 수정',
+      'modifyProposal',
+      'reformer',
+      'user',
+      (req: any) => controller.modifyProposal(ID, body, req)
+    ]
+  ])('%s', async (_name, method, allowed, denied, run) => {
+    const service = jest
+      .spyOn(ReformService.prototype, method as 'addRequest')
+      .mockResolvedValue(ID);
+    try {
+      await expect(run(as(denied))).rejects.toMatchObject({ status: 403 });
+      expect(service).not.toHaveBeenCalled();
+      await expect(run(as(allowed))).resolves.toMatchObject({ success: ID });
+    } finally {
+      service.mockRestore();
+    }
   });
 });
 
