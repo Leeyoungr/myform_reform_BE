@@ -1,0 +1,3646 @@
+{
+  "measuredOn": "2026-12-27",
+  "commit": "ac914d0",
+  "seedFingerprint": "f32981909fbf0f71",
+  "overall": {
+    "queries": 48,
+    "recall10": 0.625,
+    "ndcg10": 0.647,
+    "mrr10": 0.815,
+    "precision10": 0.394
+  },
+  "byCategory": {
+    "복합어·띄어쓰기": {
+      "queries": 10,
+      "recall10": 0.727,
+      "ndcg10": 0.758,
+      "mrr10": 1,
+      "precision10": 0.55
+    },
+    "동의어·은어": {
+      "queries": 13,
+      "recall10": 0.327,
+      "ndcg10": 0.356,
+      "mrr10": 0.614,
+      "precision10": 0.185
+    },
+    "데이터에 없는 표기": {
+      "queries": 5,
+      "recall10": 0.433,
+      "ndcg10": 0.461,
+      "mrr10": 0.629,
+      "precision10": 0.36
+    },
+    "섞이면 안 되는 말": {
+      "queries": 8,
+      "recall10": 0.95,
+      "ndcg10": 0.966,
+      "mrr10": 1,
+      "precision10": 0.625
+    },
+    "조사·어미": {
+      "queries": 4,
+      "recall10": 0.725,
+      "ndcg10": 0.752,
+      "mrr10": 1,
+      "precision10": 0.25
+    },
+    "고유명사": {
+      "queries": 4,
+      "recall10": 1,
+      "ndcg10": 1,
+      "mrr10": 1,
+      "precision10": 0.55
+    },
+    "오타": {
+      "queries": 4,
+      "recall10": 0.45,
+      "ndcg10": 0.458,
+      "mrr10": 0.5,
+      "precision10": 0.25
+    }
+  },
+  "queries": [
+    {
+      "id": "h01",
+      "query": "전북현대",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 9,
+      "literalAnswers": 9,
+      "variantAnswers": 0,
+      "total": 17,
+      "hits": 9,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.9,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "da72da46-2365-49d7-8ea5-8842555fcceb",
+          "title": "전북 현대 져지 판매 (기장수선 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "2aeb1b6c-8290-4299-8be5-c30b30a6971f",
+          "title": "전북 현대 어센틱 판매 (쿠션 커버 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "46e1ded9-5c3f-4c2a-8c44-0cdafa9eda44",
+          "title": "전북 현대 바람막이 판매 (기장 줄임 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "c49e4e3f-ddd0-4150-a390-ac676f14c8a6",
+          "title": "전북 현대모터스 츄리닝 마킹 작업 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "fc2fd669-974a-48f6-b07e-25d5ef467e80",
+          "title": "전북 현대 응원 머플러 쿠션 커버 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "538b7b43-ddb5-4f5d-abe7-39e70cca0ac0",
+          "title": "전북 현대모터스 트레이닝복 판매 (패치 부착 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "47991071-1c80-4d3e-9b3b-2a0f02c83509",
+          "title": "[전북] 유니폼에코백",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "19dbb2b9-e93d-47f3-a63e-4839b3c4c9b9",
+          "title": "[전북] 크롭바람막이",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "caf20bce-2ebb-4978-b6a3-d1ec915ec218",
+          "title": "전북 어센틱 판매 (와펜 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "ff930b56-ccf8-428a-b88f-bb82ab88b284",
+          "title": "울산 현대 저지 판매 (핏 수선 완료)",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h02",
+      "query": "삼성라이온즈",
+      "type": "REQUEST",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 9,
+      "literalAnswers": 9,
+      "variantAnswers": 0,
+      "total": 21,
+      "hits": 8,
+      "recall": 0.889,
+      "literalRecall": 0.889,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.8,
+      "ndcg": 0.916,
+      "zero": false,
+      "top10": [
+        {
+          "id": "380c8c4c-f360-4d47-88f7-45cc7c687776",
+          "title": "삼성 라이온즈 오센틱 마킹 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "9ad1b5f4-966c-48bc-83b4-e42a6191a565",
+          "title": "삼성 라이온즈 레플리카마킹 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "88d47e20-ddfc-4924-9e00-d832f4c1d091",
+          "title": "삼성 라이온즈 볼캡 사이즈 수선 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "8ab16ab8-408b-4714-84e5-0d1a89eeb7c9",
+          "title": "라이온즈 크롭오센틱 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "3b8efd19-a887-49ed-84f9-c5d50b3c7c1c",
+          "title": "라이온즈 윈드브레이커 원피스 리폼 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "e4dea296-46e6-48e5-a8ec-170329e3a997",
+          "title": "수원 삼성 레플원피스 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "3773e652-ba85-4c68-a859-7db4a073aa13",
+          "title": "삼성 바람막이 슬림핏 수선 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "e36acbac-b211-4552-99d4-43f18ce05d5b",
+          "title": "모자 패치 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "848488b7-1bd7-4f16-a577-825927f16ad8",
+          "title": "볼캡 패치 부착 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "90721366-488b-434d-af76-7c68de82399f",
+          "title": "수원 삼성 응원 머플러 와펜 부탁드려요",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "query": "롯데자이언츠 유니폼",
+      "type": "REQUEST",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 8,
+      "literalAnswers": 3,
+      "variantAnswers": 5,
+      "total": 71,
+      "hits": 5,
+      "recall": 0.625,
+      "literalRecall": 1,
+      "variantRecall": 0.4,
+      "mrr": 1,
+      "precision": 0.5,
+      "ndcg": 0.62,
+      "zero": false,
+      "top10": [
+        {
+          "id": "fbb2304e-b035-4612-9eb8-95410910eec0",
+          "title": "롯데 자이언츠 레플리카 유니폼 쿠션커버 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "1da3f563-3fdc-44e7-aadc-936bf658ef11",
+          "title": "롯데 자이언츠 트레이닝자켓쿠션 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "8cf395e1-e054-4c6f-a30d-4c27a84dc726",
+          "title": "롯데 자이언츠 어센틱 유니폼 크롭 리폼 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "db0c498d-6f9f-4e03-a3f1-85c834f85c8b",
+          "title": "롯데 자이언츠 트레이닝복 민소매 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "b48856e6-5c81-40bb-b70c-96b4002e724b",
+          "title": "롯데 자이언츠 볼캡 줄임 수선 부탁드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4a95a2b7-4e4c-4385-a00f-baa69935d67f",
+          "title": "롯데 자이언츠 바람막이 오버핏 줄이기 부탁드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9400d666-6840-4924-ad2b-6ee529b6a055",
+          "title": "롯데 유니폼을 한 치수 줄이고 싶어요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "207140a8-69fb-4960-80d9-1ebe28ff5c93",
+          "title": "자이언츠 레플리카 기장수선 요청",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "6e11115b-e44d-4f0c-9be9-002c26b80ea4",
+          "title": "자이언츠 저지 등번호 마킹 요청",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "ddcdfa70-bfed-47d3-b00b-908267b9c7e5",
+          "title": "자이언츠 야구모자 사이즈수선 부탁드려요",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "query": "두산베어스 볼캡",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 2,
+      "variantAnswers": 3,
+      "total": 19,
+      "hits": 4,
+      "recall": 0.8,
+      "literalRecall": 1,
+      "variantRecall": 0.667,
+      "mrr": 1,
+      "precision": 0.4,
+      "ndcg": 0.787,
+      "zero": false,
+      "top10": [
+        {
+          "id": "e6bc375e-321c-46fb-98e8-82c504089964",
+          "title": "두산 베어스 볼캡 와펜 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "347186eb-b132-4c3a-a8fa-51cd37dbac38",
+          "title": "두산 베어스 볼캡 판매 (와펜 부착 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "22320dfc-2c6d-4603-a0c8-aa7fe2d5c6f7",
+          "title": "두산 베어스 어센틱 패치 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "7be41fb9-693c-454b-958f-95f65231104a",
+          "title": "두산 베어스 윈드브레이커 와펜 부착 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "cfef4f13-9d5e-4342-9cdf-89849e692cf4",
+          "title": "삼성 라이온즈 볼캡 줄임 수선 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "0e2cad26-a265-4d92-b9be-2bb327785029",
+          "title": "두산 베어스 야구모자 판매 (와펜 완료)",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "365b528c-43b7-46e8-bd07-8c1fabb20392",
+          "title": "두산 베어스 모자 판매 (사이즈수선 완료)",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "fdcf5172-abb3-457f-b70f-bf24f3bc43eb",
+          "title": "두산 베어스 어센틱유니폼나시 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "995a1191-97e0-45eb-b748-29259a270b7a",
+          "title": "두산 베어스 어센틱 유니폼 판매 (마킹 작업 완료)",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "17e69296-c2a6-449c-953a-6945281dd87a",
+          "title": "[두산] 유니폼 와펜",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "query": "NC다이노스 유니폼",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 8,
+      "literalAnswers": 3,
+      "variantAnswers": 5,
+      "total": 64,
+      "hits": 7,
+      "recall": 0.875,
+      "literalRecall": 1,
+      "variantRecall": 0.8,
+      "mrr": 1,
+      "precision": 0.7,
+      "ndcg": 0.79,
+      "zero": false,
+      "top10": [
+        {
+          "id": "66900af3-c9eb-4804-aa95-69e2bf46b451",
+          "title": "NC 다이노스 레플리카 유니폼 판매 (핏 수선 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "14ca44f3-6a17-4eba-bfd9-193ddcb60718",
+          "title": "NC 다이노스 볼캡 판매 (사이즈수선 완료)",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4c44f912-621d-4b80-9021-82d962464642",
+          "title": "NC 다이노스 트레이닝 자켓 민소매 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "b775c30c-b2c0-432b-9f9c-b766619987c8",
+          "title": "NC 다이노스 져지쿠션 판매",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "b8f27417-68cc-404b-93cc-3f701f3d6066",
+          "title": "NC 박건우 마킹 레플리카 유니폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "7c14191c-c07e-44d1-972f-f282522ab468",
+          "title": "[NC] 어센틱 유니폼 와펜 부착",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "67961b3e-b158-4cad-be48-8a470b9e5c68",
+          "title": "다이노스 레플 에코백 판매",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "b7b5b916-9063-46c4-bbac-93ab3a8e1a16",
+          "title": "NC 오센틱 판매 (줄임 수선 완료)",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "d0b9c90a-6cba-4f51-ba14-972039517464",
+          "title": "[NC] 크롭어센틱",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "f0b1125b-fc48-4526-ace2-39bb55cf693e",
+          "title": "[NC] 모자 사이즈수선",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "query": "바람막이크롭",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 6,
+      "literalAnswers": 3,
+      "variantAnswers": 3,
+      "total": 53,
+      "hits": 3,
+      "recall": 0.5,
+      "literalRecall": 1,
+      "variantRecall": 0,
+      "mrr": 1,
+      "precision": 0.3,
+      "ndcg": 0.645,
+      "zero": false,
+      "top10": [
+        {
+          "id": "19dbb2b9-e93d-47f3-a63e-4839b3c4c9b9",
+          "title": "[전북] 크롭바람막이",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "54ef04ba-40a5-44c9-97ee-92ef3626c156",
+          "title": "[맨유] 바람막이 크롭 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "9e6319f5-a355-4aba-a03f-c9a4dee40ed3",
+          "title": "히어로즈 바람막이 크롭 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "02208562-1be6-479e-857d-b37414b7b9ea",
+          "title": "[울산] 바람막이마킹",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e71a96ba-dd1e-4778-bf5b-516520822f0c",
+          "title": "[포항] 바람막이나시",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "df199f4d-d505-49b9-92d9-dc2fafe6a4fb",
+          "title": "KIA 양현종 마킹 바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4a9d0094-af20-4008-9d46-28cbed1df43d",
+          "title": "[울산] 바람막이 핏 수선",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9efbc6a2-0a7d-4323-85b2-2f1e7c81d56d",
+          "title": "아스널 사카 마킹 바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "71af8dc2-e53f-4daf-a55e-5fec4b141bb7",
+          "title": "레알 바람막이 나시 리폼 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "75b90575-c5a6-4781-b8c1-42b2dffd41b8",
+          "title": "두산 바람막이 핏 수선 판매",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "query": "트레이닝자켓 마킹",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 7,
+      "literalAnswers": 1,
+      "variantAnswers": 6,
+      "total": 99,
+      "hits": 1,
+      "recall": 0.143,
+      "literalRecall": 1,
+      "variantRecall": 0,
+      "mrr": 1,
+      "precision": 0.1,
+      "ndcg": 0.275,
+      "zero": false,
+      "top10": [
+        {
+          "id": "46860a05-d280-4c59-bbf8-ec0b741fe26c",
+          "title": "[레알] 트레이닝 자켓 마킹 작업",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "7d5451c1-7673-4387-b144-0feabc7e29fe",
+          "title": "[한화] 트레이닝자켓원피스",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "a8a60c80-8006-419a-8f40-e4a20d00d228",
+          "title": "[서울] 크롭트레이닝자켓",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "5ff0b7ce-f831-4bfe-ab1b-dd24c96c4ac5",
+          "title": "[맨시티] 트레이닝자켓원피스",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "3376fd4a-4b8e-4d90-a43b-37ecda77be07",
+          "title": "[수원] 트레이닝 자켓 기장 줄임",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "86088298-5e68-4e1c-81e0-be874f96e3eb",
+          "title": "아스널 트레이닝 자켓 기장 수선 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f959abcb-5e66-45a7-b611-1995ecdfba4a",
+          "title": "토트넘 트레이닝 자켓 쿠션 커버 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "6b13bb04-ad8b-498d-8e13-1b5a232ab986",
+          "title": "LFC 트레이닝 자켓 판매 (사이즈 수선 완료)",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4c44f912-621d-4b80-9021-82d962464642",
+          "title": "NC 다이노스 트레이닝 자켓 민소매 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "8d9b4fee-108e-4a7f-9055-ca606977c80d",
+          "title": "바르사 트레이닝 자켓 사이즈 수선 리폼",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "query": "어센틱원피스",
+      "type": "ITEM",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 7,
+      "literalAnswers": 5,
+      "variantAnswers": 2,
+      "total": 62,
+      "hits": 5,
+      "recall": 0.714,
+      "literalRecall": 1,
+      "variantRecall": 0,
+      "mrr": 1,
+      "precision": 0.5,
+      "ndcg": 0.81,
+      "zero": false,
+      "top10": [
+        {
+          "id": "2040811a-c537-4f0f-9757-3dd8e6f88594",
+          "title": "울산 어센틱 판매 (원피스 리폼 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "3de3df0e-297e-45ad-89e6-cbe533083adc",
+          "title": "FC서울 어센틱 유니폼 판매 (원피스 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "04f08c3d-25ce-44d4-8be8-e99e8f7ec766",
+          "title": "맨체스터유나이티드 어센틱 유니폼 원피스 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "d99e7e71-64ee-4a52-9d9c-bd3aa8c74715",
+          "title": "맨체스터 유나이티드 어센틱 유니폼 판매 (원피스 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "6bb518c6-fa3d-4fbc-a582-d4269a38fcde",
+          "title": "맨체스터 유나이티드 어센틱 유니폼 원피스 리폼 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "ff3ab713-0e49-465d-bb89-4d4b58dd3716",
+          "title": "[수원] 크롭어센틱",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "d0b9c90a-6cba-4f51-ba14-972039517464",
+          "title": "[NC] 크롭어센틱",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f8ceee59-2751-45a2-84ed-a38bcf91cb57",
+          "title": "[LG] 어센틱유니폼마킹",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "57117416-4e43-4f2d-9ec1-fa647cee2972",
+          "title": "아스널 사카 마킹 어센틱",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "2c60342f-a59f-4bdb-aaef-4747e2f4de41",
+          "title": "[SSG] 어센틱 패치 부착",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "query": "바람막이 기장수선",
+      "type": "REQUEST",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 6,
+      "literalAnswers": 3,
+      "variantAnswers": 3,
+      "total": 96,
+      "hits": 5,
+      "recall": 0.833,
+      "literalRecall": 1,
+      "variantRecall": 0.667,
+      "mrr": 1,
+      "precision": 0.5,
+      "ndcg": 0.876,
+      "zero": false,
+      "top10": [
+        {
+          "id": "9ddf6af9-4c4f-480f-b1d1-ec2e29eeccaf",
+          "title": "아스널 바람막이 기장수선 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "8a16ce7d-fd2c-4dda-9b17-5b677eb536ff",
+          "title": "KT 위즈 바람막이 기장 수선 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "a4365939-0592-4591-84a9-4fd49840ef38",
+          "title": "레알 마드리드 바람막이 기장 수선 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "1d3fee2b-40fc-4e79-874e-64c2516fee34",
+          "title": "롯데 바람막이를 짧은 기장으로 줄이고 싶어요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "3773e652-ba85-4c68-a859-7db4a073aa13",
+          "title": "삼성 바람막이 슬림핏 수선 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f3387566-a076-4375-a8fb-4bf7b81ff880",
+          "title": "수원 삼성 바람막이 줄임 수선 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "1121854a-c41b-4f46-bca1-7a3f508965e7",
+          "title": "바람막이 기장 줄임 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "7f8ec664-66d3-4968-a854-217b374fc1b1",
+          "title": "리버풀 바람막이원피스 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "962656a5-c3d4-4fdd-8bae-f0ad29ef5ddd",
+          "title": "SSG 바람막이를 크롭으로 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "390cf2ca-4385-4312-be7a-9819f23a6f93",
+          "title": "아스널 바람막이 슬리브리스 부탁드려요",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h10",
+      "query": "민소매유니폼",
+      "type": "PROPOSAL",
+      "category": "복합어·띄어쓰기",
+      "holdout": true,
+      "answers": 9,
+      "literalAnswers": 4,
+      "variantAnswers": 5,
+      "total": 49,
+      "hits": 8,
+      "recall": 0.889,
+      "literalRecall": 1,
+      "variantRecall": 0.8,
+      "mrr": 1,
+      "precision": 0.8,
+      "ndcg": 0.859,
+      "zero": false,
+      "top10": [
+        {
+          "id": "1cc47220-10ed-4195-ab8e-8844e4d47c10",
+          "title": "한화 레플리카 유니폼 민소매 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "81930170-6543-4297-8df7-c7acd048fdd6",
+          "title": "레플리카 민소매 작업 제안",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "be09f90f-9155-4e03-b2a9-b598e3d56761",
+          "title": "NC 윈드브레이커 민소매 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "6e246b5b-aee7-45ff-80ed-c145caede1f1",
+          "title": "SSG 레플 민소매 맞춤 제작",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "bd6c0944-f29f-42f4-aaa4-ca89a5950a2c",
+          "title": "KBO 바람막이 민소매 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f2165821-451e-4825-83d0-8769c30ef368",
+          "title": "야구 레플 민소매 전문 리폼",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "53ba5cbb-0d43-476b-9bae-1e518ce24347",
+          "title": "EPL 유니폼 슬리브리스 전문 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "1a502028-6343-4771-a144-799d78eaeab3",
+          "title": "SSG 레플리카 유니폼 슬리브리스 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "14e89671-77e0-4b9e-9335-6dd97a57e567",
+          "title": "레플리카유니폼나시 작업 제안",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "53d25c59-55d2-4ff2-a86e-88e03b307c23",
+          "title": "EPL 레플리카 나시 리폼 전문 리폼",
+          "relevant": true,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h11",
+      "query": "엘지 저지",
+      "type": "PROPOSAL",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 0,
+      "variantAnswers": 5,
+      "total": 3,
+      "hits": 2,
+      "recall": 0.4,
+      "literalRecall": null,
+      "variantRecall": 0.4,
+      "mrr": 1,
+      "precision": 0.2,
+      "ndcg": 0.509,
+      "zero": false,
+      "top10": [
+        {
+          "id": "ce5c3ae4-3ffd-4a9b-8fd0-8c4a81e68b87",
+          "title": "엘지 유니폼 패치 맞춤 제작",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "70a88de1-a40a-4f4c-affb-2fbad18dd2c2",
+          "title": "저지쿠션 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "17f51958-6f6c-407b-8cff-35ffeb33034f",
+          "title": "KBO 저지 마킹 작업 전문 리폼",
+          "relevant": true,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h12",
+      "query": "기아 유니폼",
+      "type": "REQUEST",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 7,
+      "literalAnswers": 0,
+      "variantAnswers": 7,
+      "total": 55,
+      "hits": 1,
+      "recall": 0.143,
+      "literalRecall": null,
+      "variantRecall": 0.143,
+      "mrr": 0.143,
+      "precision": 0.1,
+      "ndcg": 0.092,
+      "zero": false,
+      "top10": [
+        {
+          "id": "83bdcf97-a9c8-4ace-bf0c-3e4354ab85ba",
+          "title": "맨시티 유니폼 패치 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "c9233843-7962-45ca-af6c-652c2bc2b028",
+          "title": "뮌헨 유니폼원피스 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "ea2d3f9d-8119-4552-b982-82ddda72b97d",
+          "title": "키움 유니폼을 크롭으로 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9d5c87f3-fe7f-46a4-9819-64e0b6a977b0",
+          "title": "FC서울 유니폼 슬리브리스 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "7fb29d96-0c93-4fd4-b25d-10dd5d48d5f4",
+          "title": "아스널 유니폼을 원피스로 만들고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "3bf69729-269f-4aa1-a7f1-104f5fb71ca5",
+          "title": "LG 유니폼을 원피스로 만들고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "eb437fe2-d1ee-4c47-8bcd-5adf53a010ef",
+          "title": "KIA 유니폼 크롭 기장 부탁드려요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "91720b4b-4189-4128-a3db-c69872819136",
+          "title": "키움 유니폼을 짧은 기장으로 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9400d666-6840-4924-ad2b-6ee529b6a055",
+          "title": "롯데 유니폼을 한 치수 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "0d787c02-398b-43a5-bf7d-28ac1e7fd7f9",
+          "title": "리버풀 유니폼 가방 리폼 요청",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h13",
+      "query": "엔씨",
+      "type": "REQUEST",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 6,
+      "literalAnswers": 0,
+      "variantAnswers": 6,
+      "total": 0,
+      "hits": 0,
+      "recall": 0,
+      "literalRecall": null,
+      "variantRecall": 0,
+      "mrr": 0,
+      "precision": 0,
+      "ndcg": 0,
+      "zero": true,
+      "top10": []
+    },
+    {
+      "id": "h14",
+      "query": "아스날 머플러",
+      "type": "ITEM",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 1,
+      "variantAnswers": 4,
+      "total": 22,
+      "hits": 2,
+      "recall": 0.4,
+      "literalRecall": 1,
+      "variantRecall": 0.25,
+      "mrr": 1,
+      "precision": 0.2,
+      "ndcg": 0.437,
+      "zero": false,
+      "top10": [
+        {
+          "id": "68c610c7-33b9-42cd-89e4-14b79d412222",
+          "title": "아스널 머플러 쿠션 커버 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "8889f921-1ad9-445e-92c3-9116cb57ce7e",
+          "title": "[아스널] 윈드브레이커 오버핏 줄이기",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "86088298-5e68-4e1c-81e0-be874f96e3eb",
+          "title": "아스널 트레이닝 자켓 기장 수선 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9efbc6a2-0a7d-4323-85b2-2f1e7c81d56d",
+          "title": "아스널 사카 마킹 바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "ac7da97e-a16d-4e50-95ad-66c7194c3690",
+          "title": "[서울] 머플러 패치 부착",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "7cbea943-dcc1-4152-bcdc-74d173a32b7e",
+          "title": "[토트넘] 머플러 쿠션 커버",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "046445bd-44e1-4e5b-853f-53bffaada568",
+          "title": "[맨유] 머플러 쿠션커버",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "27bd661a-a883-402b-b046-d8e2756964db",
+          "title": "[토트넘] 응원 머플러 에코백",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "17765f69-c778-40f2-adab-25707c97148f",
+          "title": "PSG 머플러에코백 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "0ef3bd60-571b-493d-9a38-43d2eac5bfa0",
+          "title": "아스널 응원 머플러 와펜 판매",
+          "relevant": true,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h15",
+      "query": "PSG",
+      "type": "REQUEST",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 10,
+      "literalAnswers": 2,
+      "variantAnswers": 8,
+      "total": 12,
+      "hits": 2,
+      "recall": 0.2,
+      "literalRecall": 1,
+      "variantRecall": 0,
+      "mrr": 1,
+      "precision": 0.2,
+      "ndcg": 0.359,
+      "zero": false,
+      "top10": [
+        {
+          "id": "e6c27dad-c76a-4253-aa6c-ddf9887c0e5c",
+          "title": "PSG 윈드브레이커를 원피스로 만들고 싶어요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "316e3003-b9f7-4bc2-b007-69dcccc0a545",
+          "title": "PSG 레플리카 유니폼을 슬림핏으로 줄이고 싶어요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "962656a5-c3d4-4fdd-8bae-f0ad29ef5ddd",
+          "title": "SSG 바람막이를 크롭으로 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "be1f96c1-495f-4bd9-a3a0-d283a72d7b80",
+          "title": "SSG 레플리카 기장수선 부탁드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "dedecb7c-75f0-4c6c-9f6d-16843696aea3",
+          "title": "SSG 레플리카 유니폼을 마킹하고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "494a1b07-53c0-48aa-8530-1dafecd83a1d",
+          "title": "SSG 볼캡을 와펜으로 꾸미고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "dddfee01-61ad-439d-be74-4ce89616b417",
+          "title": "SSG 랜더스 레플리카 유니폼 슬리브리스 부탁드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f6156bf5-da87-4ed6-a229-5a6bd83a60d1",
+          "title": "SSG 야구모자를 한 치수 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "3833c77b-e132-4002-97cc-f86c33064d23",
+          "title": "유니폼 쿠션커버 해주실 리폼러 구해요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "253a4426-34ce-4e3c-ac68-56aa53b9583a",
+          "title": "야구모자 사이즈수선 해주실 리폼러 구해요",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h16",
+      "query": "맨유 바람막이",
+      "type": "ITEM",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 1,
+      "variantAnswers": 4,
+      "total": 23,
+      "hits": 1,
+      "recall": 0.2,
+      "literalRecall": 1,
+      "variantRecall": 0,
+      "mrr": 1,
+      "precision": 0.1,
+      "ndcg": 0.339,
+      "zero": false,
+      "top10": [
+        {
+          "id": "54ef04ba-40a5-44c9-97ee-92ef3626c156",
+          "title": "[맨유] 바람막이 크롭 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "19dbb2b9-e93d-47f3-a63e-4839b3c4c9b9",
+          "title": "[전북] 크롭바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "02208562-1be6-479e-857d-b37414b7b9ea",
+          "title": "[울산] 바람막이마킹",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e71a96ba-dd1e-4778-bf5b-516520822f0c",
+          "title": "[포항] 바람막이나시",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "df199f4d-d505-49b9-92d9-dc2fafe6a4fb",
+          "title": "KIA 양현종 마킹 바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4a9d0094-af20-4008-9d46-28cbed1df43d",
+          "title": "[울산] 바람막이 핏 수선",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9efbc6a2-0a7d-4323-85b2-2f1e7c81d56d",
+          "title": "아스널 사카 마킹 바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "71af8dc2-e53f-4daf-a55e-5fec4b141bb7",
+          "title": "레알 바람막이 나시 리폼 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "75b90575-c5a6-4781-b8c1-42b2dffd41b8",
+          "title": "두산 바람막이 핏 수선 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9e6319f5-a355-4aba-a03f-c9a4dee40ed3",
+          "title": "히어로즈 바람막이 크롭 리폼",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h17",
+      "query": "LFC 윈드브레이커",
+      "type": "ITEM",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 4,
+      "literalAnswers": 0,
+      "variantAnswers": 4,
+      "total": 51,
+      "hits": 0,
+      "recall": 0,
+      "literalRecall": null,
+      "variantRecall": 0,
+      "mrr": 0,
+      "precision": 0,
+      "ndcg": 0,
+      "zero": false,
+      "top10": [
+        {
+          "id": "c6246081-5c0b-4527-9613-b2969633c2ba",
+          "title": "FC 바르셀로나 윈드브레이커 줄임 수선 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e5f086a1-e667-46ff-88ed-c5e97a3ccd2b",
+          "title": "FC 바르셀로나 윈드브레이커 판매 (마킹 완료)",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f22a07df-cd16-4e88-b627-5f51cb6a75fc",
+          "title": "LFC 저지 기장 줄임 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "6b13bb04-ad8b-498d-8e13-1b5a232ab986",
+          "title": "LFC 트레이닝 자켓 판매 (사이즈 수선 완료)",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "344a3806-dbcf-42a2-a25a-0a9d510e7721",
+          "title": "LFC 져지 에코백 제작 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "def9484b-ae9b-400c-ae63-0bb52aec1f60",
+          "title": "[서울] 윈드브레이커마킹",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e045f19f-31f0-463d-a907-fd4ca3408ed3",
+          "title": "[SSG] 윈드브레이커쿠션",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "c87c853c-3fc8-4c62-92f8-5d7b65351ce1",
+          "title": "[포항] 윈드브레이커 줄임 수선",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "7c8a60be-6dec-42e3-b6b3-fbee34239f46",
+          "title": "[바르샤] 윈드브레이커 에코백",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "5f3f1007-546e-4ede-85b4-28cb0b6883ad",
+          "title": "기아 윈드브레이커 슬리브리스 판매",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h18",
+      "query": "울산 현대",
+      "type": "REQUEST",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 6,
+      "literalAnswers": 0,
+      "variantAnswers": 6,
+      "total": 13,
+      "hits": 5,
+      "recall": 0.833,
+      "literalRecall": null,
+      "variantRecall": 0.833,
+      "mrr": 0.5,
+      "precision": 0.5,
+      "ndcg": 0.647,
+      "zero": false,
+      "top10": [
+        {
+          "id": "93fd2e9d-b747-4d10-822f-972993464d8f",
+          "title": "전북 현대 머플러에코백 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "48595fea-675f-431f-a96e-21afa5e96f4d",
+          "title": "울산 HD 저지 와펜 부탁드려요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "32a3ab27-9354-43c1-a700-5f5559f2ea0f",
+          "title": "전북 현대 유니폼 오버핏 줄이기 부탁드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "d04590e0-ac7c-4d1f-9c89-c3c65d0b65be",
+          "title": "울산 HD 윈드브레이커 슬림핏 수선 요청",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "1f3f7b85-2160-4306-b240-f62d2d802bce",
+          "title": "윈드브레이커 민소매 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "99df57f8-eed6-4565-ae8c-a6d81daa5d44",
+          "title": "저지 패치 부착 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "b48d4fcc-e59c-4efd-b846-a009127d6ce2",
+          "title": "어센틱 쿠션커버 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "84f48af0-7675-43c8-8c50-f715a5bbe885",
+          "title": "전북 츄리닝을 크롭으로 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "a5c50ab4-5ca2-461c-b24d-b3a7788bd5fd",
+          "title": "머플러 에코백 제작 해주실 리폼러 구해요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "fa93b5fe-e2a2-48a7-bd1b-6a12475842cc",
+          "title": "레플 쿠션커버 해주실 리폼러 구해요",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h19",
+      "query": "져지 가방 리폼",
+      "type": "PROPOSAL",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 4,
+      "literalAnswers": 0,
+      "variantAnswers": 4,
+      "total": 175,
+      "hits": 0,
+      "recall": 0,
+      "literalRecall": null,
+      "variantRecall": 0,
+      "mrr": 0,
+      "precision": 0,
+      "ndcg": 0,
+      "zero": false,
+      "top10": [
+        {
+          "id": "64b6d7f0-2a1d-4f19-90b4-3277caf601bc",
+          "title": "머플러 가방 리폼 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "42f44a48-16b7-43e5-a69e-fec09259d8b7",
+          "title": "셔츠 가방 리폼 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "6888da05-9177-4c3b-a509-ebc10d7ff5e2",
+          "title": "해외축구 응원 머플러 가방 리폼 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "a19f979d-eccf-41ed-b75d-2e17e6191f1d",
+          "title": "수원 머플러 가방 리폼 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "c72334f6-2abe-42e5-a0eb-2d71dd78e5f2",
+          "title": "EPL 져지 핏 수선 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e96e3edb-124f-4c27-bea5-304186b0d1cb",
+          "title": "첼시 트레이닝복 가방 리폼 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "0d5e583d-bf04-4c5a-82cc-774ed9bc896f",
+          "title": "맨시티 바람막이 가방 리폼 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "437a5558-4aba-495a-8512-5bc1019843ec",
+          "title": "져지마킹 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "5415351d-8378-461c-88c5-3e0d52d957e6",
+          "title": "크롭져지 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "84284c18-6337-4196-a2e6-48124ff6643f",
+          "title": "져지 핏 수선 작업 제안",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h20",
+      "query": "트레이닝복 슬림핏",
+      "type": "REQUEST",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 1,
+      "variantAnswers": 4,
+      "total": 53,
+      "hits": 4,
+      "recall": 0.8,
+      "literalRecall": 1,
+      "variantRecall": 0.75,
+      "mrr": 1,
+      "precision": 0.4,
+      "ndcg": 0.869,
+      "zero": false,
+      "top10": [
+        {
+          "id": "c2015256-0372-42a6-8808-079a591d24e4",
+          "title": "아스널 트레이닝복을 슬림핏으로 줄이고 싶어요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "3dbe3d8e-6216-4008-9f3a-8eea2ad2004b",
+          "title": "맨시티 트레이닝 자켓을 슬림핏으로 줄이고 싶어요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "306eb3fa-e954-49b5-8355-377c27299fb2",
+          "title": "한화 이글스 트레이닝 자켓 슬림핏 수선 요청",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "7f5746ef-aa88-4cdf-a52e-b85007d1af5f",
+          "title": "레알 츄리닝을 슬림핏으로 줄이고 싶어요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "90e491ab-1a7b-4464-b170-bf4d4a8ba06c",
+          "title": "스틸러스 트레이닝복나시 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e5690bfb-686e-45ed-8c9e-c71767311ceb",
+          "title": "이글스 저지 슬림핏 수선 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "93f3b004-a297-4e3d-ae2b-b235f80a4cf0",
+          "title": "맨유 져지를 슬림핏으로 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "ae64af39-8462-4b67-aa54-0b1ba1265cb8",
+          "title": "리버풀 윈드브레이커를 슬림핏으로 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e1b34f5c-98da-453e-99c5-dd19eae48903",
+          "title": "토트넘 트레이닝복을 원피스로 만들고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "419ced02-d4a9-47f5-8c92-94a5f597e532",
+          "title": "바르샤 트레이닝복을 크롭으로 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h21",
+      "query": "슬리브리스 바람막이",
+      "type": "ITEM",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 6,
+      "literalAnswers": 0,
+      "variantAnswers": 6,
+      "total": 21,
+      "hits": 2,
+      "recall": 0.333,
+      "literalRecall": null,
+      "variantRecall": 0.333,
+      "mrr": 0.333,
+      "precision": 0.2,
+      "ndcg": 0.252,
+      "zero": false,
+      "top10": [
+        {
+          "id": "19dbb2b9-e93d-47f3-a63e-4839b3c4c9b9",
+          "title": "[전북] 크롭바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "02208562-1be6-479e-857d-b37414b7b9ea",
+          "title": "[울산] 바람막이마킹",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e71a96ba-dd1e-4778-bf5b-516520822f0c",
+          "title": "[포항] 바람막이나시",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "df199f4d-d505-49b9-92d9-dc2fafe6a4fb",
+          "title": "KIA 양현종 마킹 바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4a9d0094-af20-4008-9d46-28cbed1df43d",
+          "title": "[울산] 바람막이 핏 수선",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9efbc6a2-0a7d-4323-85b2-2f1e7c81d56d",
+          "title": "아스널 사카 마킹 바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "71af8dc2-e53f-4daf-a55e-5fec4b141bb7",
+          "title": "레알 바람막이 나시 리폼 판매",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "75b90575-c5a6-4781-b8c1-42b2dffd41b8",
+          "title": "두산 바람막이 핏 수선 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "54ef04ba-40a5-44c9-97ee-92ef3626c156",
+          "title": "[맨유] 바람막이 크롭 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9e6319f5-a355-4aba-a03f-c9a4dee40ed3",
+          "title": "히어로즈 바람막이 크롭 리폼",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h22",
+      "query": "레알 마드리드 져지",
+      "type": "PROPOSAL",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 1,
+      "variantAnswers": 4,
+      "total": 14,
+      "hits": 4,
+      "recall": 0.8,
+      "literalRecall": 1,
+      "variantRecall": 0.75,
+      "mrr": 1,
+      "precision": 0.4,
+      "ndcg": 0.854,
+      "zero": false,
+      "top10": [
+        {
+          "id": "be8363ab-12dc-48e1-8162-1a674be8e0ae",
+          "title": "레알 마드리드 져지 기장 수선 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "b49b3a50-fa84-495c-9b68-ebc0765fc3e8",
+          "title": "레알 마드리드 레플리카 와펜 맞춤 제작",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "0c16296e-818e-49d9-af27-9e51e5bfbb64",
+          "title": "레알마드리드 레플리카 기장수선 맞춤 제작",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "5840b4b8-b1a6-416c-9474-d77df4aae76e",
+          "title": "레알 마드리드 윈드브레이커 에코백 제작 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "ee435edb-a51e-4814-abf6-dbc2be1331db",
+          "title": "레알 마드리드 레플 쿠션 커버 맞춤 제작",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "437a5558-4aba-495a-8512-5bc1019843ec",
+          "title": "져지마킹 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "5415351d-8378-461c-88c5-3e0d52d957e6",
+          "title": "크롭져지 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "84284c18-6337-4196-a2e6-48124ff6643f",
+          "title": "져지 핏 수선 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "58385b2c-43ae-44e9-96e2-fac39bd98970",
+          "title": "SSG 져지 원피스 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "c72334f6-2abe-42e5-a0eb-2d71dd78e5f2",
+          "title": "EPL 져지 핏 수선 전문 리폼",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h23",
+      "query": "오센틱 와펜",
+      "type": "ITEM",
+      "category": "동의어·은어",
+      "holdout": true,
+      "answers": 7,
+      "literalAnswers": 1,
+      "variantAnswers": 6,
+      "total": 56,
+      "hits": 1,
+      "recall": 0.143,
+      "literalRecall": 1,
+      "variantRecall": 0,
+      "mrr": 1,
+      "precision": 0.1,
+      "ndcg": 0.275,
+      "zero": false,
+      "top10": [
+        {
+          "id": "d42e15c4-0e65-4c07-9809-6c947b6afbaa",
+          "title": "LG 오센틱 와펜 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "44f0f677-d447-4dcd-b550-9ad827092571",
+          "title": "[토트넘] 오센틱 원피스",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "78a08756-eadb-4f6f-ae51-06e12e996515",
+          "title": "[아스널] 오센틱마킹",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "1d7f067a-2ec1-49cb-bcff-cb9e331f4651",
+          "title": "[키움] 크롭오센틱",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "08ea8115-c932-40bf-8a3b-928cea95d103",
+          "title": "LG 박해민 마킹 오센틱",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9dad5b6a-d879-47c4-9c6a-233b4762eb40",
+          "title": "포항 스틸러스 오센틱마킹 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "6fc30fdd-0552-49c3-9814-fb2754e4a8e6",
+          "title": "[토트넘] 오센틱 오버핏 줄이기",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "17e69296-c2a6-449c-953a-6945281dd87a",
+          "title": "[두산] 유니폼 와펜",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "dd650dae-6c0f-4f3b-b53a-e8880fb0b704",
+          "title": "파리생제르맹 오센틱 크롭 기장 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "2983bf97-9086-4a6a-98df-9187c2520803",
+          "title": "[포항] 져지 와펜 부착",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h24",
+      "query": "추리닝 마킹",
+      "type": "REQUEST",
+      "category": "데이터에 없는 표기",
+      "holdout": true,
+      "answers": 3,
+      "literalAnswers": 0,
+      "variantAnswers": 3,
+      "total": 74,
+      "hits": 1,
+      "recall": 0.333,
+      "literalRecall": null,
+      "variantRecall": 0.333,
+      "mrr": 1,
+      "precision": 0.1,
+      "ndcg": 0.469,
+      "zero": false,
+      "top10": [
+        {
+          "id": "cf3dd31a-7fe5-44ec-b30c-0325668e73f5",
+          "title": "츄리닝 마킹 작업 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "5279dc20-0afd-4722-a609-31fb1b73db8d",
+          "title": "리버풀 살라 레플리카 마킹 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "fea13dd1-38b7-479a-8331-05cedc6f7810",
+          "title": "전북 이동국 져지 마킹 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9eb8fb31-8718-491d-8b5d-0302b982eda2",
+          "title": "키움 송성문 윈드브레이커 마킹 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "380c8c4c-f360-4d47-88f7-45cc7c687776",
+          "title": "삼성 라이온즈 오센틱 마킹 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "3b9a89e8-6818-44c3-a3e7-f7dea2189662",
+          "title": "맨유 윈드브레이커를 마킹하고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9ad1b5f4-966c-48bc-83b4-e42a6191a565",
+          "title": "삼성 라이온즈 레플리카마킹 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "1cdf4934-7a7b-457b-9d2d-2a71b7b7f4dc",
+          "title": "아스널 오센틱 마킹 부탁드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "080516c0-19b9-4148-ba13-69c1b9a27227",
+          "title": "베어스 어센틱유니폼마킹 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "6e11115b-e44d-4f0c-9be9-002c26b80ea4",
+          "title": "자이언츠 저지 등번호 마킹 요청",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h25",
+      "query": "바막 크롭",
+      "type": "PROPOSAL",
+      "category": "데이터에 없는 표기",
+      "holdout": true,
+      "answers": 6,
+      "literalAnswers": 0,
+      "variantAnswers": 6,
+      "total": 23,
+      "hits": 2,
+      "recall": 0.333,
+      "literalRecall": null,
+      "variantRecall": 0.333,
+      "mrr": 0.143,
+      "precision": 0.2,
+      "ndcg": 0.192,
+      "zero": false,
+      "top10": [
+        {
+          "id": "98fe9cbf-6808-491a-a96b-3236ce56cdc1",
+          "title": "츄리닝 크롭 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "5415351d-8378-461c-88c5-3e0d52d957e6",
+          "title": "크롭져지 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "edd95fd9-5dba-4759-a738-b9de92ee7cc4",
+          "title": "크롭오센틱 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "405e6ae6-8e99-4ee0-ba29-cce65c91111d",
+          "title": "크롭트레이닝복 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "36d7900f-1f2b-4b52-adeb-d4d00ab77f0b",
+          "title": "셔츠 크롭 기장 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "a57885f6-f57d-4354-983b-689d05ecd756",
+          "title": "크롭후드티 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "272e74b5-e4bf-42a5-b23f-0b4ba5577a21",
+          "title": "크롭바람막이 작업 제안",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "9bda609b-b3dc-4be4-a2fe-31ce32db4574",
+          "title": "전북 유니폼 크롭 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f3d8bc2e-9457-4512-aa7d-cc4c1c76d9ae",
+          "title": "윈드브레이커 크롭 기장 작업 제안",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "e41c70ec-7e17-4000-96c9-2955ec71b3e5",
+          "title": "첼시 트레이닝 자켓 크롭 해드려요",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h26",
+      "query": "토트넘 핫스퍼",
+      "type": "ITEM",
+      "category": "데이터에 없는 표기",
+      "holdout": true,
+      "answers": 12,
+      "literalAnswers": 0,
+      "variantAnswers": 12,
+      "total": 12,
+      "hits": 10,
+      "recall": 1,
+      "literalRecall": null,
+      "variantRecall": 1,
+      "mrr": 1,
+      "precision": 1,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "cb68d2c2-dd70-4355-b217-6d6a3506a9e7",
+          "title": "스퍼스 레플리카 유니폼 나시 리폼 판매",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "44f0f677-d447-4dcd-b550-9ad827092571",
+          "title": "[토트넘] 오센틱 원피스",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "663085fa-8294-47b0-b327-40daab990fa1",
+          "title": "[토트넘] 크롭유니폼",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "7cbea943-dcc1-4152-bcdc-74d173a32b7e",
+          "title": "[토트넘] 머플러 쿠션 커버",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "575657ed-1a25-452d-ad7d-044debb000dc",
+          "title": "[토트넘] 츄리닝 패치 부착",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "1aa01eaf-0e19-4924-84b0-301f9971ac22",
+          "title": "[토트넘] 츄리닝 쿠션커버",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "27bd661a-a883-402b-b046-d8e2756964db",
+          "title": "[토트넘] 응원 머플러 에코백",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "6fc30fdd-0552-49c3-9814-fb2754e4a8e6",
+          "title": "[토트넘] 오센틱 오버핏 줄이기",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "f959abcb-5e66-45a7-b611-1995ecdfba4a",
+          "title": "토트넘 트레이닝 자켓 쿠션 커버 판매",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "b93edff5-72d1-4378-896f-7ec5512b7ad9",
+          "title": "토트넘 레플리카 유니폼 원피스 리폼",
+          "relevant": true,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h27",
+      "query": "응원 목도리 에코백",
+      "type": "PROPOSAL",
+      "category": "데이터에 없는 표기",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 0,
+      "variantAnswers": 5,
+      "total": 25,
+      "hits": 0,
+      "recall": 0,
+      "literalRecall": null,
+      "variantRecall": 0,
+      "mrr": 0,
+      "precision": 0,
+      "ndcg": 0,
+      "zero": false,
+      "top10": [
+        {
+          "id": "46724ae8-8577-4741-99a4-706fb5365b5a",
+          "title": "청바지 에코백 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "994c167b-422f-4a37-bf53-2102b0dca312",
+          "title": "트렌치코트 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "7b76c335-2af1-4a14-be63-eee106f09bfa",
+          "title": "청바지 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9a780721-5bdf-4a31-b4e2-a76a31ed4e11",
+          "title": "니트 조끼 에코백 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "69206ea4-c95f-4281-8f3d-027703149851",
+          "title": "첼시 오센틱 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "115e6a91-319c-43dd-a72a-6f02a264ff9d",
+          "title": "트레이닝복 에코백 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "57d9ec9e-7dd1-47b3-bb3d-9b28f32cc511",
+          "title": "키움 져지 에코백 제작 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "66df03fe-4fad-4e29-b2fe-700b8c6ac3d6",
+          "title": "두산 트레이닝 자켓 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "93147246-ea6f-4521-9521-9817b5d52603",
+          "title": "축구 츄리닝 에코백 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "5840b4b8-b1a6-416c-9474-d77df4aae76e",
+          "title": "레알 마드리드 윈드브레이커 에코백 제작 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h28",
+      "query": "야구 모자 패치",
+      "type": "PROPOSAL",
+      "category": "데이터에 없는 표기",
+      "holdout": true,
+      "answers": 11,
+      "literalAnswers": 2,
+      "variantAnswers": 9,
+      "total": 45,
+      "hits": 5,
+      "recall": 0.5,
+      "literalRecall": 1,
+      "variantRecall": 0.333,
+      "mrr": 1,
+      "precision": 0.5,
+      "ndcg": 0.642,
+      "zero": false,
+      "top10": [
+        {
+          "id": "44df8e6f-2fbf-40e3-a748-ed9a1f6a2d3f",
+          "title": "한화 야구모자 패치 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "92ebc2cc-1c51-43d1-9ff3-8c51587138c3",
+          "title": "삼성 야구모자 패치 부착 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "febaa5df-67eb-47c3-b51c-333bc9d18ad3",
+          "title": "야구모자 와펜 작업 제안",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "c2d87b56-1218-48e7-bf89-3695470319ca",
+          "title": "야구모자 와펜 부착 작업 제안",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "082a02cd-a8f4-47f8-8cba-fc16a1cbb9e0",
+          "title": "야구 레플리카 패치 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "2ae87dc6-2496-42cf-8691-058a2f507883",
+          "title": "야구 볼캡 와펜 전문 리폼",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "fc7af758-e25e-4df7-9a11-005eccafb389",
+          "title": "야구 어센틱 크롭 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f52b2844-9541-4be3-a93f-7f48ae33c3ec",
+          "title": "야구 유니폼 기장 줄임 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4efb60b9-fe56-4609-8534-e25792b07329",
+          "title": "프로야구 츄리닝 슬리브리스 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "91b74db0-6f1f-4a19-8814-3ac4175f1c96",
+          "title": "야구 레플리카 유니폼 사이즈 수선 전문 리폼",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h29",
+      "query": "수원 삼성",
+      "type": "REQUEST",
+      "category": "섞이면 안 되는 말",
+      "holdout": true,
+      "answers": 12,
+      "literalAnswers": 12,
+      "variantAnswers": 0,
+      "total": 21,
+      "hits": 8,
+      "recall": 0.8,
+      "literalRecall": 0.8,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.8,
+      "ndcg": 0.857,
+      "zero": false,
+      "top10": [
+        {
+          "id": "e4dea296-46e6-48e5-a8ec-170329e3a997",
+          "title": "수원 삼성 레플원피스 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "90721366-488b-434d-af76-7c68de82399f",
+          "title": "수원 삼성 응원 머플러 와펜 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "f3387566-a076-4375-a8fb-4bf7b81ff880",
+          "title": "수원 삼성 바람막이 줄임 수선 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "d704452b-99dd-4877-bad4-ac4bc3066b2f",
+          "title": "수원 삼성 레플리카 유니폼 핏 수선 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "69512eff-11b6-4317-a302-6cd708350e62",
+          "title": "수원 머플러 와펜 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "92c83283-c012-4a2f-9f21-185ad11a0f13",
+          "title": "수원 머플러 패치 부착 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "380c8c4c-f360-4d47-88f7-45cc7c687776",
+          "title": "삼성 라이온즈 오센틱 마킹 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9ad1b5f4-966c-48bc-83b4-e42a6191a565",
+          "title": "삼성 라이온즈 레플리카마킹 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4ce99ace-0054-4ab9-9bdd-4bfcbc6ee789",
+          "title": "수원 바람막이를 한 치수 줄이고 싶어요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "ecb1b4a8-7897-4a49-b96f-732ae24f4c64",
+          "title": "레플리카 크롭 리폼 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    },
+    {
+      "id": "h30",
+      "query": "삼성 라이온즈",
+      "type": "ITEM",
+      "category": "섞이면 안 되는 말",
+      "holdout": true,
+      "answers": 12,
+      "literalAnswers": 12,
+      "variantAnswers": 0,
+      "total": 21,
+      "hits": 10,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 1,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "cfef4f13-9d5e-4342-9cdf-89849e692cf4",
+          "title": "삼성 라이온즈 볼캡 줄임 수선 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "176fd268-edaf-4087-999c-01622752049a",
+          "title": "삼성 라이온즈 윈드브레이커 판매 (패치 부착 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "9e0517ad-25fc-4500-8f52-1ae90e457cfb",
+          "title": "삼성 라이온즈 볼캡 사이즈 수선 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "de3aa4aa-4903-4d72-bccf-28a0bddd0d54",
+          "title": "삼성 라이온즈 트레이닝복 판매 (민소매 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "ab11dbc4-eba0-41a4-8f79-dcaff9a1da0e",
+          "title": "삼성 라이온즈 져지 나시 리폼 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "b6e451fb-727f-44bf-8a86-ef8bb555d73d",
+          "title": "삼성 라이온즈 야구모자 사이즈수선 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "3fba7b1b-c548-485d-a8d7-51dde3540fab",
+          "title": "삼성 유니폼 가방 리폼 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "0128cbb1-12ce-4213-abcf-0a248bc59d90",
+          "title": "라이온즈 레플리카 유니폼 판매 (기장 줄임 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "dd45b241-cdcf-44aa-85a0-7c2e54b44f69",
+          "title": "삼성 볼캡 패치 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "caaa0c71-8642-43a4-be46-6df3ebecc4c6",
+          "title": "삼성 윈드브레이커 크롭 리폼",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    },
+    {
+      "id": "h31",
+      "query": "전북 현대",
+      "type": "REQUEST",
+      "category": "섞이면 안 되는 말",
+      "holdout": true,
+      "answers": 7,
+      "literalAnswers": 7,
+      "variantAnswers": 0,
+      "total": 7,
+      "hits": 7,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.7,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "93fd2e9d-b747-4d10-822f-972993464d8f",
+          "title": "전북 현대 머플러에코백 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "32a3ab27-9354-43c1-a700-5f5559f2ea0f",
+          "title": "전북 현대 유니폼 오버핏 줄이기 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "fea13dd1-38b7-479a-8331-05cedc6f7810",
+          "title": "전북 이동국 져지 마킹 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "84f48af0-7675-43c8-8c50-f715a5bbe885",
+          "title": "전북 츄리닝을 크롭으로 줄이고 싶어요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "a5c50ab4-5ca2-461c-b24d-b3a7788bd5fd",
+          "title": "머플러 에코백 제작 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "fa93b5fe-e2a2-48a7-bd1b-6a12475842cc",
+          "title": "레플 쿠션커버 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "91497773-2356-411a-af5c-e4cf10fc2687",
+          "title": "오센틱 와펜 부착 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    },
+    {
+      "id": "h32",
+      "query": "맨체스터 유나이티드",
+      "type": "PROPOSAL",
+      "category": "섞이면 안 되는 말",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 4,
+      "variantAnswers": 1,
+      "total": 5,
+      "hits": 4,
+      "recall": 0.8,
+      "literalRecall": 1,
+      "variantRecall": 0,
+      "mrr": 1,
+      "precision": 0.4,
+      "ndcg": 0.869,
+      "zero": false,
+      "top10": [
+        {
+          "id": "d1aaccd8-f5f0-4310-aecc-7d0586e1d524",
+          "title": "맨체스터 유나이티드 유니폼 와펜 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "7db91a14-88a9-4952-9de3-bf7c1eab68fb",
+          "title": "맨유 유니폼 원피스 리폼 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "960dc941-72f4-4f14-ae7d-5c61383cc275",
+          "title": "맨유 윈드브레이커 기장 수선 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "d474a75c-94c9-4d40-96bb-04cc5f823883",
+          "title": "맨유 트레이닝복 등번호 마킹 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "ccaf5324-a2a7-495f-9a76-e93c23ff6000",
+          "title": "해외축구 어센틱 유니폼 패치 전문 리폼",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h33",
+      "query": "레플리카 원피스",
+      "type": "ITEM",
+      "category": "섞이면 안 되는 말",
+      "holdout": true,
+      "answers": 3,
+      "literalAnswers": 3,
+      "variantAnswers": 0,
+      "total": 39,
+      "hits": 3,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.3,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "a3a76f56-307d-4cb7-b982-b5685e39df16",
+          "title": "뮌헨 레플리카 유니폼 판매 (원피스 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "b93edff5-72d1-4378-896f-7ec5512b7ad9",
+          "title": "토트넘 레플리카 유니폼 원피스 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "3959cea3-c3c6-4ffb-8645-d84b82c864a2",
+          "title": "한화 이글스 레플리카 유니폼 원피스 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "44f0f677-d447-4dcd-b550-9ad827092571",
+          "title": "[토트넘] 오센틱 원피스",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "ca3c7aa5-7b2b-4928-a4c3-962691ede206",
+          "title": "서울 져지원피스 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "7d5451c1-7673-4387-b144-0feabc7e29fe",
+          "title": "[한화] 트레이닝자켓원피스",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "5ff0b7ce-f831-4bfe-ab1b-dd24c96c4ac5",
+          "title": "[맨시티] 트레이닝자켓원피스",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "aaf3d377-6e9a-4ea1-afd2-3425a26a2382",
+          "title": "[KT] 크롭레플리카",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f462a02b-1a79-402a-b055-9c1d1fd53856",
+          "title": "파리 생제르맹 유니폼원피스 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "31b6a1e4-7c62-46a2-9be7-2cc839b6adf4",
+          "title": "롯데 자이언츠 유니폼 판매 (원피스 완료)",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h34",
+      "query": "어센틱 에코백",
+      "type": "ITEM",
+      "category": "섞이면 안 되는 말",
+      "holdout": true,
+      "answers": 2,
+      "literalAnswers": 2,
+      "variantAnswers": 0,
+      "total": 87,
+      "hits": 2,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.2,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "92b5dc99-435f-4079-b7b1-0bd97722a965",
+          "title": "포항 스틸러스 어센틱 에코백 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "91fddeb3-343a-4966-8662-8f5961d3c93e",
+          "title": "키움 히어로즈 어센틱에코백 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "7c8a60be-6dec-42e3-b6b3-fbee34239f46",
+          "title": "[바르샤] 윈드브레이커 에코백",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "954c5a7c-b200-4270-9a25-7f59a2331637",
+          "title": "셔츠 에코백 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "27bd661a-a883-402b-b046-d8e2756964db",
+          "title": "[토트넘] 응원 머플러 에코백",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "6df504d0-0afb-4e98-8aff-f85efb431964",
+          "title": "가죽 자켓 에코백 제작 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "67961b3e-b158-4cad-be48-8a470b9e5c68",
+          "title": "다이노스 레플 에코백 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "ff3ab713-0e49-465d-bb89-4d4b58dd3716",
+          "title": "[수원] 크롭어센틱",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "d0b9c90a-6cba-4f51-ba14-972039517464",
+          "title": "[NC] 크롭어센틱",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "44a727b9-89fb-436c-b16f-f6d7aba9e609",
+          "title": "맨유 저지 에코백 제작 리폼",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h35",
+      "query": "FC서울",
+      "type": "ITEM",
+      "category": "섞이면 안 되는 말",
+      "holdout": true,
+      "answers": 11,
+      "literalAnswers": 11,
+      "variantAnswers": 0,
+      "total": 27,
+      "hits": 10,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 1,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "f679ef69-64a5-4577-bd6d-8a716ce0b592",
+          "title": "FC서울 유니폼 핏 수선 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "7e0dfe13-3ae7-4c89-a602-d6a6f5ff2bdc",
+          "title": "FC 서울 레플리카 줄임 수선 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "78b37c1f-22e3-4dde-9762-7a2fade35fdd",
+          "title": "FC서울 응원 머플러 와펜 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "2076cbd4-2e85-448a-a288-667c7d324397",
+          "title": "FC 서울 츄리닝 오버핏 줄이기 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "3de3df0e-297e-45ad-89e6-cbe533083adc",
+          "title": "FC서울 어센틱 유니폼 판매 (원피스 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "def9484b-ae9b-400c-ae63-0bb52aec1f60",
+          "title": "[서울] 윈드브레이커마킹",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "ac7da97e-a16d-4e50-95ad-66c7194c3690",
+          "title": "[서울] 머플러 패치 부착",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "ca3c7aa5-7b2b-4928-a4c3-962691ede206",
+          "title": "서울 져지원피스 판매",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "a8a60c80-8006-419a-8f40-e4a20d00d228",
+          "title": "[서울] 크롭트레이닝자켓",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "1e373f12-37cb-479c-a2b3-dbe3f24ec1c6",
+          "title": "서울 윈드브레이커나시 판매",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    },
+    {
+      "id": "h36",
+      "query": "셔츠",
+      "type": "REQUEST",
+      "category": "섞이면 안 되는 말",
+      "holdout": true,
+      "answers": 6,
+      "literalAnswers": 6,
+      "variantAnswers": 0,
+      "total": 6,
+      "hits": 6,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.6,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "3fa52d11-4e47-4723-8823-8956a80290d1",
+          "title": "셔츠 패치 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "9ac64e47-1730-48d7-bd70-809d28e4846b",
+          "title": "셔츠를 짧은 기장으로 줄이고 싶어요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "587d7e42-7263-4e70-8327-117d878cfeb0",
+          "title": "셔츠 기장수선 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "25b47fdf-78c4-4716-93d0-29533de646be",
+          "title": "셔츠 기장 줄임 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "a6ee94f5-1cf4-425d-876d-812bc4b2ae3b",
+          "title": "셔츠를 에코백으로 만들고 싶어요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "a778f654-ac23-403b-bbcb-fe4629db5d20",
+          "title": "셔츠 줄임 수선 부탁드려요",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    },
+    {
+      "id": "h37",
+      "query": "바람막이를 크롭으로",
+      "type": "REQUEST",
+      "category": "조사·어미",
+      "holdout": true,
+      "answers": 2,
+      "literalAnswers": 1,
+      "variantAnswers": 1,
+      "total": 49,
+      "hits": 1,
+      "recall": 0.5,
+      "literalRecall": 1,
+      "variantRecall": 0,
+      "mrr": 1,
+      "precision": 0.1,
+      "ndcg": 0.613,
+      "zero": false,
+      "top10": [
+        {
+          "id": "962656a5-c3d4-4fdd-8bae-f0ad29ef5ddd",
+          "title": "SSG 바람막이를 크롭으로 줄이고 싶어요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "7f8ec664-66d3-4968-a854-217b374fc1b1",
+          "title": "리버풀 바람막이원피스 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "390cf2ca-4385-4312-be7a-9819f23a6f93",
+          "title": "아스널 바람막이 슬리브리스 부탁드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9ddf6af9-4c4f-480f-b1d1-ec2e29eeccaf",
+          "title": "아스널 바람막이 기장수선 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "ebbd2fd9-92a2-44e4-ba23-3d3e35055c2e",
+          "title": "레알 마드리드 바람막이나시 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "3e3460fb-51ed-4c1f-b4b6-78732f787025",
+          "title": "FC서울 바람막이 원피스 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "8cab4693-2466-479e-95c5-c77c59683833",
+          "title": "KIA 바람막이 패치 부탁드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "3773e652-ba85-4c68-a859-7db4a073aa13",
+          "title": "삼성 바람막이 슬림핏 수선 요청",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4ce99ace-0054-4ab9-9bdd-4bfcbc6ee789",
+          "title": "수원 바람막이를 한 치수 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "c7969846-65e0-4569-9a92-79c55b5cf31f",
+          "title": "두산 바람막이를 슬림핏으로 줄이고 싶어요",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h38",
+      "query": "머플러에 와펜을",
+      "type": "PROPOSAL",
+      "category": "조사·어미",
+      "holdout": true,
+      "answers": 3,
+      "literalAnswers": 3,
+      "variantAnswers": 0,
+      "total": 50,
+      "hits": 3,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.3,
+      "ndcg": 0.885,
+      "zero": false,
+      "top10": [
+        {
+          "id": "fdddf278-967b-4c3e-98bd-583741fa4345",
+          "title": "토트넘 머플러 와펜 부착 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "fb277d05-37e0-46c6-9e8b-cc473056f11a",
+          "title": "머플러 쿠션 커버 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "94589d39-2349-4e0e-9f23-c91592769f5e",
+          "title": "아스널 머플러 패치 부착 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "64b6d7f0-2a1d-4f19-90b4-3277caf601bc",
+          "title": "머플러 가방 리폼 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "6b3cb846-97c8-4fad-839f-3e51b2b69916",
+          "title": "응원 머플러 패치 부착 작업 제안",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "a82d542b-46a1-406f-be13-991f3648d53c",
+          "title": "토트넘 머플러 쿠션 커버 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f224afd3-5b54-4f0a-abbe-76c9b53314bb",
+          "title": "볼캡 와펜 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "3d1c70a5-5087-4ab2-bcd0-512108d4fee9",
+          "title": "셔츠 와펜 부착 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e1a6c445-e608-492c-9fec-cf1ff0c3ff2f",
+          "title": "데님 자켓 와펜 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "86299c9c-bdfe-46e9-9592-eff610cb55f2",
+          "title": "볼캡 와펜 작업 제안",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h39",
+      "query": "트레이닝복을 에코백으로",
+      "type": "PROPOSAL",
+      "category": "조사·어미",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 2,
+      "variantAnswers": 3,
+      "total": 37,
+      "hits": 2,
+      "recall": 0.4,
+      "literalRecall": 0.5,
+      "variantRecall": 0.333,
+      "mrr": 1,
+      "precision": 0.2,
+      "ndcg": 0.553,
+      "zero": false,
+      "top10": [
+        {
+          "id": "115e6a91-319c-43dd-a72a-6f02a264ff9d",
+          "title": "트레이닝복 에코백 작업 제안",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "66df03fe-4fad-4e29-b2fe-700b8c6ac3d6",
+          "title": "두산 트레이닝 자켓 에코백 해드려요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "405e6ae6-8e99-4ee0-ba29-cce65c91111d",
+          "title": "크롭트레이닝복 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "c414dcef-47a5-4425-930e-0baf0b878fb9",
+          "title": "트레이닝복 쿠션커버 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "ab479b18-728f-4cde-80a8-e50ffb802e23",
+          "title": "트레이닝복 쿠션커버 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "46724ae8-8577-4741-99a4-706fb5365b5a",
+          "title": "청바지 에코백 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "994c167b-422f-4a37-bf53-2102b0dca312",
+          "title": "트렌치코트 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "7b76c335-2af1-4a14-be63-eee106f09bfa",
+          "title": "청바지 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9a780721-5bdf-4a31-b4e2-a76a31ed4e11",
+          "title": "니트 조끼 에코백 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "69206ea4-c95f-4281-8f3d-027703149851",
+          "title": "첼시 오센틱 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h40",
+      "query": "아스널 유니폼을",
+      "type": "ITEM",
+      "category": "조사·어미",
+      "holdout": true,
+      "answers": 4,
+      "literalAnswers": 1,
+      "variantAnswers": 3,
+      "total": 67,
+      "hits": 4,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": 1,
+      "mrr": 1,
+      "precision": 0.4,
+      "ndcg": 0.956,
+      "zero": false,
+      "top10": [
+        {
+          "id": "360422f4-ccd9-46ea-acda-280f263eb54d",
+          "title": "아스널 유니폼 판매 (등번호 마킹 완료)",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "78a08756-eadb-4f6f-ae51-06e12e996515",
+          "title": "[아스널] 오센틱마킹",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "68c610c7-33b9-42cd-89e4-14b79d412222",
+          "title": "아스널 머플러 쿠션 커버 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "654b169a-911f-4dae-8b18-8326d8c737b3",
+          "title": "[아스널] 레플 와펜 부착",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "57117416-4e43-4f2d-9ec1-fa647cee2972",
+          "title": "아스널 사카 마킹 어센틱",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "0ef3bd60-571b-493d-9a38-43d2eac5bfa0",
+          "title": "아스널 응원 머플러 와펜 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9efbc6a2-0a7d-4323-85b2-2f1e7c81d56d",
+          "title": "아스널 사카 마킹 바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "8889f921-1ad9-445e-92c3-9116cb57ce7e",
+          "title": "[아스널] 윈드브레이커 오버핏 줄이기",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "86088298-5e68-4e1c-81e0-be874f96e3eb",
+          "title": "아스널 트레이닝 자켓 기장 수선 판매",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "59fda381-4c16-4d98-ab7c-2101cc43f87e",
+          "title": "아스널 머플러 판매 (와펜 부착 완료)",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h41",
+      "query": "송성문",
+      "type": "REQUEST",
+      "category": "고유명사",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 5,
+      "variantAnswers": 0,
+      "total": 5,
+      "hits": 5,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.5,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "9eb8fb31-8718-491d-8b5d-0302b982eda2",
+          "title": "키움 송성문 윈드브레이커 마킹 요청",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "174ed0bc-ad37-47ac-8691-9a1c151fde3c",
+          "title": "히어로즈 트레이닝복 사이즈수선 부탁드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "5a954a6a-78ef-481a-829b-f2a5315cfaef",
+          "title": "어센틱 핏 수선 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "9061ad06-0525-490f-adc3-e0f52884e1ef",
+          "title": "트레이닝 자켓 이름 마킹 해주실 리폼러 구해요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "aa87325f-533c-4f35-a2a0-b6c956b191b9",
+          "title": "키움 히어로즈 유니폼 등번호 마킹 부탁드려요",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    },
+    {
+      "id": "h42",
+      "query": "류현진",
+      "type": "ITEM",
+      "category": "고유명사",
+      "holdout": true,
+      "answers": 3,
+      "literalAnswers": 3,
+      "variantAnswers": 0,
+      "total": 3,
+      "hits": 3,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.3,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "9152ec54-dcf3-48c5-946f-d7be1ea15fbd",
+          "title": "한화 류현진 마킹 레플",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "7d5451c1-7673-4387-b144-0feabc7e29fe",
+          "title": "[한화] 트레이닝자켓원피스",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "9cd61b36-9451-438c-97ba-34f1a17616d0",
+          "title": "[한화] 어센틱 유니폼 사이즈 수선",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    },
+    {
+      "id": "h43",
+      "query": "첼시",
+      "type": "PROPOSAL",
+      "category": "고유명사",
+      "holdout": true,
+      "answers": 9,
+      "literalAnswers": 9,
+      "variantAnswers": 0,
+      "total": 9,
+      "hits": 9,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": null,
+      "mrr": 1,
+      "precision": 0.9,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "e41c70ec-7e17-4000-96c9-2955ec71b3e5",
+          "title": "첼시 트레이닝 자켓 크롭 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "69206ea4-c95f-4281-8f3d-027703149851",
+          "title": "첼시 오센틱 에코백 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "9e9f7687-4928-494a-b8ef-30e6f2bba4df",
+          "title": "첼시 트레이닝 자켓 와펜 부착 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "3237cf39-eb76-4f54-adda-20a61b649142",
+          "title": "첼시 레플리카 유니폼 사이즈수선 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "47f883f4-74e3-4d51-966f-9e03dc5be48e",
+          "title": "첼시 츄리닝 원피스 리폼 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "89c59f17-3eed-4356-8de3-153e4b3046f1",
+          "title": "첼시 윈드브레이커 크롭 리폼 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "e96e3edb-124f-4c27-bea5-304186b0d1cb",
+          "title": "첼시 트레이닝복 가방 리폼 해드려요",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "0459a51e-270f-4761-81c8-31c60b485a7a",
+          "title": "첼시 트레이닝 자켓 슬림핏 수선 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "114f5fcb-db80-40dc-855c-3261cac8831d",
+          "title": "오센틱 원피스 리폼 작업 제안",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    },
+    {
+      "id": "h44",
+      "query": "SSG 랜더스",
+      "type": "PROPOSAL",
+      "category": "고유명사",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 2,
+      "variantAnswers": 3,
+      "total": 5,
+      "hits": 5,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": 1,
+      "mrr": 1,
+      "precision": 0.5,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "16276990-0e51-4dd5-80b5-92f032077a42",
+          "title": "SSG 랜더스 오센틱 원피스 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "58385b2c-43ae-44e9-96e2-fac39bd98970",
+          "title": "SSG 져지 원피스 해드려요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "1a502028-6343-4771-a144-799d78eaeab3",
+          "title": "SSG 레플리카 유니폼 슬리브리스 해드려요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "6e246b5b-aee7-45ff-80ed-c145caede1f1",
+          "title": "SSG 레플 민소매 맞춤 제작",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "c047fd35-0844-4d1e-8aa2-dde890da777c",
+          "title": "프로야구 츄리닝 핏 수선 전문 리폼",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    },
+    {
+      "id": "h45",
+      "query": "바람마기 마킹",
+      "type": "ITEM",
+      "category": "오타",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 3,
+      "variantAnswers": 2,
+      "total": 84,
+      "hits": 4,
+      "recall": 0.8,
+      "literalRecall": 1,
+      "variantRecall": 0.5,
+      "mrr": 1,
+      "precision": 0.4,
+      "ndcg": 0.83,
+      "zero": false,
+      "top10": [
+        {
+          "id": "02208562-1be6-479e-857d-b37414b7b9ea",
+          "title": "[울산] 바람막이마킹",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "df199f4d-d505-49b9-92d9-dc2fafe6a4fb",
+          "title": "KIA 양현종 마킹 바람막이",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "9efbc6a2-0a7d-4323-85b2-2f1e7c81d56d",
+          "title": "아스널 사카 마킹 바람막이",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "19dbb2b9-e93d-47f3-a63e-4839b3c4c9b9",
+          "title": "[전북] 크롭바람막이",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "e71a96ba-dd1e-4778-bf5b-516520822f0c",
+          "title": "[포항] 바람막이나시",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "a0d46476-62d6-4e1d-a1d5-ab9e8a179b71",
+          "title": "[맨유] 유니폼마킹",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "78a08756-eadb-4f6f-ae51-06e12e996515",
+          "title": "[아스널] 오센틱마킹",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "def9484b-ae9b-400c-ae63-0bb52aec1f60",
+          "title": "[서울] 윈드브레이커마킹",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "200ff6c4-344c-492b-a010-0930c067b2cd",
+          "title": "[뮌헨] 츄리닝마킹",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "4a9d0094-af20-4008-9d46-28cbed1df43d",
+          "title": "[울산] 바람막이 핏 수선",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h46",
+      "query": "머풀러 에코백",
+      "type": "PROPOSAL",
+      "category": "오타",
+      "holdout": true,
+      "answers": 5,
+      "literalAnswers": 5,
+      "variantAnswers": 0,
+      "total": 23,
+      "hits": 0,
+      "recall": 0,
+      "literalRecall": 0,
+      "variantRecall": null,
+      "mrr": 0,
+      "precision": 0,
+      "ndcg": 0,
+      "zero": false,
+      "top10": [
+        {
+          "id": "46724ae8-8577-4741-99a4-706fb5365b5a",
+          "title": "청바지 에코백 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "994c167b-422f-4a37-bf53-2102b0dca312",
+          "title": "트렌치코트 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "7b76c335-2af1-4a14-be63-eee106f09bfa",
+          "title": "청바지 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "9a780721-5bdf-4a31-b4e2-a76a31ed4e11",
+          "title": "니트 조끼 에코백 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "69206ea4-c95f-4281-8f3d-027703149851",
+          "title": "첼시 오센틱 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "115e6a91-319c-43dd-a72a-6f02a264ff9d",
+          "title": "트레이닝복 에코백 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "57d9ec9e-7dd1-47b3-bb3d-9b28f32cc511",
+          "title": "키움 져지 에코백 제작 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "66df03fe-4fad-4e29-b2fe-700b8c6ac3d6",
+          "title": "두산 트레이닝 자켓 에코백 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "93147246-ea6f-4521-9521-9817b5d52603",
+          "title": "축구 츄리닝 에코백 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "5840b4b8-b1a6-416c-9474-d77df4aae76e",
+          "title": "레알 마드리드 윈드브레이커 에코백 제작 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h47",
+      "query": "리버플",
+      "type": "PROPOSAL",
+      "category": "오타",
+      "holdout": true,
+      "answers": 2,
+      "literalAnswers": 2,
+      "variantAnswers": 0,
+      "total": 10,
+      "hits": 0,
+      "recall": 0,
+      "literalRecall": 0,
+      "variantRecall": null,
+      "mrr": 0,
+      "precision": 0,
+      "ndcg": 0,
+      "zero": false,
+      "top10": [
+        {
+          "id": "d70576a5-a900-4ee4-bf1c-a4658fe65cea",
+          "title": "토트넘 레플 슬리브리스 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "55a4730a-4ea0-4c79-a2fd-80729929dbb1",
+          "title": "레플 이름 마킹 작업 제안",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f2920e46-be90-4218-8153-b996a89dec58",
+          "title": "EPL 레플 와펜 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "6e246b5b-aee7-45ff-80ed-c145caede1f1",
+          "title": "SSG 레플 민소매 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "5ff09e83-9f2b-4ceb-933d-04ca0c8a0b9b",
+          "title": "LG 레플 패치 부착 해드려요",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f6c65498-e9fa-439b-8225-f65d15b891a0",
+          "title": "전북 현대 레플 핏 수선 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "ee435edb-a51e-4814-abf6-dbc2be1331db",
+          "title": "레알 마드리드 레플 쿠션 커버 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "f2165821-451e-4825-83d0-8769c30ef368",
+          "title": "야구 레플 민소매 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "af4179c6-f738-4871-8608-ea8e9486c484",
+          "title": "EPL 레플 쿠션커버 전문 리폼",
+          "relevant": false,
+          "literal": false
+        },
+        {
+          "id": "884665df-50a8-4b0e-be04-4e1bc40ff426",
+          "title": "전북 현대모터스 레플 와펜 부착 맞춤 제작",
+          "relevant": false,
+          "literal": false
+        }
+      ]
+    },
+    {
+      "id": "h48",
+      "query": "롯데 자이언트",
+      "type": "PROPOSAL",
+      "category": "오타",
+      "holdout": true,
+      "answers": 6,
+      "literalAnswers": 5,
+      "variantAnswers": 1,
+      "total": 6,
+      "hits": 6,
+      "recall": 1,
+      "literalRecall": 1,
+      "variantRecall": 1,
+      "mrr": 1,
+      "precision": 0.6,
+      "ndcg": 1,
+      "zero": false,
+      "top10": [
+        {
+          "id": "6198bf3a-bf57-4eea-90d1-5cf66d237418",
+          "title": "롯데 오센틱 줄임 수선 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "17d89b7b-938d-430f-a846-a58ded2945b1",
+          "title": "롯데 윈드브레이커 줄임 수선 해드려요",
+          "relevant": true,
+          "literal": false
+        },
+        {
+          "id": "c46aa6e6-5a03-4876-9ed3-99ebf57855d8",
+          "title": "롯데 어센틱 패치 부착 맞춤 제작",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "fc7af758-e25e-4df7-9a11-005eccafb389",
+          "title": "야구 어센틱 크롭 전문 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "bd6c0944-f29f-42f4-aaa4-ca89a5950a2c",
+          "title": "KBO 바람막이 민소매 전문 리폼",
+          "relevant": true,
+          "literal": true
+        },
+        {
+          "id": "2ae87dc6-2496-42cf-8691-058a2f507883",
+          "title": "야구 볼캡 와펜 전문 리폼",
+          "relevant": true,
+          "literal": true
+        }
+      ]
+    }
+  ]
+}

@@ -35,9 +35,11 @@ export interface EvalQuery {
   literalAnswers: string[];
 }
 
-export function loadQueries(): { version: number; fingerprint: string; queries: EvalQuery[] } {
-  const file = JSON.parse(readFileSync('eval/queries.json', 'utf8'));
-  if (file.version !== 2) throw new Error('eval/queries.json이 v2가 아닙니다. npm run eval:build 후 npm run eval:validate를 실행하세요.');
+const DEFAULT_QUERIES = 'eval/queries.json';
+
+export function loadQueries(path = DEFAULT_QUERIES): { version?: number; fingerprint: string; queries: EvalQuery[] } {
+  const file = JSON.parse(readFileSync(path, 'utf8'));
+  if (path === DEFAULT_QUERIES && file.version !== 2) throw new Error('eval/queries.json이 v2가 아닙니다. npm run eval:build 후 npm run eval:validate를 실행하세요.');
   return { version: file.version, fingerprint: file.seed.fingerprint, queries: file.queries };
 }
 
@@ -115,7 +117,9 @@ function summarize(rows: Scored[]) {
 }
 
 export function report(rows: Scored[]) {
-  const byCategory = Object.fromEntries(CATEGORIES.map((c) => [c, summarize(rows.filter((r) => r.category === c))]));
+  // 기본 평가셋에 없는 유형은 뒤에 추가
+  const categories = [...new Set([...CATEGORIES, ...rows.map((r) => r.category)])];
+  const byCategory = Object.fromEntries(categories.map((c) => [c, summarize(rows.filter((r) => r.category === c))]));
   const inHoldoutCategories = rows.filter((r) => HOLDOUT_CATEGORIES.includes(r.category));
   const holdout = {
     검증용: summarize(inHoldoutCategories.filter((r) => r.holdout)),

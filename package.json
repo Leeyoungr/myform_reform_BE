@@ -25,6 +25,7 @@
     "es:create-index": "tsx scripts/es-create-index.ts",
     "local:setup": "bash scripts/local-setup.sh",
     "bench:m1": "tsx bench/search-eval.ts && tsx bench/like-eval.ts",
+    "bench:new48": "tsx bench/search-eval.ts --queries eval/queries-new48.json",
     "bench:sync": "tsx bench/sync-scenarios.ts",
     "bench:fault-es": "tsx bench/fault-es.ts",
     "bench:fault-redis": "tsx bench/fault-redis.ts",
