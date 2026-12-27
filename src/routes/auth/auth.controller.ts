@@ -47,6 +47,17 @@ import express from 'express';
 import passport from './passport.js';
 import { KakaoAuthError, UnauthorizedError } from './auth.error.js';
 
+// 오류 문구 제외 (인증 코드·회원 정보 포함 가능)
+const logKakaoError = (error: any) =>
+  console.error('[Kakao] 로그인 실패:', {
+    name: error?.name,
+    code: error?.code,
+    status: error?.status ?? error?.oauthError?.statusCode,
+    at: String(error?.stack)
+      .split('\n')
+      .filter((line) => /^\s+at /.test(line))
+  });
+
 @Route('auth')
 @Tags('인증 기능')
 export class AuthController extends Controller {
@@ -161,7 +172,7 @@ export class AuthController extends Controller {
         return res.redirect(redirectWithSignupInfo);
       }
     } catch (error: any) {
-      console.error('Kakao Login Error:', error);
+      logKakaoError(error);
       const statusCode = error.status || 500;
       const errorCode = error.code || 'UnknownError';
       const loginUrl = `${process.env.FRONTEND_BASE_URL}/login/callback`
