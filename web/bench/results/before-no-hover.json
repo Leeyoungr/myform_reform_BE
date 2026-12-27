@@ -1,0 +1,203 @@
+{
+  "label": "before-no-hover",
+  "measuredAt": "2026-12-27T02:31:10.673Z",
+  "commit": "acf6979",
+  "conditions": {
+    "chrome": "159.0.8154.113",
+    "runs": 15,
+    "hoverMs": 0,
+    "passMs": 60,
+    "network": {
+      "latency": 150,
+      "down": 1600,
+      "up": 750
+    }
+  },
+  "titleMs": {
+    "median": 198,
+    "p95": 202
+  },
+  "detailMs": {
+    "median": 198,
+    "p95": 202
+  },
+  "backMs": {
+    "median": 234,
+    "p95": 238
+  },
+  "listCount": {
+    "before": 30,
+    "after": 15
+  },
+  "apiPerRun": {
+    "search": 3,
+    "detail": 1
+  },
+  "raw": [
+    {
+      "title": 196.20000000298023,
+      "detail": 196.29999999701977,
+      "back": 234.90000000596046,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 199.70000000298023,
+      "detail": 199.70000000298023,
+      "back": 236.29999999701977,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 196,
+      "detail": 196,
+      "back": 238.09999999403954,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 198.79999999701977,
+      "detail": 198.79999999701977,
+      "back": 236.19999998807907,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 190.5,
+      "detail": 190.5,
+      "back": 234.5,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 196.8999999910593,
+      "detail": 196.8999999910593,
+      "back": 220.70000000298023,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 201.90000000596046,
+      "detail": 201.90000000596046,
+      "back": 236.29999999701977,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 191.79999999701977,
+      "detail": 191.79999999701977,
+      "back": 228.5,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 202.09999999403954,
+      "detail": 202.09999999403954,
+      "back": 233.6000000089407,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 192.5,
+      "detail": 192.5,
+      "back": 217.5,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 199.09999999403954,
+      "detail": 199.09999999403954,
+      "back": 218.5,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 197.90000000596046,
+      "detail": 198,
+      "back": 222.6000000089407,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 200.5,
+      "detail": 200.5,
+      "back": 220.3999999910593,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 198.90000000596046,
+      "detail": 198.90000000596046,
+      "back": 232.69999998807907,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    },
+    {
+      "title": 195.20000000298023,
+      "detail": 195.20000000298023,
+      "back": 235,
+      "before": 30,
+      "after": 15,
+      "api": {
+        "search": 3,
+        "detail": 1
+      }
+    }
+  ]
+}

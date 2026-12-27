@@ -6,12 +6,12 @@ import { chromium, type Page } from 'playwright-core';
 const URL_BASE = 'http://localhost:4173';
 const QUERY = '유니폼';
 const RUNS = 15;
-const HOVER_MS = 150; // 클릭 전 머무는 시간
+const HOVER_MS = Number(process.argv[4] ?? 150); // 클릭 전 머무는 시간
 const PASS_MS = Number(process.argv[3] ?? 60); // 글마다 지나가는 시간
 const NETWORK = { latency: 150, down: 1_600, up: 750 }; // ms, kbps
 
 const label = process.argv[2];
-if (!label) throw new Error('사용법: npm run bench -- <이름> [지나가는 ms]');
+if (!label) throw new Error('사용법: npm run bench -- <이름> [지나가는 ms] [머무는 ms]');
 
 const median = (v: number[]) =>
   [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
